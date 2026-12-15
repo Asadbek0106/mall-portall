@@ -54,7 +54,8 @@ docker compose up --build
 
 - Backend: http://localhost:8010/health (port 8010 so it does not clash with other projects; change with `BACKEND_PORT`)
 - Admin: http://localhost:8010/admin/ (create a user with `docker compose exec backend python manage.py createsuperuser`)
-- Frontend: http://localhost:3000 (temporary page that shows the backend status)
+- Frontend: http://localhost:3000 (opens /uz or /ru by browser language; store list with search and filters, store pages)
+- Frontend tests: `docker compose exec frontend npm test`; backend tests: `docker compose exec backend python manage.py test`
 - API docs (Swagger UI): http://localhost:8010/api/docs/ (open to everyone only in local development; in production only staff after logging in at `/admin/`).
 - Demo data: `docker compose exec backend python manage.py seed_demo`
 

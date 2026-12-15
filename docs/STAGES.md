@@ -34,19 +34,20 @@
 
 ## Stage 2 — Next.js, ikki til, do'konlar katalogi · 0.2.0
 **Maqsad:** xaridor `/uz` va `/ru` da do'konlarni qidirib, kartochkasini ko'ra oladi; sahifalar Vercel da jonli.
+**Eslatma (2026-12-15):** dasturchi talabi bilan avval lokal qism (docker compose), keyin deploy va revalidate. `decisions.md` ga qarang.
 **Vazifalar:**
-- [ ] Dizayn yo'nalishi tanlangan (A/B/C), ranglar va shriftlar tokenlari
-- [ ] Next.js (TypeScript, App Router); umumiy maket: sarlavha, tillar almashtirgich, pastki qism
-- [ ] `/uz` va `/ru` marshrutlash; interfeys matnlari `messages/uz.json`, `messages/ru.json` (tarjima kutubxonasini tanlash va `decisions.md` ga yozish)
-- [ ] `lib/api.ts`: backend dan serverda olish (`API_URL`), xato holati
-- [ ] Do'konlar ro'yxati: qidiruv (normallashtirilgan), kategoriya va qavat filtri; natija bo'lmasa tushunarli xabar
-- [ ] Do'kon kartochkasi: qavat, tavsif, tovar turlari, ish vaqti, telefon (`tel:`), Telegram havolasi; bo'sh maydon ko'rinmaydi
+- [x] Dizayn yo'nalishi tanlangan (A/B/C), ranglar va shriftlar tokenlari
+- [x] Next.js (TypeScript, App Router); umumiy maket: sarlavha, tillar almashtirgich, pastki qism
+- [x] `/uz` va `/ru` marshrutlash; interfeys matnlari `messages/uz.json`, `messages/ru.json` (tarjima kutubxonasini tanlash va `decisions.md` ga yozish)
+- [x] `lib/api.ts`: backend dan serverda olish (`API_URL`), xato holati
+- [x] Do'konlar ro'yxati: qidiruv (normallashtirilgan), kategoriya va qavat filtri; natija bo'lmasa tushunarli xabar
+- [x] Do'kon kartochkasi: qavat, tavsif, tovar turlari, ish vaqti, telefon (`tel:`), Telegram havolasi; bo'sh maydon ko'rinmaydi
 - [ ] ISR va `/api/revalidate` + Django `post_save` signali (maxfiy sarlavha bilan)
 - [ ] Vercel ga deploy; Vercel ↔ Railway ulanishi
 **Tayyor deb hisoblanadi:**
 - [ ] Jonli saytda ikki tilda do'kon topiladi va kartochka ochiladi
 - [ ] Adminda o'zgartirilgan do'kon nomi saytda yangilanadi (revalidate ishlaydi), yoki kechikish hujjatda
-- [ ] 360 px da gorizontal skroll yo'q
+- [x] 360 px da gorizontal skroll yo'q (lokal tekshirildi 2026-12-15)
 - [ ] testlar: qidiruv normallashtirish, kategoriya filtri, revalidate kalitsiz 401
 - [ ] VERSION = 0.2.0, CHANGELOG, tag `v0.2.0`
 

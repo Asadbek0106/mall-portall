@@ -114,3 +114,19 @@
 - **Xavfsizlik:** prod da Swagger faqat staff uchun (`IsAdminUser`), chunki u butun API xaritasini ko'rsatadi.
 - **Tekshiruv savoli:** Nega `get_floor` kabi metod maydonlarga `@extend_schema_field` qo'ydik? Qo'ymasak Swagger da nima ko'rinardi?
 - **Holat:** needs review
+
+## 2026-12-15 — Next.js 16: `app/[lang]`, `proxy.ts`, Server va Client komponentlar
+- **Faza / stage:** 4 / Stage 2
+- **Qaror / vaziyat:** Har sahifa `app/[lang]/...` ichida; til `/uz` yoki `/ru` dan olinadi. Til ko'rsatilmagan manzilni `proxy.ts` (Next 16 da `middleware.ts` ning yangi nomi) yo'naltiradi. `params` endi Promise: `const { lang } = await params`. Ma'lumot Server Component da olinadi (`API_URL` brauzerga chiqmaydi), qidiruv esa Client Component da (`"use client"`), chunki u yozish paytida ishlaydi.
+- **Nega:** Server Component da yozilgan kod va lug'atlar brauzerga yuborilmaydi, sahifa tez ochiladi; faqat interaktiv qism brauzerda ishlaydi.
+- **Muqobil:** Butun sahifani client da yasab, brauzerdan backend ga so'rov yuborish: CORS kerak bo'ladi va API manzili ochiq bo'ladi.
+- **Tekshiruv savoli:** Nega `StoreBrowser` boshida `"use client"` bor, `stores/page.tsx` da esa yo'q?
+- **Holat:** needs review
+
+## 2026-12-15 — Konteyner porti va host porti
+- **Faza / stage:** 4 / Stage 2
+- **Qaror / vaziyat:** `"8011:8000"` da chapdagi 8011 sizning kompyuteringizdagi eshik, o'ngdagi 8000 konteyner ichidagi port. Frontend konteyneri backend ga Docker tarmog'i orqali `http://backend:8000` bilan boradi.
+- **Nega:** `API_URL: http://backend:8011` bo'lganda frontend "ECONNREFUSED" oldi va sahifa "ma'lumotni yuklab bo'lmadi" ko'rsatdi.
+- **Muqobil:** yo'q, bu Docker qoidasi.
+- **Tekshiruv savoli:** Agar host portni 9000 ga o'zgartirsak, `API_URL` o'zgaradimi?
+- **Holat:** needs review

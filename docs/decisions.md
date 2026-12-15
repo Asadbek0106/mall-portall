@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Stage 2 is split: local part now, deploy and on-demand revalidation later
+Why: the developer said "deploy hali yo'q" and defined done as working in docker compose. Revalidation needs a Vercel URL and a new Django signal, which cannot be tested without the deploy. Until then pages refresh their data at most every 60 seconds (ISR).
+Rejected: finishing all of STAGES.md Stage 2 now (blocked on accounts and deploy).
+Revisit when: the developer opens Vercel/Railway/Neon accounts; then add `/api/revalidate`, deploy, and release 0.2.0.
+
+## 2026-12-15 — No i18n library: Next.js `app/[lang]` routes, JSON dictionaries and `proxy.ts`
+Why: two languages and about 40 interface strings; the approach is the one in the Next 16 docs (node_modules/next/dist/docs/app/guides/internationalization.md) and adds no dependency. `/` redirects by the browser's first language (ru → /ru, otherwise /uz). TypeScript checks that ru.json has the same keys as uz.json.
+Rejected: next-intl (plural rules and formatting helpers we do not need yet, one more dependency to keep up to date with Next 16).
+Revisit when: we need plural forms, many more strings, or a third language.
+
+## 2026-12-15 — Store search and filters run in the browser over the full list; filters live in the URL
+Why: 21 stores (a real mall maybe 100–300) are a few KB of JSON, so filtering in the browser is instant while typing and needs no backend change. Query, category and floor are kept in `?q=&category=&floor=`, so a filtered list can be shared and the Back button works.
+Rejected: a backend search endpoint (a request per keystroke, more code, no benefit at this size).
+Revisit when: the store list grows past ~1000 or needs full-text ranking.
+
 ## 2026-12-15 — API docs with drf-spectacular (OpenAPI 3, Swagger UI at /api/docs/), closed to the public in production
 Why: the developer asked for Swagger and chose drf-spectacular; version 0.30.0 lists Django 5.2 support and generates OpenAPI 3. Swagger UI files come from drf-spectacular-sidecar and are served by our own server (no external CDN). The schema lists every endpoint, so in production only staff logged in at /admin/ can open it; `API_DOCS_PUBLIC=true` opens it on purpose.
 Rejected: drf-yasg (OpenAPI 2 only, its last listed Django version is 5.2, no 6.0); public Swagger in production (shows the whole API surface to anyone for no benefit to visitors).
