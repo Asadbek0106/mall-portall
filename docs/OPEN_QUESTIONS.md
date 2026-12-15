@@ -6,7 +6,7 @@
 
 | # | Savol | Kim hal qiladi | Hozircha nima taxmin qilindi | Nega muhim | Holat | Javob |
 |---|---|---|---|---|---|---|
-| 1 | Nechta qavat va do'kon bor? Reja (DWG/PDF) va ijarachilar ro'yxati bormi? | buyurtmachi | Demo: 2 qavat, ~20 o'ylab topilgan do'kon | Xarita va katalog hajmi shunga bog'liq | ochiq | |
+| 1 | Nechta qavat va do'kon bor? Reja (DWG/PDF) va ijarachilar ro'yxati bormi? | buyurtmachi | Demo: 3 qavat, ~24 o'ylab topilgan do'kon | Xarita va katalog hajmi shunga bog'liq | ochiq | |
 | 2 | Logo, brendbuk, domen, haqiqiy foto va dron video? | buyurtmachi | Demo nom "Asadbek", stok/placeholder rasmlar, video yo'q | Premium ko'rinish haqiqiy kontentga bog'liq | ochiq | |
 | 3 | Byudjet va ishga tushirish sanasi? | buyurtmachi | Cheklov yo'q, bepul hosting | Stack va hosting tanloviga ta'sir qiladi | ochiq | |
 | 4 | Kontent uchun kim mas'ul, moderatsiya tartibi? | buyurtmachi | Bitta admin hamma narsani tasdiqlaydi | Eskirgan ma'lumotni oldini oladi | ochiq | |
@@ -27,3 +27,6 @@
 | 19 | Vercel Hobby (bepul) faqat shaxsiy/notijorat foydalanish uchun. Mijozga ko'rsatiladigan demo shunga kiradimi? | dasturchi | Demo bepul rejada; mijozga topshirishda mijoz o'z hisobida (Pro) | Qoidabuzarlik va sayt o'chib qolish xavfi | ochiq | |
 | 20 | Railway bepul reja: hujjatlar $5 oylik kredit deydi, eski sahifalar $1 deydi; sinov tugagach xizmat to'xtaydi. Backend uchun qancha pul ketadi? | dasturchi | Hobby $5/oy ga tayyorlanamiz yoki demo oralig'ida sinov krediti | Backend o'chib qolmasligi | ochiq | |
 | 21 | Backend freymvorki: Django (+ DRF, admin tayyor) yoki FastAPI? Frontend Next.js ekanligi qayd etildi, backend aytilmagan | dasturchi | Django + DRF tavsiya (admin va i18n uchun); Faza 3 da qaror | Admin panel ishi hajmi | hal qilindi | Dasturchi 2026-12-15: Django + DRF (DRF ni yaxshi biladi); decisions.md ga qarang |
+| 22 | Topshirish sanasi qachon? (kuniga ~4 soat ma'lum, sana noma'lum) | dasturchi | ~12 ish kuni (≈48 soat) | Stage lar sig'adimi | ochiq | |
+| 23 | Do'kon rasmlarini admin orqali yuklash: rasm qayerda saqlanadi (Railway disk saqlanmasligi mumkin)? | dasturchi | MVP: rasm manzili (`photo_url`), yuklash keyin | Admin qulayligi | ochiq | |
+| 24 | Uch dizayn yo'nalishidan (A premium issiq, B monoxrom, C yumshoq yorug') qaysi biri; mijoz qaysini yoqtiradi? | dasturchi | Tanlanmagan; mijoz fikri noma'lum, shuning uchun dizayn tokenlari almashtiriladigan qilinadi | Stage 2 dizayni | hal qilindi (dasturchi) | Dasturchi 2026-12-15: A, palitra salgina to'qlashtirilgan. Mijoz fikri hali noma'lum, mijoz ko'rgach o'zgarishi mumkin |

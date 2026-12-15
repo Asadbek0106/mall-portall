@@ -11,6 +11,36 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Map marker: red pin instead of the red dot
+Why: the developer asked for a pin. The client's voice message said a red mark ("nuqta bo'lib"), and a red pin keeps that intent (a red mark showing the store's place and floor) while being easier to recognize on a small phone map. Same color token `--marker`; the pin tip sits inside the zone.
+Rejected: plain red dot (the client's literal words).
+Revisit when: the client sees the demo and prefers a dot.
+
+## 2026-12-15 — Design direction A (warm premium) with a slightly richer palette
+Why: the developer chose A; the client asked for a minimal, premium, calm look. The first bronze (#9A7B4F) had contrast 3.6 on its background, below the 4.5 needed for text, so we deepened the cream and bronze (bronze #7E5F2F, 4.85 on the page background). The red map marker stays, because the client described a red dot.
+Rejected: B (monochrome, stricter but colder), C (soft teal, friendlier but less "premium").
+Revisit when: the client sees the demo and prefers another look; colors live in CSS variables, so a change is cheap.
+
+## 2026-12-15 — Rendering: server-side render with ISR; the browser never calls the backend directly
+Why: the store list changes rarely (developer, 2026-12-15), so cached pages are fast and good for SEO and Lighthouse. Next.js fetches from the API on the server, so browsers need no CORS access to Django.
+Rejected: client-side fetching on every visit (slower first paint, needs CORS, exposes API traffic).
+Revisit when: data must update instantly for visitors; then lower the revalidate time or use on-demand revalidation only (already planned via the Django post_save signal).
+
+## 2026-12-15 — Admin auth: Django login + password for the MVP; 2FA after the client approves
+Why: the developer decided; fastest path for the 1–2 week MVP. Login attempts will be rate-limited (AGENTS.md rule).
+Rejected: 2FA in the MVP (more work and a paid-server decision pending).
+Revisit when: the client approves the MVP and moves to a paid server (developer, 2026-12-15); add 2FA (django-otp, to verify) then.
+
+## 2026-12-15 — Demo data: 3 floors (~24 invented stores), floor switching is part of the demo
+Why: the developer wants to show moving between floors; this replaces the earlier 2-floor assumption. The TZ suggests a 1-floor pilot, but the demo must prove the multi-floor map.
+Rejected: 1-floor prototype (cannot show floor switching); 2 floors (smaller than the developer's goal).
+Revisit when: the real floor plans arrive (OPEN_QUESTIONS #1).
+
+## 2026-12-15 — Monorepo (backend/ and frontend/), five stages from 0.1.0 to 1.0.0
+Why: one repository keeps docs, history and the developer's journal together; Vercel and Railway can each deploy from a subfolder (to verify at deploy). Stage order puts the deploy first, because it is the riskiest part, and the map before promotions, because the map is the riskiest feature.
+Rejected: two repositories (harder to keep docs and versions in sync).
+Revisit when: the client takes ownership of the code and wants separate repositories.
+
 ## 2026-12-15 — Backend: Django + Django REST Framework (DRF)
 Why: the developer knows DRF well (stated reason); Django admin gives the admin panel and change log the TZ requires without writing one; django-modeltranslation covers uz/ru content fields (RESEARCH.md section 3). Works behind the Next.js frontend as a JSON API.
 Rejected: FastAPI (no built-in admin; we would write or integrate one: more work for a 1–2 week deadline).

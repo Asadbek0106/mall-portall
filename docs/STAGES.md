@@ -1,14 +1,98 @@
 # Rivojlanish bosqichlari (Stages)
 
-> Faza 3 da tuziladi. Har bosqich 1–3 kunlik ish. Har bosqich oxirida: VERSION + CHANGELOG + `docs_check.py` + git tag.
+> Versiya 0.1 · 2026-12-15 · Faza 3. Har bosqich 1–3 kunlik ish. Har bosqich oxirida: VERSION + CHANGELOG + `docs_check.py` + git tag.
+> **Vaqt asosi (ASSUMPTION):** kuniga ~4 soat (dasturchi, 2026-12-15), topshirish sanasi hali aytilmagan (OPEN_QUESTIONS #22), taxminan 12 ish kuni ≈ 48 soat. Sana aytilganda reja qayta hisoblanadi.
+> **Kesim chizig'i:** vaqt yetmasa PRD 12-bo'limdagi tartib bo'yicha pastdan tashlanadi: avval F13, F15, F14, F12. F10 (ikki til) tashlanmaydi: bu mijoz talabi (PRD qarori).
+> Har bosqichdagi kod uchun test yoziladi; "Tayyor" mezoni test va ishlayotgan joyni (lokal yoki deploy) ko'rsatishni o'z ichiga oladi.
 
-## Stage 1 — <nomi> · 0.1.0
-**Maqsad:**
+| Stage | Nomi | Versiya | Kun | Soat |
+|---|---|---|---|---|
+| 1 | Poydevor: backend, baza, demo ma'lumot, birinchi deploy | 0.1.0 | 2 | ~8 |
+| 2 | Next.js, ikki til, do'konlar katalogi | 0.2.0 | 3 | ~12 |
+| 3 | Interaktiv xarita (3 qavat) | 0.3.0 | 3 | ~12 |
+| 4 | Aksiyalar, bosh sahifa, markaz haqida | 0.4.0 | 2 | ~8 |
+| 5 | Sifat, xavfsizlik, reliz | 1.0.0 | 2 | ~8 |
+
+## Stage 1 — Poydevor: backend, baza, demo ma'lumot, birinchi deploy · 0.1.0
+**Maqsad:** ma'lumotlar bazasi, admin panel va ommaviy API ishlaydi hamda Railway va Neon da jonli turadi. Eng xavfli qism (deploy) birinchi kundan tekshiriladi.
 **Vazifalar:**
-- [ ]
+- [ ] Monorepo papkalari (`backend/`, `frontend/`), `.env.example`, `.gitignore` tekshiruvi
+- [ ] Django loyihasi va ilovalar: `catalog`, `promotions`, `mallinfo`
+- [ ] Modellar: Floor, Zone, Category, Store, Promotion, MallInfo; ikki tilli maydonlar (modeltranslation)
+- [ ] Django admin: do'kon, kategoriya, qavat/zona, aksiya, markaz ma'lumoti; Store va Promotion uchun `is_published`
+- [ ] Demo ma'lumot buyrug'i: 3 qavat, ~24 o'ylab topilgan do'kon (uz + ru), kategoriyalar, 3–5 aksiya (faol, boshlanmagan, muddati o'tgan), 1 bo'sh zona
+- [ ] DRF GET endpointlar: `/api/stores`, `/api/stores/<slug>`, `/api/floors`, `/api/promotions` (faqat faol), `/api/mall`; `/health` (versiya bilan)
+- [ ] Testlar: nashr qilinmagan do'kon ko'rinmaydi; muddati o'tgan aksiya ko'rinmaydi; zona kodi noyob
+- [ ] Neon bazasiga ulanish; Railway ga deploy; migratsiyalar
 **Tayyor deb hisoblanadi (Definition of Done):**
-- [ ] ishlaydi va tekshirildi
-- [ ] testlar bor
+- [ ] Railway dagi `/health` 200 va versiyani qaytaradi; `/api/stores` demo ma'lumot beradi
+- [ ] Admin ga login qilib do'konni o'zgartirsa bo'ladi va o'zgarish `LogEntry` da ko'rinadi
+- [ ] testlar o'tadi (`pytest` yoki `manage.py test`)
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
-## Stage 2 — <nomi> · 0.2.0
+## Stage 2 — Next.js, ikki til, do'konlar katalogi · 0.2.0
+**Maqsad:** xaridor `/uz` va `/ru` da do'konlarni qidirib, kartochkasini ko'ra oladi; sahifalar Vercel da jonli.
+**Vazifalar:**
+- [ ] Dizayn yo'nalishi tanlangan (A/B/C), ranglar va shriftlar tokenlari
+- [ ] Next.js (TypeScript, App Router); umumiy maket: sarlavha, tillar almashtirgich, pastki qism
+- [ ] `/uz` va `/ru` marshrutlash; interfeys matnlari `messages/uz.json`, `messages/ru.json` (tarjima kutubxonasini tanlash va `decisions.md` ga yozish)
+- [ ] `lib/api.ts`: backend dan serverda olish (`API_URL`), xato holati
+- [ ] Do'konlar ro'yxati: qidiruv (normallashtirilgan), kategoriya va qavat filtri; natija bo'lmasa tushunarli xabar
+- [ ] Do'kon kartochkasi: qavat, tavsif, tovar turlari, ish vaqti, telefon (`tel:`), Telegram havolasi; bo'sh maydon ko'rinmaydi
+- [ ] ISR va `/api/revalidate` + Django `post_save` signali (maxfiy sarlavha bilan)
+- [ ] Vercel ga deploy; Vercel ↔ Railway ulanishi
+**Tayyor deb hisoblanadi:**
+- [ ] Jonli saytda ikki tilda do'kon topiladi va kartochka ochiladi
+- [ ] Adminda o'zgartirilgan do'kon nomi saytda yangilanadi (revalidate ishlaydi), yoki kechikish hujjatda
+- [ ] 360 px da gorizontal skroll yo'q
+- [ ] testlar: qidiruv normallashtirish, kategoriya filtri, revalidate kalitsiz 401
+- [ ] VERSION = 0.2.0, CHANGELOG, tag `v0.2.0`
+
+## Stage 3 — Interaktiv xarita (3 qavat) · 0.3.0
+**Maqsad:** do'konni tanlasa, to'g'ri qavat ochilib, zona ajratiladi va qizil belgi turadi; qavatdan qavatga o'tish ko'rsatiladi (dasturchi talabi: 3 qavat).
+**Vazifalar:**
+- [ ] 3 ta SVG reja (`floor-1..3.svg`, har birida ~8 zona, har zonaning `id` si seed dagi kod bilan bir xil)
+- [ ] Inline SVG komponenti, zona ↔ do'kon bog'lanishi (API dagi `zone.code`)
+- [ ] Qavat almashtirgich; tanlangan do'konning qavati avtomatik ochiladi
+- [ ] Zonani ajratish va qizil pin (mijoz "qizil nuqta" degan; dasturchi qarori: pin, uchi zona ichida)
+- [ ] svg-pan-zoom: sensor, chimchilab kattalashtirish, tugmalar (TEKSHIRILADI: sensor va React bilan ishlashi)
+- [ ] Do'kon kartochkasidan va ro'yxatdan "Xaritada ko'rish"; xaritadagi zona bosilsa do'kon kartochkasi
+- [ ] Rangga tayanmaslik: tanlangan do'kon nomi va qavati matn sifatida ham chiqadi; klaviatura bilan zonani tanlash
+- [ ] Testlar: har bir demo do'kon aynan bitta zonaga; zonasiz do'kon xatosiz ishlaydi; noto'g'ri do'kon ajratilmaydi (PRD M2)
+**Tayyor deb hisoblanadi:**
+- [ ] 24 ta do'konning har biri xaritada to'g'ri qavat va zonada ko'rinadi (avtomatik test + qo'lda tekshiruv)
+- [ ] Telefonda (360 px) bosish, kattalashtirish va qavat almashtirish ishlaydi
+- [ ] VERSION = 0.3.0, CHANGELOG, tag `v0.3.0`
+
+## Stage 4 — Aksiyalar, bosh sahifa, markaz haqida · 0.4.0
+**Maqsad:** xaridor bosh sahifadan ish vaqti, manzil, aksiyalarga 2–3 bosishda yetadi.
+**Vazifalar:**
+- [ ] Aksiyalar ro'yxati va aksiya sahifasi (muddat, shart, do'kon havolasi, banner)
+- [ ] Do'kon kartochkasida shu do'konning faol aksiyalari
+- [ ] Bosh sahifa: banner, qidiruv, kategoriyalar, joriy aksiyalar, ish vaqti, manzil, aloqa
+- [ ] "Biz haqimizda / aloqa" sahifasi (MallInfo)
+- [ ] Testlar: boshlanmagan va muddati o'tgan aksiya hech qayerda ko'rinmaydi (PRD M3)
+**Tayyor deb hisoblanadi:**
+- [ ] Bosh sahifadan do'kon, aksiya, manzil va ish vaqtiga ≤ 3 bosishda yetiladi (PRD M1 uchun qo'lda tekshiruv)
+- [ ] VERSION = 0.4.0, CHANGELOG, tag `v0.4.0`
+
+## Stage 5 — Sifat, xavfsizlik, reliz · 1.0.0
+**Maqsad:** demo mijozga ko'rsatishga tayyor: tez, xavfsiz, hujjatlashtirilgan.
+**Vazifalar:**
+- [ ] Dizaynni silliqlash (premium, minimalistik) va tezlik: rasmlar, shriftlar
+- [ ] SEO: meta-teglar, `sitemap.xml`, har do'kon uchun URL (F14, vaqt bo'lsa)
+- [ ] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn)
+- [ ] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish
+- [ ] Xavfsizlik: admin login urinishlariga cheklov, API throttling, CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
+- [ ] Mustaqil ko'rib chiqish: auth va ommaviy endpointlar diff ini yangi sessiya yoki boshqa vosita bilan tekshirib, natijani yozish (AGENTS.md)
+- [ ] `docs/DEPLOY.md` (qayta deploy va **rollback**), README skrinshotlari (demo ma'lumot)
+- [ ] 2FA ni qo'shish MVP dan keyin (qaror: login/parol hozircha)
+**Tayyor deb hisoblanadi:**
+- [ ] Jonli URL README da; `/health` ishlaydi; testlar o'tadi
+- [ ] PRD M1–M5 mezonlari tekshirilgan va natija yozilgan
+- [ ] VERSION = 1.0.0, CHANGELOG, tag `v1.0.0`
+
+## MVP dan keyin (rejalashtirilmagan, buyurtmachi tasdig'i kerak)
+- Ijarachi kabineti, tovarlar va narx qoidasi (PRD F16, F17)
+- Telegram bot va Mini App (F18), analitika (F19), 2FA
+- To'lov va marketplace: yuridik shaxs/YTT hal bo'lgach (OPEN_QUESTIONS #5)

@@ -4,10 +4,11 @@
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md` (havola: `Q#`). Taxminlar **ASSUMPTION** deb belgilanadi.
 > Manba belgilari: **O1/O2/O3** = 1/2/3-ovozli xabar, **TZ** = buyurtmachi TZ si, **DEV** = dasturchi qarori, **AI** = tahlildan kelib chiqqan taklif.
 
-- **Versiya:** 0.3 · **Sana:** 2026-12-15 · **Holat:** draft (Faza 1 yakuni)
+- **Versiya:** 0.4 · **Sana:** 2026-12-15 · **Holat:** draft (Faza 1 yakuni)
 - **Loyiha:** "Asadbek" savdo markazi onlayn portali. "Asadbek" demo nomi; haqiqiy nom buyurtmachi materialidan olib tashlangan (DEV)
 - **Tarix:** 0.1: birinchi variant · 0.2: qabul mezonlari, ma'lumotlar modeli, biznes qoidalar, demo ma'lumot, kesim chizig'i, kuzatuv jadvali qo'shildi; F9 va "Do'kon" roli aniqlashtirildi
   · 0.3: ikki til (uz + ru) Must bo'ldi (mijoz talabi, dasturchi tasdiqladi); demo nomlar keyin mijoz talabiga moslab almashtiriladi
+  · 0.4: demo 3 qavat va ~24 do'kon (dasturchi qarori: qavatdan qavatga o'tishni ko'rsatish kerak); Faza 3 qarorlari: ISR, admin login/parol, dizayn yo'nalishi tanlanadi
 
 ## 1. Muammo
 Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni oldindan bilolmaydi. Markazning raqamli vitrinasi va navigatsiyasi yo'q; markaz o'zining "darajasini" onlayn ko'rsata olmaydi (O1).
@@ -61,7 +62,7 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 | F4 | Do'kon kartochkasi: nom, qavat, joy, tovar turlari, tavsif, foto, ish vaqti, telefon, Telegram | Must | O1, O2, TZ | U3, U4 |
 | F5 | Aksiyalar bo'limi: sarlavha, shart, muddat, do'kon, banner; muddati o'tgani avtomatik yashiriladi | Must | O2, TZ | U5 |
 | F6 | Admin panel: kirish, do'kon / kategoriya / qavat / aksiya / kontent boshqaruvi, o'zgarishlar jurnali | Must | TZ | U7 |
-| F7 | Demo ma'lumot: o'ylab topilgan 2 qavat va ~20 do'kon, kategoriyalar, 3–5 aksiya | Must | DEV | M2, M5 |
+| F7 | Demo ma'lumot: o'ylab topilgan 3 qavat va ~24 do'kon, kategoriyalar, 3–5 aksiya | Must | DEV | M2, M5 |
 | F8 | Moslashuvchan (responsive) dizayn: telefon, planshet, kompyuter; minimalistik va premium ko'rinish | Must | O2, O3, TZ | M4 |
 | F9 | O'zbek (lotin) interfeysi | Must | TZ | — |
 | F10 | Rus tili interfeysi va tilni almashtirish (barcha ommaviy sahifalar va kontent maydonlari ikki tilda) | Must | TZ, DEV | (Q11) |
@@ -111,7 +112,7 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 ## 9. Ma'lumotlar modeli (biznes darajasida, texnologiyasiz)
 | Obyekt | Asosiy maydonlar | Eslatma |
 |---|---|---|
-| Qavat | nom/raqam, reja (SVG), tartib | Demo: 2 qavat |
+| Qavat | nom/raqam, reja (SVG), tartib | Demo: 3 qavat |
 | Zona (xarita joyi) | qavat, shakl, do'kon | Har zona 0 yoki 1 do'kon; bo'sh zona "ijaraga" bo'lishi mumkin (ASSUMPTION) |
 | Kategoriya | nomi (uz, ru) | Erkaklar, ayollar, bolalar kiyimi, poyabzal, kosmetika va boshqalar (O1) |
 | Do'kon | nom, kategoriyalar, zona, tavsif, tovar turlari, telefon, Telegram, ish vaqti, foto, holat | Bitta do'kon bir nechta kategoriyada bo'lishi mumkin (ASSUMPTION) |
@@ -129,10 +130,10 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 6. **Jurnal:** admin o'zgarishlari yoziladi va o'chirilmaydi (TZ).
 
 ## 11. Demo ma'lumot talabi (F7)
-- 2 qavat, ~20 o'ylab topilgan do'kon (haqiqiy brend nomlari ishlatilmaydi, nomga da'vo xavfi uchun) (AI). Nomlar vaqtincha: mijoz talabiga moslab keyin almashtiriladi (DEV), shuning uchun nom va tarkib kodda emas, ma'lumotlar fayli/bazasida turadi.
+- 3 qavat, ~24 o'ylab topilgan do'kon (haqiqiy brend nomlari ishlatilmaydi, nomga da'vo xavfi uchun) (AI). Nomlar vaqtincha: mijoz talabiga moslab keyin almashtiriladi (DEV), shuning uchun nom va tarkib kodda emas, ma'lumotlar fayli/bazasida turadi.
 - Barcha asosiy kategoriyalar kamida bittadan do'konga ega; bitta do'kon ikki kategoriyada; kamida bitta zona bo'sh.
 - 3–5 aksiya: faol, boshlanmagan va muddati o'tgan holatlar (M3 ni tekshirish uchun).
-- Rasmlar: bepul/o'zimiz yaratgan placeholder; hujjatlarda demo ekanligi aytiladi. TZ pilot uchun 10–15 do'kon va 1 qavat tavsiya qiladi; biz 2 qavat olamiz, chunki qavat almashtirishni ko'rsatish kerak.
+- Rasmlar: bepul/o'zimiz yaratgan placeholder; hujjatlarda demo ekanligi aytiladi. TZ pilot uchun 10–15 do'kon va 1 qavat tavsiya qiladi; biz 3 qavat olamiz, chunki qavatdan qavatga o'tishni ko'rsatib bera olishimiz kerak (dasturchi qarori).
 
 ## 12. Reja: 1–2 hafta ichida nima va qaysi tartibda
 Kesim chizig'i (vaqt yetmasa pastdan tashlanadi):

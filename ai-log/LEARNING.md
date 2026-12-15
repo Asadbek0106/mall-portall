@@ -55,3 +55,28 @@
 - **Tekshiruv savoli:** Frontend va backend alohida joyda turganda brauzer nega CORS xatosi berishi mumkin?
 - **Javob (dasturchi):** sahifa ochilgan manzildagi JS boshqa manzil javobini faqat o'sha server ruxsat bersa o'qiy oladi; ruxsat mexanizmi CORS. To'g'ri. Qo'shimcha: ruxsat server javobidagi `Access-Control-Allow-Origin` sarlavhasi bilan beriladi; Django da `django-cors-headers` ishlatamiz.
 - **Holat:** understood
+
+## 2026-12-15 — ISR (Incremental Static Regeneration) va server tomonida fetch
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Do'konlar kamdan-kam o'zgargani uchun sahifalar serverda tayyorlanib keshlanadi (ISR). Admin saqlaganda Django Next.js ga "yangila" deb xabar beradi (revalidate).
+- **Nega:** Tez ochiladi (Lighthouse), SEO uchun yaxshi, va brauzer backend ga to'g'ridan-to'g'ri murojaat qilmagani uchun CORS kerak emas.
+- **Muqobil:** Har tashrifda API dan olish (SSR yoki brauzerda): sodda, lekin sekinroq.
+- **Tekshiruv savoli:** Aksiya muddati tugasa, ISR sababli u saytda yana qancha vaqt ko'rinib qolishi mumkin va buni qanday kamaytiramiz?
+- **Holat:** needs review
+
+## 2026-12-15 — Monorepo va stage tartibi
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Bitta repo, ichida `backend/` va `frontend/`. Eng xavfli qismlar (deploy, xarita) oldinga qo'yildi.
+- **Nega:** Xavfli ishni erta qilsak, muammo oxirgi kunda emas, boshida chiqadi va rejani o'zgartirishga vaqt bo'ladi.
+- **Muqobil:** Oson ishlardan boshlash: boshida tez ko'rinadi, oxirida xavf yig'iladi.
+- **Tekshiruv savoli:** Nega deploy ni Stage 1 ga qo'ydik, oxiriga emas?
+- **Holat:** needs review
+
+## 2026-12-15 — Rang kontrasti (WCAG 4.5:1)
+- **Faza / stage:** 3
+- **Qaror / vaziyat:** Dizayn A ning bronza rangi fonida kontrast 3.6 chiqdi. Matn uchun kamida 4.5 kerak, shuning uchun ranglarni to'qlashtirdik (4.85).
+- **Nega:** Kontrast past bo'lsa, quyoshli joyda telefonda yoki ko'zi zaif odam matnni o'qiy olmaydi. TZ ham accessibility ni talab qiladi.
+- **Muqobil:** "Chiroyli ko'rinsin" deb ochiq rang qoldirish: chiroyli, lekin o'qib bo'lmaydi.
+- **Tekshiruv savoli:** Nega qizil belgi uchun talab 4.5 emas, 3 ga teng?
+- **Javob (dasturchi):** mijoz e'tibor shu belgiga qaratilishini xohlagan. Qisman: qizil rangni tanlashning dizayn sababi shu. Kontrast qoidasining sababi boshqa: 4.5 faqat **matn** uchun; belgi, ikonka kabi **grafik elementlar** uchun WCAG 3:1 talab qiladi, chunki shakl matndan osonroq taniladi. Qizil belgi matn emas, grafik.
+- **Holat:** needs review
