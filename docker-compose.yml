@@ -43,7 +43,8 @@ services:
       target: dev
     environment:
       # Server-side only (no NEXT_PUBLIC_ prefix): the browser never calls the backend directly.
-      API_URL: http://backend:8011
+      # Container-to-container address: always the backend's INTERNAL port 8000, never the host port.
+      API_URL: http://backend:8000
       # File change detection is unreliable on bind mounts from Windows.
       WATCHPACK_POLLING: "true"
     volumes:
