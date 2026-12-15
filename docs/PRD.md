@@ -1,86 +1,164 @@
 # PRD — Product Requirements Document
 
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
-> Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
+> Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md` (havola: `Q#`). Taxminlar **ASSUMPTION** deb belgilanadi.
+> Manba belgilari: **O1/O2/O3** = 1/2/3-ovozli xabar, **TZ** = buyurtmachi TZ si, **DEV** = dasturchi qarori, **AI** = tahlildan kelib chiqqan taklif.
 
-- **Versiya:** 0.1 · **Sana:** 2026-12-15 · **Holat:** draft
-- **Loyiha:** "Asadbek" savdo markazi onlayn portali (demo nom, haqiqiy nom buyurtmachi tomonidan olib tashlangan)
+- **Versiya:** 0.3 · **Sana:** 2026-12-15 · **Holat:** draft (Faza 1 yakuni)
+- **Loyiha:** "Asadbek" savdo markazi onlayn portali. "Asadbek" demo nomi; haqiqiy nom buyurtmachi materialidan olib tashlangan (DEV)
+- **Tarix:** 0.1: birinchi variant · 0.2: qabul mezonlari, ma'lumotlar modeli, biznes qoidalar, demo ma'lumot, kesim chizig'i, kuzatuv jadvali qo'shildi; F9 va "Do'kon" roli aniqlashtirildi
+  · 0.3: ikki til (uz + ru) Must bo'ldi (mijoz talabi, dasturchi tasdiqladi); demo nomlar keyin mijoz talabiga moslab almashtiriladi
 
 ## 1. Muammo
-Katta savdo markazida xaridor kerakli do'konni, uning qavatini va aksiyalarni oldindan bilolmaydi. Markazning raqamli vitrinasi va navigatsiyasi yo'q. Ma'lumot tarqoq: har bir do'kon o'zicha, markaz esa o'zining "darajasini" onlayn ko'rsata olmaydi.
-Hozirgi yechim (TZ va ovozlardan): aniq ko'rsatilmagan. **ASSUMPTION:** xaridor joyida so'raydi yoki ijtimoiy tarmoqdan qidiradi.
+Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni oldindan bilolmaydi. Markazning raqamli vitrinasi va navigatsiyasi yo'q; markaz o'zining "darajasini" onlayn ko'rsata olmaydi (O1).
+- **Kim:** markazga kelgan va kelmoqchi xaridorlar; markaz marketingi va rahbariyati.
+- **Hozirgi yechim:** materiallarda aytilmagan. **ASSUMPTION:** xaridor joyida so'raydi, ijtimoiy tarmoq/xaritalardan qidiradi, do'konlar ma'lumotni o'zicha tarqatadi.
+- **Nega endi:** "hozir hamma onlayn bo'lib ketyapti" (O1); TZ da Telegram va mobil internet ustuvorligi qayd etilgan.
 
 ## 2. Maqsad va muvaffaqiyat mezonlari
-Maqsad: xaridorni kerakli do'konga tez yo'naltirish, aksiyalardan xabardor qilish, markazning zamonaviy obrazini yaratish.
-Mezonlar (**ASSUMPTION**, 1–2 hafta demo uchun):
-- Xaridor 2–3 bosishda do'kon kartochkasiga yetadi (TZ mezoni).
-- Do'kon tanlansa xaritada to'g'ri qavat va joy ko'rinadi, noto'g'ri do'kon chiqmaydi.
-- Telefonda (360 px dan) ishlaydi; mobil Lighthouse Performance ≥ 80 (TZ).
-- Muddati o'tgan aksiya saytda ko'rinmaydi.
+**Maqsad:** xaridorni kerakli do'konga tez yo'naltirish, aksiyalardan xabardor qilish, markazning zamonaviy obrazini yaratish va keyingi bosqichlarga (bot, kabinet, marketplace) poydevor qo'yish.
+
+**Demo (MVP) muvaffaqiyat mezonlari.** Qiymatlar **ASSUMPTION**, chunki buyurtmachi raqam bermagan; tekshirish usuli bilan:
+| # | Mezon | Maqsad | Qanday tekshiramiz |
+|---|---|---|---|
+| M1 | Do'konni topish tezligi | Yangi foydalanuvchi telefonda berilgan do'konni ≤ 30 soniyada va ≤ 3 bosishda topadi | 3–5 kishi bilan qo'l bilan test |
+| M2 | Xarita to'g'riligi | Barcha demo do'konlar (100%) xaritada to'g'ri qavat va zonada ko'rinadi, noto'g'ri do'kon chiqmaydi | Avtomatik test + qo'lda tekshiruv |
+| M3 | Aksiya muddati | Muddati o'tgan aksiya ommaviy sahifalarda 0 marta ko'rinadi | Avtomatik test (vaqt o'zgartirilib) |
+| M4 | Mobil sifat | Mobil Lighthouse Performance ≥ 80 (TZ); 360 px da gorizontal skroll yo'q | Lighthouse, brauzer qurilma rejimi |
+| M5 | Kontent to'liqligi | Demo do'konlarning 100% ida nom, kategoriya, qavat, zona, telefon bor | Admin paneldagi hisobot yoki skript |
+
+**Keyingi bosqich KPI lari (TZ, hozir o'lchanmaydi):** qidiruv → kartochka, kartochka → aloqa bosishi, aksiya ko'rishlari, QR o'tishlari. Sayt ko'rishlari real tashrif sifatida sanalmaydi (TZ).
 
 ## 3. Foydalanuvchilar (personas)
-| Rol | Kim | Asosiy ehtiyoj |
-|---|---|---|
-| Xaridor | Markazga kelgan yoki kelmoqchi odam, asosan telefonda | Do'konni, qavatini va aksiyani tez topish; ro'yxatdan o'tmasdan |
-| Do'kon (ijarachi) | Do'kon egasi/menejeri | Tovar, narx va aksiyani o'zi yangilash (keyingi bosqich) |
-| Admin / marketing | Markaz xodimi | Do'konlar, aksiyalar, kontentni boshqarish va tasdiqlash |
-| Rahbariyat (buyurtmachi) | Direktor | Markazning zamonaviy ko'rinishi; keyin analitika |
+| Rol | Kim | Asosiy ehtiyoj | MVP da |
+|---|---|---|---|
+| Xaridor | Markazga kelgan yoki kelmoqchi, asosan telefonda, ro'yxatdan o'tmaydi | Do'kon, qavat, aksiyani tez topish; do'kon bilan bog'lanish | Ha |
+| Admin / kontent-menejer | Markaz marketing xodimi | Do'kon, aksiya, kontentni kiritish va boshqarish; do'kon yuborganini tasdiqlash | Ha (bitta rol) |
+| Do'kon (ijarachi) | Do'kon egasi yoki menejeri | O'z tovari, narxi, aksiyasini o'zi yangilash | Yo'q (keyingi bosqich; MVP da admin kiritadi) |
+| Rahbariyat | Direktor | Zamonaviy ko'rinish; keyin hisobotlar | Faqat natijani ko'radi |
+| Analitik | Hisobot ko'ruvchi | Kun/hafta/oy hisobotlari (TZ) | Yo'q |
 
-## 4. Asosiy foydalanish ssenariylari (user stories)
-- Xaridor sifatida men kategoriya (poyabzal) bo'yicha do'konlar ro'yxatini ko'rmoqchiman, chunki nima kerakligini bilaman, lekin qayerdaligini bilmayman.
-- Xaridor sifatida men do'konni bossam xaritada qavat va joy qizil nuqta bilan ko'rinsin, chunki yo'lni topmoqchiman.
-- Xaridor sifatida men do'kon kartochkasidan telefon qilmoqchiman yoki Telegramga o'tmoqchiman.
-- Xaridor sifatida men joriy aksiyalarni ko'rmoqchiman va qaysi do'konga tegishli ekanini bilmoqchiman.
-- Admin sifatida men do'kon, aksiya va tovarlarni qo'shmoqchiman; do'kon yuborgan yangi tovarni tasdiqlamoqchiman.
-- Do'kon sifatida men narxni o'zim belgilamoqchiman (keyingi bosqichda).
+## 4. Foydalanish ssenariylari va qabul mezonlari
+| ID | Ssenariy (men ... sifatida ... chunki ...) | Qabul mezoni |
+|---|---|---|
+| U1 | Xaridor sifatida kategoriya (masalan poyabzal) bo'yicha do'konlar ro'yxatini ko'rmoqchiman, chunki qayerdaligini bilmayman (O1) | Kategoriya tanlansa faqat shu kategoriya do'konlari chiqadi; natijadagi har bir do'konda "Xaritada ko'rish" bor |
+| U2 | Xaridor sifatida do'kon nomini yozib qidirmoqchiman (O1, TZ) | Nomning bir qismi yoki kichik xato bilan ham do'kon topiladi; natija bo'lmasa tushunarli xabar va kategoriya takliflari chiqadi |
+| U3 | Xaridor sifatida do'konni bossam xaritada qavat va joy qizil belgi bilan ochilsin (O1) | Do'kon tanlanganda to'g'ri qavat avtomatik ochiladi, zona ajratiladi, telefonda bosish va masshtab ishlaydi |
+| U4 | Xaridor sifatida do'kon kartochkasidan qo'ng'iroq qilmoqchiman yoki Telegramga o'tmoqchiman (O2) | Telefon tugmasi qo'ng'iroq oynasini ochadi; Telegram tugmasi to'g'ri havolaga olib boradi; bo'sh maydonlar ko'rsatilmaydi |
+| U5 | Xaridor sifatida joriy aksiyalarni va qaysi do'konga tegishliligini ko'rmoqchiman (O2) | Faqat faol aksiyalar chiqadi; har birida muddat, shart va do'kon havolasi bor |
+| U6 | Xaridor sifatida bosh sahifadan ish vaqti, manzil va aloqani 2–3 bosishda topmoqchiman (TZ) | Bosh sahifada yoki bir bosishda ochiladi |
+| U7 | Admin sifatida do'kon, qavat, aksiya va kontentni qo'shmoqchiman va o'zgartirmoqchiman (TZ) | Faqat kirgan admin o'zgartira oladi; har o'zgarish jurnalda (kim, qachon, nima) yoziladi |
+| U8 | Admin sifatida do'kon yuborgan yangi tovarni tasdiqlamoqchiman (DEV) | Tasdiqlanmagan tovar ommaviy sahifada ko'rinmaydi; tasdiqlangach ko'rinadi. **Keyingi bosqich**, chunki kabinet kerak |
+| U9 | Do'kon sifatida narxni o'zim belgilamoqchiman (DEV) | Narx o'zgarishi tasdiqsiz kuchga kiradi. **Keyingi bosqich** |
 
 ## 5. Funksional talablar
-| ID | Talab | Muhimlik |
-|---|---|---|
-| F1 | Bosh sahifa: banner, qidiruv, ish vaqti, manzil, aloqa, aksiyalar | Must |
-| F2 | Do'konlar katalogi: nom, kategoriya, qavat, kalit so'z bo'yicha qidiruv va filtr | Must |
-| F3 | Qavatlar bo'yicha interaktiv xarita (SVG), do'konni belgilash, masshtab | Must |
-| F4 | Do'kon kartochkasi: nom, qavat, tovar turlari, foto, ish vaqti, telefon, Telegram | Must |
-| F5 | Aksiyalar bo'limi: muddat, shart, do'kon, banner; muddati o'tgani avtomatik yashiriladi | Must |
-| F6 | Admin panel: do'kon, qavat, aksiya, kontent boshqaruvi, o'zgarishlar jurnali | Must |
-| F7 | Ikki til: o'zbek (lotin) va rus | Should (ASSUMPTION, #11) |
-| F8 | Demo ma'lumot (o'ylab topilgan do'konlar, 2 qavat) | Must |
-| F9 | Tovarlar katalogi: do'kon narxni o'zi belgilaydi; yangi tovar admin tasdig'idan keyin chiqadi | Could (qoida aniq, amalga oshirish keyin, #9, #10) |
-| F10 | Dron video va haqiqiy foto bo'limi | Could (kontent yo'q, #2) |
-| F11 | Telegram bot, Mini App, ijarachi kabineti | Keyingi bosqich |
-| F12 | Analitika (qidiruv, kartochka, aloqa bosishlari) | Keyingi bosqich |
+Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Could** = ixtiyoriy; **Later** = keyingi bosqich.
+| ID | Talab | Muhimlik | Manba | Ssenariy |
+|---|---|---|---|---|
+| F1 | Bosh sahifa: banner, qidiruv, ish vaqti, manzil, aloqa, joriy aksiyalar | Must | O1, O2, TZ | U5, U6 |
+| F2 | Do'konlar katalogi: nom, kategoriya, qavat bo'yicha qidiruv va filtr; natija xaritaga bog'langan | Must | O1, TZ | U1, U2 |
+| F3 | Qavatlar bo'yicha interaktiv xarita: qavat tanlash, do'kon zonasini ajratish, masshtab; telefonda bosiladi | Must | O1, TZ | U3 |
+| F4 | Do'kon kartochkasi: nom, qavat, joy, tovar turlari, tavsif, foto, ish vaqti, telefon, Telegram | Must | O1, O2, TZ | U3, U4 |
+| F5 | Aksiyalar bo'limi: sarlavha, shart, muddat, do'kon, banner; muddati o'tgani avtomatik yashiriladi | Must | O2, TZ | U5 |
+| F6 | Admin panel: kirish, do'kon / kategoriya / qavat / aksiya / kontent boshqaruvi, o'zgarishlar jurnali | Must | TZ | U7 |
+| F7 | Demo ma'lumot: o'ylab topilgan 2 qavat va ~20 do'kon, kategoriyalar, 3–5 aksiya | Must | DEV | M2, M5 |
+| F8 | Moslashuvchan (responsive) dizayn: telefon, planshet, kompyuter; minimalistik va premium ko'rinish | Must | O2, O3, TZ | M4 |
+| F9 | O'zbek (lotin) interfeysi | Must | TZ | — |
+| F10 | Rus tili interfeysi va tilni almashtirish (barcha ommaviy sahifalar va kontent maydonlari ikki tilda) | Must | TZ, DEV | (Q11) |
+| F11 | Kirill alifbosida qidiruv (o'zbek) | Could | TZ | (Q11) |
+| F12 | Aksiyani do'kon kartochkasida ham ko'rsatish | Should | AI | U5 |
+| F13 | CSV/Excel orqali do'konlarni ommaviy yuklash | Could | TZ | U7 |
+| F14 | SEO asoslari: meta-teglar, sitemap, alohida URL har do'kon uchun | Should | TZ | — |
+| F15 | Foto galereya va dron video bo'limi | Could | O2, TZ | (Q2) |
+| F16 | Tovarlar katalogi: tovar, narx; narxni do'kon o'zi belgilaydi, yangi tovarni admin tasdiqlaydi | Later | O1, O2, DEV | U8, U9 |
+| F17 | Ijarachi kabineti (do'kon faqat o'z ma'lumotini o'zgartiradi) | Later | O2, TZ | U9 |
+| F18 | Telegram bot (qidiruv, aksiya, xarita, aloqa, til) va Mini App | Later | O2, TZ | — |
+| F19 | Analitika va KPI hisobotlari | Later | TZ | — |
 
 ## 6. Nofunksional talablar
-- Mobile-first, 360 px dan; planshet va kompyuterda ham.
-- Mobil Lighthouse Performance ≥ 80; tez ochilish (mobil internet).
-- Dizayn: minimalistik, premium, ko'zni chalg'itmaydigan (3-ovoz).
-- SEO: sahifalar qidiruv tizimlari uchun ochiq.
-- Xavfsizlik: HTTPS, admin uchun login, kiritilgan ma'lumotni tekshirish, rate limiting; 2FA va to'liq rollar keyin.
-- Accessibility: klaviatura va asosiy ekran o'qigich qulayligi.
-- Xaridordan ro'yxatdan o'tish talab qilinmaydi (**ASSUMPTION**, TZ tavsiyasi).
+| Soha | Talab | Manba |
+|---|---|---|
+| Qurilmalar | 360 px dan boshlab telefon, planshet, kompyuter; asosiy brauzerlar | O2, TZ |
+| Tezlik | Mobil Lighthouse Performance ≥ 80; rasmlar siqilgan, lazy loading | TZ |
+| Foydalanish | Ro'yxatdan o'tmasdan; asosiy ma'lumotga 2–3 bosishda; ko'zni chalg'itmaydigan, minimalistik | O3, TZ |
+| Tillar | O'zbek (lotin) va rus ikkalasi Must (mijoz talabi); kirill qidiruvi Could | TZ, DEV |
+| SEO | Server tomonida ko'rinadigan sahifalar, sitemap, meta-teglar | TZ |
+| Xavfsizlik | HTTPS; admin kirishi parol bilan; kiritilgan ma'lumotni tekshirish; rate limiting; maxfiy kalitlar kodda emas (AGENTS.md). 2FA va rollar: Later | TZ, AGENTS |
+| Accessibility | Klaviatura bilan boshqarish, rang kontrasti, rasmlarga alt-matn; xarita faqat rangga tayanmaydi (ro'yxat variant ham bor) | TZ, AI |
+| Ishonchlilik | Zaxira nusxa va tiklash tartibi hujjatda (Faza 5); uptime 99.5% (TZ) hozircha maqsad, kafolat emas | TZ |
+| Maxfiylik | Xaridordan ma'lumot yig'ilmaydi; ko'rsatiladigan telefon/Telegram do'konning ish aloqasi (Q12) | TZ |
 
-## 7. Doiradan tashqari (Out of scope, bu versiyada)
-- Telegram bot va Mini App; ijarachi kabineti (do'kon o'zi kiradi).
-- Marketplace, buyurtma, brón, to'lov (Click/Payme), yetkazib berish, loyalty, CRM/POS.
-- QR navigatsiya ("Siz shu yerdasiz"), tadbirlar kalendari, fikr-mulohaza.
-- Ko'p bosqichli analitika, 2FA, kirill qidiruvi.
+## 7. Doiradan tashqari (Out of scope) va nega
+| Nima | Nega | Qachon qaytamiz |
+|---|---|---|
+| Telegram bot, Mini App (F18) | Muddat 1–2 hafta; MVP ni to'liq tugatish muhimroq (DEV) | MVP dan keyin, buyurtmachi ustuvorlik bersa (Q8) |
+| Ijarachi kabineti, tovar katalogi, narx boshqaruvi (F16, F17) | Login, huquqlar, tasdiqlash oqimi kerak: alohida bosqich | 2-bosqich |
+| Marketplace, buyurtma, to'lov (Click/Payme), yetkazib berish | To'lov uchun yuridik shaxs/YTT kerak; iqtisodi tasdiqlanmagan (TZ) | Buyurtmachi yuridik tomonni hal qilgach (Q5) |
+| Analitika, 2FA, loyalty, CRM/POS, QR navigatsiya, tadbirlar | TZ ning 2–3 bosqichi | 2–3 bosqich |
+| Haqiqiy reja va tarkib | Berilmagan; demo ma'lumot ishlatiladi | Buyurtmachi bergach (Q1, Q2) |
 
 ## 8. Ekranlar / sahifalar ro'yxati
-- Bosh sahifa (banner, qidiruv, aksiyalar, ish vaqti, manzil)
-- Do'konlar ro'yxati (filtr: kategoriya, qavat, qidiruv)
-- Xarita (qavat tanlash, do'kon nuqtasi)
-- Do'kon kartochkasi
-- Aksiyalar ro'yxati va aksiya sahifasi
-- Biz haqimizda / aloqa
-- Admin: kirish, do'konlar, aksiyalar, qavatlar, kontent, tasdiqlash
+| Sahifa | Asosiy elementlar |
+|---|---|
+| Bosh sahifa | Banner, qidiruv maydoni, kategoriyalar, joriy aksiyalar, ish vaqti, manzil, aloqa |
+| Do'konlar | Qidiruv, filtrlar (kategoriya, qavat), natijalar ro'yxati, "Xaritada ko'rish" |
+| Xarita | Qavat almashtirgich, SVG plan, do'kon belgilanishi, masshtab, tanlangan do'kon kartochkasi |
+| Do'kon kartochkasi | Nom, qavat/joy, tavsif, tovar turlari, foto, ish vaqti, telefon, Telegram, aksiyalari, "Xaritada ko'rish" |
+| Aksiyalar | Faol aksiyalar ro'yxati, aksiya tafsiloti |
+| Biz haqimizda / aloqa | Markaz haqida, manzil, ish vaqti, aloqa, (keyin: foto/video) |
+| Admin | Kirish, do'konlar, kategoriyalar, qavatlar va zonalar, aksiyalar, kontent, o'zgarishlar jurnali |
 
-## 9. Texnik yo'nalish (Faza 3 da to'ldiriladi)
-Batafsil: `ARCHITECTURE.md`, `decisions.md`. Dasturchi Python backend dasturchi; stack Faza 2 tadqiqotidan keyin tanlanadi.
+## 9. Ma'lumotlar modeli (biznes darajasida, texnologiyasiz)
+| Obyekt | Asosiy maydonlar | Eslatma |
+|---|---|---|
+| Qavat | nom/raqam, reja (SVG), tartib | Demo: 2 qavat |
+| Zona (xarita joyi) | qavat, shakl, do'kon | Har zona 0 yoki 1 do'kon; bo'sh zona "ijaraga" bo'lishi mumkin (ASSUMPTION) |
+| Kategoriya | nomi (uz, ru) | Erkaklar, ayollar, bolalar kiyimi, poyabzal, kosmetika va boshqalar (O1) |
+| Do'kon | nom, kategoriyalar, zona, tavsif, tovar turlari, telefon, Telegram, ish vaqti, foto, holat | Bitta do'kon bir nechta kategoriyada bo'lishi mumkin (ASSUMPTION) |
+| Aksiya | sarlavha, shart, boshlanish va tugash sanasi, do'kon yoki markaz, banner | Holat sanadan hisoblanadi |
+| Tovar (Later) | nom, narx, do'kon, holat | Narxni do'kon belgilaydi |
+| Admin foydalanuvchi | login, rol | MVP: bitta rol |
+| Jurnal yozuvi | kim, qachon, nima o'zgardi | O'chirilmaydi |
 
-## 10. Xavf va taxminlar
-- **ASSUMPTION:** MVP = F1–F6, F8; Telegram, kabinet, analitika keyin (#8).
-- **ASSUMPTION:** haqiqiy reja, do'kon ro'yxati, foto/video yo'q, demo ma'lumot ishlatiladi (#1, #2).
-- **Biznes qoida (dasturchidan, 2026-12-15):** do'kon narxni o'zi belgilaydi, tasdiqsiz; yangi tovar saytga chiqishdan oldin admin tasdiqlaydi.
-- **Xavf:** 1–2 hafta muddatda TZ ning to'liq hajmi sig'maydi; doirani qisqartirish zarur.
-- **Xavf:** xarita ma'lumoti (SVG) qo'lda tayyorlanadi, vaqt oladi; frontend/SVG dasturchi uchun yangi.
-- **Xavf:** transkripsiya xatolari (#6, #7) talqinni o'zgartirishi mumkin.
+## 10. Biznes qoidalar
+1. **Narx:** do'kon o'z tovari narxini o'zi belgilaydi, tasdiqsiz (DEV, Q9). Kabinet bo'lmagani uchun MVP da narxlar yo'q.
+2. **Yangi tovar:** saytga chiqishdan oldin admin tasdiqlaydi (DEV). Holatlar: qoralama → tasdiq kutilmoqda → chop etilgan / rad etilgan.
+3. **Aksiya:** boshlanish sanasidan oldin ko'rinmaydi, tugash sanasidan keyin avtomatik yashiriladi (TZ). Vaqt zonasi: Toshkent (ASSUMPTION).
+4. **Do'kon ma'lumoti:** tasdiqlanmagan ma'lumot ommaga chiqmaydi (TZ). Bo'sh maydon sahifada ko'rsatilmaydi.
+5. **Xarita:** har do'kon aniq bir zonaga bog'langan; zonasi yo'q do'kon xaritada belgilanmaydi, lekin ro'yxatda ko'rinadi.
+6. **Jurnal:** admin o'zgarishlari yoziladi va o'chirilmaydi (TZ).
+
+## 11. Demo ma'lumot talabi (F7)
+- 2 qavat, ~20 o'ylab topilgan do'kon (haqiqiy brend nomlari ishlatilmaydi, nomga da'vo xavfi uchun) (AI). Nomlar vaqtincha: mijoz talabiga moslab keyin almashtiriladi (DEV), shuning uchun nom va tarkib kodda emas, ma'lumotlar fayli/bazasida turadi.
+- Barcha asosiy kategoriyalar kamida bittadan do'konga ega; bitta do'kon ikki kategoriyada; kamida bitta zona bo'sh.
+- 3–5 aksiya: faol, boshlanmagan va muddati o'tgan holatlar (M3 ni tekshirish uchun).
+- Rasmlar: bepul/o'zimiz yaratgan placeholder; hujjatlarda demo ekanligi aytiladi. TZ pilot uchun 10–15 do'kon va 1 qavat tavsiya qiladi; biz 2 qavat olamiz, chunki qavat almashtirishni ko'rsatish kerak.
+
+## 12. Reja: 1–2 hafta ichida nima va qaysi tartibda
+Kesim chizig'i (vaqt yetmasa pastdan tashlanadi):
+1. **Birinchi:** F7 demo ma'lumot, F2 katalog, F4 kartochka, F3 xarita (eng xavfli qism: SVG, erta boshlanadi).
+2. **Keyin:** F5 aksiyalar, F1 bosh sahifa, F6 admin, F8 dizayn silliqlash, F9, F10 (ikki til birinchi kundan ma'lumot modeliga kiritiladi, keyin qo'shish qimmat).
+3. **Vaqt qolsa:** F12, F14, F13, F15.
+4. **Keyingi bosqich:** F16–F19.
+Aniq bosqichlar va versiyalar Faza 3 da (`STAGES.md`).
+
+## 13. Texnik yo'nalish (Faza 3 da to'ldiriladi)
+Batafsil: `ARCHITECTURE.md`, `decisions.md`. Dasturchi Python backend dasturchi (DEV). Stack Faza 2 tadqiqotidan keyin tanlanadi. Buyurtmachi TZ dagi Next.js/PostgreSQL tavsiyasi majburiy emas.
+
+## 14. Xavf va taxminlar
+| # | Xavf yoki taxmin | Ta'sir | Qarshi chora / holat |
+|---|---|---|---|
+| R1 | TZ hajmi (8–13 hafta) muddatga (1–2 hafta) sig'maydi | Yuqori | Doira qisqartirilgan (decisions.md), kesim chizig'i (12-bo'lim) |
+| R2 | SVG xarita ishlab chiqish qiyin; frontend/SVG dasturchi uchun yangi | Yuqori | Birinchi stageda prototip; Faza 2 da yondashuvlarni tadqiq qilish |
+| R3 | Haqiqiy reja, do'kon ro'yxati, foto yo'q (Q1, Q2) | O'rta | Demo ma'lumot; hujjatda ochiq aytiladi |
+| R4 | Transkripsiya xatolari talqinni buzishi mumkin (Q6, Q7) | O'rta | Talqinlar ASSUMPTION; buyurtmachiga savol ro'yxatda |
+| R5 | MVP talqini (Q8) noto'g'ri bo'lishi mumkin: buyurtmachi bot ni birinchi istasa | O'rta | Dasturchi tasdiqlagan; Faza 3 da qayta ko'rib chiqiladi |
+| R6 | Narx javobgarligi va yuridik qoidalar noaniq (Q9, Q12) | O'rta | Do'kon javobgar deb taxmin; yuristga tekshirish keyinchalik |
+| R7 | Ikki tilda kontent: hamma matn ikki marta kiritiladi, tarjima sifati; kirill qidiruvi | O'rta | Ma'lumot modelida har matn maydoni uz/ru; demo tarjimalar sodda; kirill Could |
+
+## 15. Lug'at
+- **MVP:** birinchi ishlaydigan, kichik lekin to'liq versiya.
+- **Zona:** xaritadagi bitta do'kon joyi (SVG shakli).
+- **Aksiya:** markaz yoki do'kon e'lon qilgan muddatli chegirma yoki taklif.
+- **Ijarachi / do'kon:** markazda joy ijaraga olgan biznes.
+- **Demo ma'lumot:** o'ylab topilgan, haqiqiy bo'lmagan ma'lumot.

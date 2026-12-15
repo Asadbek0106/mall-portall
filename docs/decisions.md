@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Both languages (Uzbek Latin and Russian) are Must in the MVP
+Why: the developer confirmed it is a client requirement (TZ section "Tillar"); adding a second language later is costly because every text field needs two values from the start.
+Rejected: Russian as "Should" (my first assumption, because of the 1–2 week deadline).
+Revisit when: the deadline is at risk; then cut other items first (PRD section 12), not the language.
+
 ## 2026-12-15 — MVP scope: site, map, catalog, promotions, admin; Telegram bot, Mini App, tenant cabinet later
 Why: the developer chose it; the assignment deadline is 1–2 weeks while the client's TZ estimates 8–13 weeks for a contractor.
 Rejected: building the full TZ (bot, Mini App, 4 roles, 2FA, analytics) now: does not fit the deadline.

@@ -1,10 +1,12 @@
 ## Now
-Phase 1 (brainstorm) almost done: brainstorm/01, OPEN_QUESTIONS (12 items) and PRD v0.1 written.
-Next step: developer reviews the PRD, then Phase 2 (research: similar malls, map approaches, Python stack).
+Phase 2 (research) started: Phase 1 is done and pushed (PRD v0.3, 18 open questions, 4 decisions).
+Next step: research similar mall sites, SVG map approaches and Python stack options, then write docs/RESEARCH.md with sources.
 
 ## Open
-- [ ] Review docs/PRD.md v0.1 and docs/OPEN_QUESTIONS.md, fix wrong assumptions
-- [ ] Commit Phase 1 docs
+- [ ] Phase 2: research similar products (mall directories, with links)
+- [ ] Phase 2: research interactive SVG floor map approaches
+- [ ] Phase 2: research Python backend stacks, hosting and costs
+- [ ] Phase 2: write docs/RESEARCH.md with recommendation
 
 ## Phases
 - [ ] 2. Research: docs/RESEARCH.md (similar products, tools, stack, with sources)
@@ -15,4 +17,4 @@ Next step: developer reviews the PRD, then Phase 2 (research: similar malls, map
 
 ## Done
 - [x] Fork the template (0.0.0)
-- [x] Phase 1 brainstorm: notes, open questions, PRD v0.1 (0.0.0)
+- [x] Phase 1 brainstorm: notes, open questions, PRD v0.3 (0.0.0)

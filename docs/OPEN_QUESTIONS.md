@@ -16,5 +16,11 @@
 | 8 | MVP ga kiradiganlar: sayt, xarita, aksiyalar. "Qolganini keyin" = bot, Mini App, ijarachi kabineti, analitika, 2FA. To'g'rimi? | dasturchi | Shunday, katalog ham MVP da (xarita unga bog'liq) | 1–2 hafta muddatga sig'dirish | taxmin | |
 | 9 | Do'kon narxni tasdiqsiz o'zgartiradi, yangi tovarni admin tasdiqlaydi. Narx noto'g'ri bo'lsa mas'ul kim? | buyurtmachi | Do'kon mas'ul; admin narxni ko'ra oladi va yashira oladi | Yuridik va obro' xavfi | ochiq | |
 | 10 | Ijarachi kabineti qachon qo'shiladi va u qanday kiradi (login, Telegram)? | dasturchi | MVP da yo'q; admin hamma ma'lumotni qo'lda kiritadi | Qoidalar (#9) amalda shu kabinetda ishlaydi | ochiq | |
-| 11 | Til: o'zbek (lotin va kirill) va rus. MVP da ikkalasimi? | dasturchi | MVP: o'zbek (lotin) + rus; kirill qidiruvi keyin | Tarjima hajmi, qidiruv murakkabligi | taxmin | |
+| 11 | Til: o'zbek (lotin va kirill) va rus. MVP da ikkalasimi? | dasturchi | MVP: o'zbek (lotin) va rus ikkalasi Must; kirill qidiruvi Could | Tarjima hajmi, qidiruv murakkabligi | hal qilindi | Dasturchi 2026-12-15: ikkala til mijoz talabi |
 | 12 | Shaxsiy ma'lumot (telefon, Telegram) va maxfiylik siyosati | buyurtmachi | Faqat do'kon aloqasi ko'rsatiladi, xaridordan ma'lumot yig'ilmaydi | O'zbekiston qonuni | ochiq | |
+| 13 | Ish vaqti, manzil, umumiy telefon/Telegram markazning o'zi uchun? | buyurtmachi | Demo uchun o'ylab topilgan qiymatlar | Bosh sahifaning asosiy ma'lumoti | ochiq | |
+| 14 | Kategoriyalarning to'liq ro'yxati va bir do'kon bir nechta kategoriyada bo'lishi mumkinmi? | buyurtmachi | O1 dagi 5 ta + "boshqa"; ko'p kategoriya mumkin | Filtr va katalog tuzilishi | ochiq | |
+| 15 | Domen, hosting va kod egasi kim? (TZ: buyurtmachi nazoratida) | buyurtmachi | Demo bepul hostingda, keyin ko'chiriladi | Deploy va topshirish | ochiq | |
+| 16 | Muvaffaqiyat uchun raqamlar (tashrif, aloqa bosishi) buyurtmachida bormi? | buyurtmachi | PRD dagi M1–M5 demo mezonlari (taxmin) | Natijani baholash | ochiq | |
+| 17 | Bo'sh (ijaradagi) zonalar xaritada ko'rsatilsinmi? | dasturchi | Ha, "ijaraga" belgisi bilan emas, neytral rangda | Xarita ko'rinishi | taxmin | |
+| 18 | Til ustuvorligi: o'zbek (lotin) Must, rus Should (muddat tufayli) | dasturchi | Shunday | Tarjima hajmi | hal qilindi | Dasturchi 2026-12-15: ikkalasi ham Must (mijoz talabi). #11 ga qarang |
