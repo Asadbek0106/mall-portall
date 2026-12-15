@@ -11,6 +11,9 @@ __pycache__/
 dist/
 build/
 .next/
+next-env.d.ts
+staticfiles/
+*.tsbuildinfo
 
 # OS / editor
 .DS_Store

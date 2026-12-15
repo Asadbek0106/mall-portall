@@ -1,0 +1,59 @@
+# Local development stack: PostgreSQL + Django + Next.js.
+# Run: docker compose up --build   (copy .env.example to .env first)
+# Production does NOT use this file: Railway builds backend/Dockerfile, Vercel builds the frontend,
+# the database is Neon.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mall}
+      POSTGRES_USER: ${POSTGRES_USER:-mall}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DEBUG: "true"
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DATABASE_URL: postgres://${POSTGRES_USER:-mall}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mall}
+      APP_VERSION: dev
+    volumes:
+      - ./backend:/app
+    ports:
+      # Host port 8010 because 8000 is often taken by other local projects; override with BACKEND_PORT.
+      - "${BACKEND_PORT:-8011}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      # Server-side only (no NEXT_PUBLIC_ prefix): the browser never calls the backend directly.
+      API_URL: http://backend:8011
+      # File change detection is unreliable on bind mounts from Windows.
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
