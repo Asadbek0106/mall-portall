@@ -1,0 +1,10 @@
+# Exact versions, checked in a working container on 2026-12-15. Update on purpose, then rebuild and test.
+Django==5.2.20
+djangorestframework==3.18.3
+psycopg[binary]==3.3.10
+gunicorn==23.0.0
+whitenoise==6.12.0
+dj-database-url==3.1.2
+django-modeltranslation==0.20.6
+drf-spectacular==0.30.0
+drf-spectacular-sidecar==2026.10.1

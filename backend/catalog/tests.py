@@ -1,0 +1,185 @@
+"""Tests for the public API and the demo data.
+
+Each test protects one promise from docs/PRD.md:
+- unpublished stores never reach the site (PRD 10.4)
+- every demo store is on exactly one map zone, so the map never highlights the wrong store (PRD M2)
+- only active promotions are returned (PRD M3)
+"""
+from datetime import timedelta
+
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.test import TestCase
+from django.utils import timezone
+
+from mallinfo.models import MallInfo
+from promotions.models import Promotion
+
+from .models import Category, Floor, Store, Zone
+
+
+def make_store(slug, zone=None, published=True):
+    store = Store.objects.create(
+        slug=slug, name=slug.title(), zone=zone, is_published=published,
+        description_uz="tavsif", description_ru="описание",
+    )
+    return store
+
+
+class HealthTests(TestCase):
+    def test_health_returns_ok_and_version(self):
+        res = self.client.get("/health")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["status"], "ok")
+        self.assertIn("version", res.json())
+
+
+class StoreVisibilityTests(TestCase):
+    def setUp(self):
+        floor = Floor.objects.create(number=1, name_uz="1-qavat", name_ru="1-й этаж", svg_file="floor-1.svg")
+        self.zone_a = Zone.objects.create(floor=floor, code="zone-1-01")
+        self.zone_b = Zone.objects.create(floor=floor, code="zone-1-02")
+        self.visible = make_store("visible", zone=self.zone_a, published=True)
+        self.hidden = make_store("hidden", zone=self.zone_b, published=False)
+
+    def test_list_contains_only_published_stores(self):
+        slugs = [s["slug"] for s in self.client.get("/api/stores").json()]
+        self.assertEqual(slugs, ["visible"])
+
+    def test_unpublished_store_detail_is_404(self):
+        self.assertEqual(self.client.get("/api/stores/hidden").status_code, 404)
+        self.assertEqual(self.client.get("/api/stores/visible").status_code, 200)
+
+    def test_floor_map_does_not_reveal_unpublished_store(self):
+        zones = self.client.get("/api/floors").json()[0]["zones"]
+        by_code = {z["code"]: z["store"] for z in zones}
+        self.assertEqual(by_code["zone-1-01"], "visible")
+        self.assertIsNone(by_code["zone-1-02"])
+
+    def test_texts_come_in_both_languages(self):
+        data = self.client.get("/api/stores/visible").json()
+        self.assertEqual(data["description"], {"uz": "tavsif", "ru": "описание"})
+        self.assertEqual(data["floor"], 1)
+        self.assertEqual(data["zone"], "zone-1-01")
+
+    def test_store_without_zone_is_listed_without_map_position(self):
+        make_store("no-zone", zone=None)
+        item = next(s for s in self.client.get("/api/stores").json() if s["slug"] == "no-zone")
+        self.assertIsNone(item["floor"])
+        self.assertIsNone(item["zone"])
+
+
+class ValidationTests(TestCase):
+    def test_zone_code_must_match_svg_id_format(self):
+        floor = Floor.objects.create(number=1, name_uz="1", name_ru="1", svg_file="floor-1.svg")
+        with self.assertRaises(ValidationError):
+            Zone(floor=floor, code="A1").full_clean()
+
+    def test_telegram_accepts_username_but_not_links(self):
+        store = Store(slug="s", name="S", telegram="good_shop")
+        store.full_clean(exclude=["categories"])
+        store.telegram = "https://evil.example/x"
+        with self.assertRaises(ValidationError):
+            store.full_clean(exclude=["categories"])
+
+    def test_promotion_must_end_after_it_starts(self):
+        now = timezone.now()
+        promo = Promotion(title_uz="x", starts_at=now, ends_at=now - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            promo.full_clean()
+
+    def test_mall_info_is_a_single_row(self):
+        MallInfo(name="A", address_uz="a", working_hours_uz="w").save()
+        MallInfo(name="B", address_uz="b", working_hours_uz="w").save()
+        self.assertEqual(MallInfo.objects.count(), 1)
+        self.assertEqual(MallInfo.load().name, "B")
+
+
+class PromotionTests(TestCase):
+    def setUp(self):
+        now = timezone.now()
+        self.store = make_store("shop")
+        hidden_store = make_store("hidden-shop", published=False)
+
+        def promo(title, start, end, published=True, store=None):
+            return Promotion.objects.create(
+                title_uz=title, title_ru=title, starts_at=now + timedelta(days=start),
+                ends_at=now + timedelta(days=end), is_published=published, store=store,
+            )
+
+        promo("active", -1, 1, store=self.store)
+        promo("mall-wide", -1, 1)
+        promo("not-started", 1, 2)
+        promo("expired", -3, -1)
+        promo("unpublished", -1, 1, published=False)
+        promo("of-hidden-store", -1, 1, store=hidden_store)
+
+    def titles(self, url):
+        return sorted(p["title"]["uz"] for p in self.client.get(url).json())
+
+    def test_only_active_promotions_are_returned(self):
+        self.assertEqual(self.titles("/api/promotions"), ["active", "mall-wide"])
+
+    def test_store_detail_shows_only_its_active_promotions(self):
+        promos = self.client.get("/api/stores/shop").json()["promotions"]
+        self.assertEqual([p["title"]["uz"] for p in promos], ["active"])
+
+    def test_promotion_disappears_when_it_ends(self):
+        later = timezone.now() + timedelta(days=1, hours=1)
+        self.assertFalse(Promotion.objects.active(now=later).filter(title_uz="active").exists())
+
+
+class SeedDemoTests(TestCase):
+    def test_seed_creates_three_floors_and_puts_every_store_on_one_zone(self):
+        call_command("seed_demo", verbosity=0)
+        call_command("seed_demo", verbosity=0)  # running twice must not duplicate anything
+        self.assertEqual(Floor.objects.count(), 3)
+        self.assertEqual(Zone.objects.count(), 24)
+        self.assertEqual(Store.objects.count(), 21)
+        self.assertEqual(Category.objects.count(), 5)
+        self.assertEqual(Promotion.objects.count(), 5)
+        self.assertFalse(Store.objects.filter(zone__isnull=True).exists())
+        self.assertEqual(Zone.objects.filter(store__isnull=True).count(), 3)  # one empty zone per floor
+        self.assertTrue(all(s.categories.exists() for s in Store.objects.all()))
+
+    def test_seed_promotions_cover_active_upcoming_and_expired(self):
+        call_command("seed_demo", verbosity=0)
+        self.assertEqual(len(self.client.get("/api/promotions").json()), 3)
+
+    def test_mall_info_endpoint(self):
+        self.assertEqual(self.client.get("/api/mall").status_code, 404)
+        call_command("seed_demo", verbosity=0)
+        data = self.client.get("/api/mall").json()
+        self.assertEqual(data["name"], "Asadbek")
+        self.assertIn("uz", data["address"])
+
+
+class ApiDocsTests(TestCase):
+    """Swagger UI and the OpenAPI schema: staff can always open them; anonymous users only if API_DOCS_PUBLIC."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        self.staff = get_user_model().objects.create_user("staff", is_staff=True)
+
+    def test_staff_can_open_schema_and_swagger(self):
+        self.client.force_login(self.staff)
+        schema = self.client.get("/api/schema/", HTTP_ACCEPT="application/vnd.oai.openapi+json")
+        self.assertEqual(schema.status_code, 200)
+        paths = schema.json()["paths"]
+        for path in ["/api/stores", "/api/stores/{slug}", "/api/floors", "/api/promotions", "/api/mall"]:
+            self.assertIn(path, paths)
+        self.assertEqual(self.client.get("/api/docs/").status_code, 200)
+
+    def test_anonymous_access_follows_setting(self):
+        from django.conf import settings
+
+        expected = 200 if settings.API_DOCS_PUBLIC else 403
+        self.assertEqual(self.client.get("/api/schema/").status_code, expected)
+
+    def test_schema_describes_bilingual_text(self):
+        self.client.force_login(self.staff)
+        schemas = self.client.get(
+            "/api/schema/", HTTP_ACCEPT="application/vnd.oai.openapi+json"
+        ).json()["components"]["schemas"]
+        self.assertEqual(sorted(schemas["TranslatedText"]["properties"]), ["ru", "uz"])
