@@ -80,3 +80,37 @@
 - **Tekshiruv savoli:** Nega qizil belgi uchun talab 4.5 emas, 3 ga teng?
 - **Javob (dasturchi):** mijoz e'tibor shu belgiga qaratilishini xohlagan. Qisman: qizil rangni tanlashning dizayn sababi shu. Kontrast qoidasining sababi boshqa: 4.5 faqat **matn** uchun; belgi, ikonka kabi **grafik elementlar** uchun WCAG 3:1 talab qiladi, chunki shakl matndan osonroq taniladi. Qizil belgi matn emas, grafik.
 - **Holat:** needs review
+
+## 2026-12-15 — Docker multi-stage build va compose
+- **Faza / stage:** 4 / Stage 1
+- **Qaror / vaziyat:** Har Dockerfile da bir nechta bosqich (stage): `dev` (compose uchun, kod o'zgarsa o'zi qayta yuklanadi) va `prod` (Railway uchun, gunicorn). docker-compose faqat lokal: Postgres + backend + frontend.
+- **Nega:** Bitta fayl ikki muhitni beradi; prod image da keraksiz narsa bo'lmaydi; lokal va server bir xil Python va kutubxonalarda ishlaydi.
+- **Muqobil:** Hamma narsani kompyuterga o'rnatish (Python, Node, Postgres): tezroq boshlanadi, lekin "menda ishlaydi, serverda ishlamaydi" muammosi ko'p.
+- **Tekshiruv savoli:** Nega compose dagi frontend `API_URL=http://backend:8000` ishlatadi, `localhost:8010` emas?
+- **Holat:** needs review
+
+## 2026-12-15 — Port va muhit o'zgaruvchilari (PORT, .env)
+- **Faza / stage:** 4 / Stage 1
+- **Qaror / vaziyat:** Railway ilovaga `PORT` beradi, gunicorn shu portni o'qiydi. Maxfiy qiymatlar `.env` da (gitignore), `SECRET_KEY` bo'lmasa Django umuman ishga tushmaydi.
+- **Nega:** Maxfiy kalit kodda bo'lsa, git tarixida abadiy qoladi. Standart qiymat bermaslik xatoni yashirmaydi.
+- **Muqobil:** Settings ichida "default" kalit: qulay, lekin xavfli (prod da unutilsa, hamma biladigan kalit bilan ishlaydi).
+- **Tekshiruv savoli:** Nega `SECRET_KEY` uchun default qiymat qo'ymadik?
+- **Holat:** needs review
+
+## 2026-12-15 — Model darajasidagi qoidalar: published(), active(), OneToOne zona
+- **Faza / stage:** 4 / Stage 1
+- **Qaror / vaziyat:** "Nashr qilinmagan do'kon ko'rinmaydi" va "faqat faol aksiya" qoidalari view ichida emas, model QuerySet da (`Store.objects.published()`, `Promotion.objects.active()`). Do'kon va zona `OneToOneField`: bir zonada faqat bitta do'kon.
+- **Nega:** Qoida bitta joyda bo'lsa, yangi endpoint qo'shganda uni unutib bo'lmaydi; testlar shu joyni himoya qiladi. OneToOne xatoni baza darajasida to'xtatadi: ikki do'kon bitta zonaga tushmaydi (PRD M2).
+- **Muqobil:** Har view da `filter(is_published=True)` yozish: bir joyda unutilsa, yashirin do'kon chiqib qoladi.
+- **Tekshiruv savoli:** Agar ertaga `/api/search` endpointini yozsak, yashirin do'konlar chiqib qolmasligi uchun nimadan foydalanamiz?
+- **Javob (dasturchi):** slug dan foydalanamiz, yashirin do'kon chaqirilsa 404 qaytaramiz. Qisman: 404 faqat bitta do'kon sahifasi uchun (va u allaqachon `published()` orqali ishlaydi). Qidiruv ro'yxat qaytaradi, slug yo'q; asosiysi qidiruvni `Store.objects.published()` (yoki `published_stores()`) dan boshlash, `Store.objects.all()` dan emas. Va buni test bilan himoya qilish.
+- **Holat:** needs review
+
+## 2026-12-15 — OpenAPI sxema va Swagger UI (drf-spectacular)
+- **Faza / stage:** 4 / Stage 1
+- **Qaror / vaziyat:** `drf-spectacular` kod (serializer va view) dan OpenAPI 3 sxemasini avtomatik yasaydi; Swagger UI shu sxemani o'qib, har endpointni brauzerda sinab ko'rish imkonini beradi. `SerializerMethodField` uchun turini kutubxona taxmin qila olmaydi, shuning uchun `@extend_schema_field` bilan aniq ko'rsatdik (masalan `{"uz","ru"}` obyekti). `spectacular --validate --fail-on-warn` sxemani tekshiradi.
+- **Nega:** Frontend (Next.js) va keyin Telegram Mini App aynan qaysi maydon kelishini bilishi kerak; qo'lda yozilgan hujjat koddan tez orqada qoladi.
+- **Muqobil:** drf-yasg (faqat OpenAPI 2, Django 6.0 ro'yxatda yo'q); qo'lda yozilgan README hujjati.
+- **Xavfsizlik:** prod da Swagger faqat staff uchun (`IsAdminUser`), chunki u butun API xaritasini ko'rsatadi.
+- **Tekshiruv savoli:** Nega `get_floor` kabi metod maydonlarga `@extend_schema_field` qo'ydik? Qo'ymasak Swagger da nima ko'rinardi?
+- **Holat:** needs review

@@ -11,6 +11,36 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — API docs with drf-spectacular (OpenAPI 3, Swagger UI at /api/docs/), closed to the public in production
+Why: the developer asked for Swagger and chose drf-spectacular; version 0.30.0 lists Django 5.2 support and generates OpenAPI 3. Swagger UI files come from drf-spectacular-sidecar and are served by our own server (no external CDN). The schema lists every endpoint, so in production only staff logged in at /admin/ can open it; `API_DOCS_PUBLIC=true` opens it on purpose.
+Rejected: drf-yasg (OpenAPI 2 only, its last listed Django version is 5.2, no 6.0); public Swagger in production (shows the whole API surface to anyone for no benefit to visitors).
+Revisit when: the API gets outside consumers (e.g. the Telegram Mini App); then publish the docs.
+
+## 2026-12-15 — Plain static files storage when DEBUG, WhiteNoise manifest storage in production
+Why: the manifest storage needs `collectstatic` to have run; in local development and tests it has not, so Swagger UI failed with "Missing staticfiles manifest entry". The production image runs collectstatic during the build, so production keeps hashed names and long caching.
+Rejected: running collectstatic in the dev container on every start (slow, and still breaks tests).
+Revisit when: never, unless static files move to a CDN.
+
+## 2026-12-15 — Public API returns both languages in one response ({"uz": ..., "ru": ...})
+Why: Next.js builds /uz and /ru pages on the server from the same data; one response per resource keeps caching simple and the API has no language state. Demo data is small (21 stores), so the extra bytes do not matter.
+Rejected: language chosen by `?lang=` or `Accept-Language` (two cache entries per URL, easy to mix up languages).
+Revisit when: a resource grows large enough that sending both languages slows pages down.
+
+## 2026-12-15 — Store.telegram stores only a username, never a URL; Store.name is not translated
+Why: accepting any URL would let anyone with admin access put an arbitrary link on the public site; the frontend builds https://t.me/<username>. Brand names are written the same way in Uzbek and Russian.
+Rejected: free-text Telegram link field; translated store names.
+Revisit when: stores need other contact links (Instagram, website); add validated fields for them.
+
+## 2026-12-15 — Docker: multi-stage Dockerfiles (dev/prod) for backend and frontend; docker compose only for local development
+Why: the developer requires Docker before deploy. The same backend Dockerfile runs locally and on Railway, so "works on my machine" gaps are smaller. Node.js is not installed on the developer's computer, so the frontend runs in a container. Verified locally on 2026-12-15: compose (Postgres 17 + Django dev server) answers /health with 200; the prod stage runs gunicorn on $PORT and serves admin static files via WhiteNoise.
+Rejected: letting Railway auto-detect and build without a Dockerfile (less control, local and production differ); running Neon from local development (depends on internet and free-tier compute hours).
+Revisit when: Railway's Dockerfile build from a subfolder does not work as expected (to verify at the first deploy), or the frontend moves off Vercel (then the frontend prod stage is used).
+
+## 2026-12-15 — Backend runtime: Python 3.13 and Django 5.2 LTS with pinned versions
+Why: Django 5.2 is the long-term support release (security fixes for years) and supports Python 3.10–3.14; Django 6.0 needs Python 3.12+ and is newer, so third-party packages (modeltranslation, DRF) are less likely to have tested it. Python 3.13 instead of the local 3.14 because it has been stable longer. Installed and tested: Django 5.2.20, DRF 3.18.3, psycopg 3.3.10, gunicorn 23.0.0, whitenoise 6.12.0, dj-database-url 3.1.2.
+Rejected: Django 6.0 (newer features we do not need for the MVP).
+Revisit when: a needed package requires Django 6, or Django 5.2 support ends.
+
 ## 2026-12-15 — Map marker: red pin instead of the red dot
 Why: the developer asked for a pin. The client's voice message said a red mark ("nuqta bo'lib"), and a red pin keeps that intent (a red mark showing the store's place and floor) while being easier to recognize on a small phone map. Same color token `--marker`; the pin tip sits inside the zone.
 Rejected: plain red dot (the client's literal words).

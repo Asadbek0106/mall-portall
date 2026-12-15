@@ -16,13 +16,15 @@
 ## Stage 1 — Poydevor: backend, baza, demo ma'lumot, birinchi deploy · 0.1.0
 **Maqsad:** ma'lumotlar bazasi, admin panel va ommaviy API ishlaydi hamda Railway va Neon da jonli turadi. Eng xavfli qism (deploy) birinchi kundan tekshiriladi.
 **Vazifalar:**
-- [ ] Monorepo papkalari (`backend/`, `frontend/`), `.env.example`, `.gitignore` tekshiruvi
-- [ ] Django loyihasi va ilovalar: `catalog`, `promotions`, `mallinfo`
-- [ ] Modellar: Floor, Zone, Category, Store, Promotion, MallInfo; ikki tilli maydonlar (modeltranslation)
-- [ ] Django admin: do'kon, kategoriya, qavat/zona, aksiya, markaz ma'lumoti; Store va Promotion uchun `is_published`
-- [ ] Demo ma'lumot buyrug'i: 3 qavat, ~24 o'ylab topilgan do'kon (uz + ru), kategoriyalar, 3–5 aksiya (faol, boshlanmagan, muddati o'tgan), 1 bo'sh zona
-- [ ] DRF GET endpointlar: `/api/stores`, `/api/stores/<slug>`, `/api/floors`, `/api/promotions` (faqat faol), `/api/mall`; `/health` (versiya bilan)
-- [ ] Testlar: nashr qilinmagan do'kon ko'rinmaydi; muddati o'tgan aksiya ko'rinmaydi; zona kodi noyob
+- [x] Docker: backend va frontend Dockerfile (dev/prod), lokal docker-compose (dasturchi talabi, 2026-12-15)
+- [x] Monorepo papkalari (`backend/`, `frontend/`), `.env.example`, `.gitignore` tekshiruvi
+- [x] Django loyihasi va ilovalar: `catalog`, `promotions`, `mallinfo`
+- [x] Modellar: Floor, Zone, Category, Store, Promotion, MallInfo; ikki tilli maydonlar (modeltranslation)
+- [x] Django admin: do'kon, kategoriya, qavat/zona, aksiya, markaz ma'lumoti; Store va Promotion uchun `is_published`
+- [x] Demo ma'lumot buyrug'i: 3 qavat, ~24 o'ylab topilgan do'kon (uz + ru), kategoriyalar, 3–5 aksiya (faol, boshlanmagan, muddati o'tgan), 1 bo'sh zona
+- [x] DRF GET endpointlar: `/api/stores`, `/api/stores/<slug>`, `/api/floors`, `/api/promotions` (faqat faol), `/api/mall`; `/health` (versiya bilan)
+- [x] API hujjati: drf-spectacular, Swagger UI `/api/docs/` (dasturchi talabi, 2026-12-15)
+- [x] Testlar: nashr qilinmagan do'kon ko'rinmaydi; muddati o'tgan aksiya ko'rinmaydi; zona kodi noyob
 - [ ] Neon bazasiga ulanish; Railway ga deploy; migratsiyalar
 **Tayyor deb hisoblanadi (Definition of Done):**
 - [ ] Railway dagi `/health` 200 va versiyani qaytaradi; `/api/stores` demo ma'lumot beradi

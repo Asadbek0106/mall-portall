@@ -43,7 +43,20 @@ Details: [Architecture](docs/ARCHITECTURE.md).
 
 ## Run it locally
 
-Nothing to run yet. Setup instructions are added in Stage 1 (backend) and Stage 2 (frontend), with a `.env` created from `.env.example`.
+Needs Docker Desktop (running). Node.js and Python do not have to be installed.
+
+```bash
+git clone https://github.com/Asadbek0106/mall-portall.git
+cd mall-portall
+cp .env.example .env        # then fill SECRET_KEY and POSTGRES_PASSWORD
+docker compose up --build
+```
+
+- Backend: http://localhost:8010/health (port 8010 so it does not clash with other projects; change with `BACKEND_PORT`)
+- Admin: http://localhost:8010/admin/ (create a user with `docker compose exec backend python manage.py createsuperuser`)
+- Frontend: http://localhost:3000 (temporary page that shows the backend status)
+- API docs (Swagger UI): http://localhost:8010/api/docs/ (open to everyone only in local development; in production only staff after logging in at `/admin/`).
+- Demo data: `docker compose exec backend python manage.py seed_demo`
 
 ## Deploy
 
