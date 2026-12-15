@@ -1,0 +1,36 @@
+{
+  "siteName": "Asadbek",
+  "tagline": "Savdo markazi",
+  "nav": { "stores": "Doʻkonlar" },
+  "langName": { "uz": "Oʻzbekcha", "ru": "Русский" },
+  "stores": {
+    "title": "Doʻkonlar",
+    "intro": "Kerakli doʻkonni nomi, tovar turi yoki kategoriyasi boʻyicha toping.",
+    "searchLabel": "Qidiruv",
+    "searchPlaceholder": "Masalan: poyabzal, Nur, kosmetika",
+    "category": "Kategoriya",
+    "allCategories": "Barcha kategoriyalar",
+    "floor": "Qavat",
+    "allFloors": "Barcha qavatlar",
+    "found": "Topildi: {count}",
+    "empty": "Hech narsa topilmadi. Boshqa soʻz bilan qidirib koʻring yoki filtrlarni tozalang.",
+    "reset": "Filtrlarni tozalash",
+    "noFloor": "Qavat koʻrsatilmagan"
+  },
+  "store": {
+    "back": "Barcha doʻkonlar",
+    "floor": "Qavat",
+    "productTypes": "Tovarlar",
+    "hours": "Ish vaqti",
+    "phone": "Telefon",
+    "telegram": "Telegram",
+    "about": "Doʻkon haqida",
+    "promotions": "Aksiyalar",
+    "until": "{date} gacha"
+  },
+  "error": {
+    "title": "Maʼlumotni yuklab boʻlmadi",
+    "text": "Server hozir javob bermayapti. Birozdan keyin sahifani yangilang."
+  },
+  "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan."
+}

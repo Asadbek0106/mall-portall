@@ -1,0 +1,126 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import ErrorNotice from "../../../../components/ErrorNotice";
+import StorePhoto from "../../../../components/StorePhoto";
+import { ApiError, getCategories, getFloors, getStore, telegramHref, telHref } from "../../../../lib/api";
+import { fill, getDictionary } from "../../../../lib/i18n";
+import { isLocale, tr } from "../../../../lib/locale";
+
+type Props = { params: Promise<{ lang: string; slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) return {};
+  try {
+    const store = await getStore(slug);
+    return store ? { title: store.name, description: tr(store.product_types, lang) } : {};
+  } catch {
+    return {};
+  }
+}
+
+export default async function StorePage({ params }: Props) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = getDictionary(lang);
+
+  let data;
+  try {
+    data = await Promise.all([getStore(slug), getCategories(), getFloors()]);
+  } catch (err) {
+    if (err instanceof ApiError) return <ErrorNotice t={t} />;
+    throw err;
+  }
+  const [store, categories, floors] = data;
+  if (!store) notFound(); // unknown or unpublished store
+
+  const categoryNames = store.categories
+    .map((slug) => categories.find((c) => c.slug === slug))
+    .filter((c) => c !== undefined)
+    .map((c) => tr(c.name, lang));
+  const floor = floors.find((f) => f.number === store.floor);
+  const dateFormat = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "uz-UZ", { day: "numeric", month: "long" });
+
+  // Empty fields are not shown at all (PRD: no blank labels).
+  const facts = [
+    { label: t.store.floor, value: floor ? tr(floor.name, lang) : "" },
+    { label: t.store.productTypes, value: tr(store.product_types, lang) },
+    { label: t.store.hours, value: tr(store.working_hours, lang) },
+  ].filter((f) => f.value);
+  const description = tr(store.description, lang);
+
+  return (
+    <article className="store-page">
+      <p>
+        <Link href={`/${lang}/stores`} className="back-link">
+          ← {t.store.back}
+        </Link>
+      </p>
+      <div className="store-hero">
+        <StorePhoto name={store.name} url={store.photo_url} large />
+        <div>
+          <h1 className="page-title">{store.name}</h1>
+          {categoryNames.length > 0 && (
+            <ul className="chips" aria-label={t.stores.category}>
+              {categoryNames.map((name) => (
+                <li key={name} className="chip">
+                  {name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <dl className="facts">
+        {facts.map((f) => (
+          <div key={f.label} className="fact">
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+        {store.phone && (
+          <div className="fact">
+            <dt>{t.store.phone}</dt>
+            <dd>
+              <a href={telHref(store.phone)}>{store.phone}</a>
+            </dd>
+          </div>
+        )}
+        {store.telegram && (
+          <div className="fact">
+            <dt>{t.store.telegram}</dt>
+            <dd>
+              <a href={telegramHref(store.telegram)} target="_blank" rel="noopener noreferrer">
+                @{store.telegram}
+              </a>
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {description && (
+        <section className="section">
+          <h2>{t.store.about}</h2>
+          <p>{description}</p>
+        </section>
+      )}
+
+      {store.promotions.length > 0 && (
+        <section className="section">
+          <h2>{t.store.promotions}</h2>
+          <ul className="promo-list">
+            {store.promotions.map((p) => (
+              <li key={p.id} className="promo">
+                <strong>{tr(p.title, lang)}</strong>
+                {tr(p.conditions, lang) && <p>{tr(p.conditions, lang)}</p>}
+                <small>{fill(t.store.until, { date: dateFormat.format(new Date(p.ends_at)) })}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}
