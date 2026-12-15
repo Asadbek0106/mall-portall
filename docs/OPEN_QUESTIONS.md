@@ -24,3 +24,6 @@
 | 16 | Muvaffaqiyat uchun raqamlar (tashrif, aloqa bosishi) buyurtmachida bormi? | buyurtmachi | PRD dagi M1–M5 demo mezonlari (taxmin) | Natijani baholash | ochiq | |
 | 17 | Bo'sh (ijaradagi) zonalar xaritada ko'rsatilsinmi? | dasturchi | Ha, "ijaraga" belgisi bilan emas, neytral rangda | Xarita ko'rinishi | taxmin | |
 | 18 | Til ustuvorligi: o'zbek (lotin) Must, rus Should (muddat tufayli) | dasturchi | Shunday | Tarjima hajmi | hal qilindi | Dasturchi 2026-12-15: ikkalasi ham Must (mijoz talabi). #11 ga qarang |
+| 19 | Vercel Hobby (bepul) faqat shaxsiy/notijorat foydalanish uchun. Mijozga ko'rsatiladigan demo shunga kiradimi? | dasturchi | Demo bepul rejada; mijozga topshirishda mijoz o'z hisobida (Pro) | Qoidabuzarlik va sayt o'chib qolish xavfi | ochiq | |
+| 20 | Railway bepul reja: hujjatlar $5 oylik kredit deydi, eski sahifalar $1 deydi; sinov tugagach xizmat to'xtaydi. Backend uchun qancha pul ketadi? | dasturchi | Hobby $5/oy ga tayyorlanamiz yoki demo oralig'ida sinov krediti | Backend o'chib qolmasligi | ochiq | |
+| 21 | Backend freymvorki: Django (+ DRF, admin tayyor) yoki FastAPI? Frontend Next.js ekanligi qayd etildi, backend aytilmagan | dasturchi | Django + DRF tavsiya (admin va i18n uchun); Faza 3 da qaror | Admin panel ishi hajmi | hal qilindi | Dasturchi 2026-12-15: Django + DRF (DRF ni yaxshi biladi); decisions.md ga qarang |

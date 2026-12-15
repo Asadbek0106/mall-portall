@@ -11,6 +11,17 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Backend: Django + Django REST Framework (DRF)
+Why: the developer knows DRF well (stated reason); Django admin gives the admin panel and change log the TZ requires without writing one; django-modeltranslation covers uz/ru content fields (RESEARCH.md section 3). Works behind the Next.js frontend as a JSON API.
+Rejected: FastAPI (no built-in admin; we would write or integrate one: more work for a 1–2 week deadline).
+Revisit when: the API needs heavy async or real-time features, or the admin cannot meet the tenant-cabinet needs in stage 2.
+
+## 2026-12-15 — Frontend: Next.js; deploy: Vercel (frontend), Railway (backend), Neon (database)
+Why: the developer decided (developer's instruction overrides my Phase 2 recommendation of a Django monolith). Matches the client's TZ suggestion (Next.js/React, PostgreSQL) and gives SSR for SEO. Neon free Postgres has no expiry (1 GB, checked 2026-12-15).
+Rejected: Django monolith with server-rendered templates (my recommendation: one project, admin built in, fewer moving parts); Render (free Postgres expires in 30 days, free web sleeps).
+Revisit when: the 1–2 week deadline is at risk (two deployed projects cost more setup), or Vercel Hobby / Railway free limits block the client demo (see OPEN_QUESTIONS #19, #20).
+Consequences to plan in Phase 3: two codebases (Next.js + Python API), CORS and API contract, uz/ru routing in Next.js, admin panel still needs a place (Django admin on the Python side, if Django is chosen), map SVG now lives in React.
+
 ## 2026-12-15 — Both languages (Uzbek Latin and Russian) are Must in the MVP
 Why: the developer confirmed it is a client requirement (TZ section "Tillar"); adding a second language later is costly because every text field needs two values from the start.
 Rejected: Russian as "Should" (my first assumption, because of the 1–2 week deadline).

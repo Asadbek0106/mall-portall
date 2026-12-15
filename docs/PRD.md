@@ -143,7 +143,7 @@ Kesim chizig'i (vaqt yetmasa pastdan tashlanadi):
 Aniq bosqichlar va versiyalar Faza 3 da (`STAGES.md`).
 
 ## 13. Texnik yo'nalish (Faza 3 da to'ldiriladi)
-Batafsil: `ARCHITECTURE.md`, `decisions.md`. Dasturchi Python backend dasturchi (DEV). Stack Faza 2 tadqiqotidan keyin tanlanadi. Buyurtmachi TZ dagi Next.js/PostgreSQL tavsiyasi majburiy emas.
+Batafsil: `ARCHITECTURE.md`, `decisions.md`. Dasturchi Python backend dasturchi (DEV). Dasturchi qarori (2026-12-15): frontend Next.js, deploy Vercel (frontend), Railway (backend), Neon (baza); backend Django + DRF (OPEN_QUESTIONS #21, hal qilindi). Batafsil: `decisions.md`, `RESEARCH.md` 8-bo'lim.
 
 ## 14. Xavf va taxminlar
 | # | Xavf yoki taxmin | Ta'sir | Qarshi chora / holat |

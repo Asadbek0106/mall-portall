@@ -1,12 +1,9 @@
 ## Now
-Phase 2 (research) started: Phase 1 is done and pushed (PRD v0.3, 18 open questions, 4 decisions).
-Next step: research similar mall sites, SVG map approaches and Python stack options, then write docs/RESEARCH.md with sources.
+Phase 2 (research): docs/RESEARCH.md draft written (9 similar products, map approaches, 3 stack options, hosting limits).
+Next step: developer reviews the recommendation (Django monolith); then close Phase 2 and start Phase 3 (planning).
 
 ## Open
-- [ ] Phase 2: research similar products (mall directories, with links)
-- [ ] Phase 2: research interactive SVG floor map approaches
-- [ ] Phase 2: research Python backend stacks, hosting and costs
-- [ ] Phase 2: write docs/RESEARCH.md with recommendation
+- [ ] Phase 2: developer reviews RESEARCH.md; manually check the items in its section 6
 
 ## Phases
 - [ ] 2. Research: docs/RESEARCH.md (similar products, tools, stack, with sources)
