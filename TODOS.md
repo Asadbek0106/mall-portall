@@ -1,12 +1,12 @@
 ## Now
-Phase 0: the template is forked, nothing started yet. Next step: choose a project in projects/ and start Phase 1 (brainstorm) with the AI.
+Phase 1 (brainstorm) almost done: brainstorm/01, OPEN_QUESTIONS (12 items) and PRD v0.1 written.
+Next step: developer reviews the PRD, then Phase 2 (research: similar malls, map approaches, Python stack).
 
 ## Open
-- [ ] Choose a project (projects/SUGGESTED_PROJECTS.md)
-- [ ] Phase 1: brainstorm with AI (guide/01-brainstorm.md)
+- [ ] Review docs/PRD.md v0.1 and docs/OPEN_QUESTIONS.md, fix wrong assumptions
+- [ ] Commit Phase 1 docs
 
 ## Phases
-- [ ] 1. Brainstorm: docs/brainstorm/, docs/OPEN_QUESTIONS.md, docs/PRD.md v1
 - [ ] 2. Research: docs/RESEARCH.md (similar products, tools, stack, with sources)
 - [ ] 3. Planning: detailed PRD, docs/ARCHITECTURE.md, docs/STAGES.md, docs/decisions.md, project README
 - [ ] 4. Build: stage by stage, VERSION + CHANGELOG + git tag per stage
@@ -15,3 +15,4 @@ Phase 0: the template is forked, nothing started yet. Next step: choose a projec
 
 ## Done
 - [x] Fork the template (0.0.0)
+- [x] Phase 1 brainstorm: notes, open questions, PRD v0.1 (0.0.0)

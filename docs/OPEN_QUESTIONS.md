@@ -6,4 +6,15 @@
 
 | # | Savol | Kim hal qiladi | Hozircha nima taxmin qilindi | Nega muhim | Holat | Javob |
 |---|---|---|---|---|---|---|
-| 1 | | buyurtmachi / dasturchi | | | ochiq | |
+| 1 | Nechta qavat va do'kon bor? Reja (DWG/PDF) va ijarachilar ro'yxati bormi? | buyurtmachi | Demo: 2 qavat, ~20 o'ylab topilgan do'kon | Xarita va katalog hajmi shunga bog'liq | ochiq | |
+| 2 | Logo, brendbuk, domen, haqiqiy foto va dron video? | buyurtmachi | Demo nom "Asadbek", stok/placeholder rasmlar, video yo'q | Premium ko'rinish haqiqiy kontentga bog'liq | ochiq | |
+| 3 | Byudjet va ishga tushirish sanasi? | buyurtmachi | Cheklov yo'q, bepul hosting | Stack va hosting tanloviga ta'sir qiladi | ochiq | |
+| 4 | Kontent uchun kim mas'ul, moderatsiya tartibi? | buyurtmachi | Bitta admin hamma narsani tasdiqlaydi | Eskirgan ma'lumotni oldini oladi | ochiq | |
+| 5 | Marketplace da sotuvchi kim bo'ladi (markaz yoki do'kon)? Hozir kerakmi? | buyurtmachi | MVP da yo'q, faqat katalog | To'lov va yuridik talablarni belgilaydi | ochiq | |
+| 6 | Ovozdagi 1-xabar uzilgan: marketplace haqida fikr tugamagan. Nima aytmoqchi edi? | buyurtmachi | Do'kon tovarlarini ko'rib tanlash (katalog) deb tushunildi | Doirani aniqlaydi | ochiq | |
+| 7 | "To'lov moslashgan" nimani anglatadi? | buyurtmachi | "To'liq moslashgan (responsive)" | Xato talqin to'lov integratsiyasini keltirib chiqaradi | ochiq | |
+| 8 | MVP ga kiradiganlar: sayt, xarita, aksiyalar. "Qolganini keyin" = bot, Mini App, ijarachi kabineti, analitika, 2FA. To'g'rimi? | dasturchi | Shunday, katalog ham MVP da (xarita unga bog'liq) | 1–2 hafta muddatga sig'dirish | taxmin | |
+| 9 | Do'kon narxni tasdiqsiz o'zgartiradi, yangi tovarni admin tasdiqlaydi. Narx noto'g'ri bo'lsa mas'ul kim? | buyurtmachi | Do'kon mas'ul; admin narxni ko'ra oladi va yashira oladi | Yuridik va obro' xavfi | ochiq | |
+| 10 | Ijarachi kabineti qachon qo'shiladi va u qanday kiradi (login, Telegram)? | dasturchi | MVP da yo'q; admin hamma ma'lumotni qo'lda kiritadi | Qoidalar (#9) amalda shu kabinetda ishlaydi | ochiq | |
+| 11 | Til: o'zbek (lotin va kirill) va rus. MVP da ikkalasimi? | dasturchi | MVP: o'zbek (lotin) + rus; kirill qidiruvi keyin | Tarjima hajmi, qidiruv murakkabligi | taxmin | |
+| 12 | Shaxsiy ma'lumot (telefon, Telegram) va maxfiylik siyosati | buyurtmachi | Faqat do'kon aloqasi ko'rsatiladi, xaridordan ma'lumot yig'ilmaydi | O'zbekiston qonuni | ochiq | |
