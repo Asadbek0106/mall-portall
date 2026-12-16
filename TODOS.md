@@ -1,8 +1,13 @@
 ## Now
-Phase 4, Stage 2 (local part) done: /uz and /ru, store list with search and filters, store pages, design A, 13 frontend + 19 backend tests. Not committed yet.
-Next step: developer reviews and commits; then accounts (Vercel, Railway, Neon) to deploy and add on-demand revalidation for 0.2.0.
+Phase 4: Stages 2–4 and the 3D shop picker demo (/uz/3d, exterior from the developer's reference image) built locally; 45 frontend + 19 backend tests pass. Not committed yet.
+Next step: developer reviews and commits; then accounts (Vercel, Railway, Neon) to deploy, add on-demand revalidation and release.
 
 ## Open
+- [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
+- [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
+- [ ] Developer: confirm the 4 buildings are 4 blocks of one building as in the reference image (OPEN_QUESTIONS #31)
+- [ ] Stakeholder: real photos, drone video and real floor plans (OPEN_QUESTIONS #26, #27)
+- [ ] Lighthouse mobile Performance check (PRD M4, target >= 80) after deploy
 - [ ] Stage 2: `/api/revalidate` + Django post_save signal, Vercel deploy, release 0.2.0
 - [ ] Stakeholder: should search match Cyrillic spelling of Uzbek names (OPEN_QUESTIONS #25)?
 - [ ] Decide the host port for local backend (docker-compose uses 8011, README says 8010)

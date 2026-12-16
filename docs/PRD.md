@@ -75,6 +75,7 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 | F17 | Ijarachi kabineti (do'kon faqat o'z ma'lumotini o'zgartiradi) | Later | O2, TZ | U9 |
 | F18 | Telegram bot (qidiruv, aksiya, xarita, aloqa, til) va Mini App | Later | O2, TZ | — |
 | F19 | Analitika va KPI hisobotlari | Later | TZ | — |
+| F20 | 3D do'kon tanlash konsepti (sintetik demo, `/3d`): majmua → bino → qavat → do'kon, ro'yxat fallback bilan. **Taklif**, buyurtmachi talabi emas | Could | DEV | U3, U4 |
 
 ## 6. Nofunksional talablar
 | Soha | Talab | Manba |

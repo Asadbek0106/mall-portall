@@ -53,30 +53,32 @@
 
 ## Stage 3 — Interaktiv xarita (3 qavat) · 0.3.0
 **Maqsad:** do'konni tanlasa, to'g'ri qavat ochilib, zona ajratiladi va qizil belgi turadi; qavatdan qavatga o'tish ko'rsatiladi (dasturchi talabi: 3 qavat).
+**Eslatma (2026-12-15):** svg-pan-zoom o'rniga o'z kodimiz (`lib/mapView.ts`): ikki barmoqli chimchilash uchun kutubxona Hammer.js ni ham talab qiladi. Demo da 21 do'kon (24 zona, 3 tasi bo'sh). Lokal tekshirildi; reliz deploy bilan.
 **Vazifalar:**
-- [ ] 3 ta SVG reja (`floor-1..3.svg`, har birida ~8 zona, har zonaning `id` si seed dagi kod bilan bir xil)
-- [ ] Inline SVG komponenti, zona ↔ do'kon bog'lanishi (API dagi `zone.code`)
-- [ ] Qavat almashtirgich; tanlangan do'konning qavati avtomatik ochiladi
-- [ ] Zonani ajratish va qizil pin (mijoz "qizil nuqta" degan; dasturchi qarori: pin, uchi zona ichida)
+- [x] 3 ta SVG reja (`floor-1..3.svg`, har birida ~8 zona, har zonaning `id` si seed dagi kod bilan bir xil)
+- [x] Inline SVG komponenti, zona ↔ do'kon bog'lanishi (API dagi `zone.code`)
+- [x] Qavat almashtirgich; tanlangan do'konning qavati avtomatik ochiladi
+- [x] Zonani ajratish va qizil pin (mijoz "qizil nuqta" degan; dasturchi qarori: pin, uchi zona ichida)
 - [ ] svg-pan-zoom: sensor, chimchilab kattalashtirish, tugmalar (TEKSHIRILADI: sensor va React bilan ishlashi)
-- [ ] Do'kon kartochkasidan va ro'yxatdan "Xaritada ko'rish"; xaritadagi zona bosilsa do'kon kartochkasi
-- [ ] Rangga tayanmaslik: tanlangan do'kon nomi va qavati matn sifatida ham chiqadi; klaviatura bilan zonani tanlash
-- [ ] Testlar: har bir demo do'kon aynan bitta zonaga; zonasiz do'kon xatosiz ishlaydi; noto'g'ri do'kon ajratilmaydi (PRD M2)
+- [x] Do'kon kartochkasidan va ro'yxatdan "Xaritada ko'rish"; xaritadagi zona bosilsa do'kon kartochkasi
+- [x] Rangga tayanmaslik: tanlangan do'kon nomi va qavati matn sifatida ham chiqadi; klaviatura bilan zonani tanlash
+- [x] Testlar: har bir demo do'kon aynan bitta zonaga; zonasiz do'kon xatosiz ishlaydi; noto'g'ri do'kon ajratilmaydi (PRD M2)
 **Tayyor deb hisoblanadi:**
-- [ ] 24 ta do'konning har biri xaritada to'g'ri qavat va zonada ko'rinadi (avtomatik test + qo'lda tekshiruv)
-- [ ] Telefonda (360 px) bosish, kattalashtirish va qavat almashtirish ishlaydi
+- [x] 24 ta do'konning har biri xaritada to'g'ri qavat va zonada ko'rinadi (avtomatik test + qo'lda tekshiruv)
+- [x] Telefonda (360 px) bosish, kattalashtirish va qavat almashtirish ishlaydi
 - [ ] VERSION = 0.3.0, CHANGELOG, tag `v0.3.0`
 
 ## Stage 4 — Aksiyalar, bosh sahifa, markaz haqida · 0.4.0
 **Maqsad:** xaridor bosh sahifadan ish vaqti, manzil, aksiyalarga 2–3 bosishda yetadi.
+**Eslatma (2026-12-15):** alohida aksiya sahifasi qilinmadi: ro'yxatdagi kartada sarlavha, shart, muddat va do'kon to'liq ko'rinadi. Banner rasmi o'rnida bezak (haqiqiy foto/video mijozdan, OPEN_QUESTIONS #26). Bosish soni: bosh sahifadan do'kon/aksiya/manzil 0–2 bosish (qo'lda tekshirildi).
 **Vazifalar:**
-- [ ] Aksiyalar ro'yxati va aksiya sahifasi (muddat, shart, do'kon havolasi, banner)
-- [ ] Do'kon kartochkasida shu do'konning faol aksiyalari
-- [ ] Bosh sahifa: banner, qidiruv, kategoriyalar, joriy aksiyalar, ish vaqti, manzil, aloqa
-- [ ] "Biz haqimizda / aloqa" sahifasi (MallInfo)
-- [ ] Testlar: boshlanmagan va muddati o'tgan aksiya hech qayerda ko'rinmaydi (PRD M3)
+- [x] Aksiyalar ro'yxati va aksiya sahifasi (muddat, shart, do'kon havolasi, banner)
+- [x] Do'kon kartochkasida shu do'konning faol aksiyalari
+- [x] Bosh sahifa: banner, qidiruv, kategoriyalar, joriy aksiyalar, ish vaqti, manzil, aloqa
+- [x] "Biz haqimizda / aloqa" sahifasi (MallInfo)
+- [x] Testlar: boshlanmagan va muddati o'tgan aksiya hech qayerda ko'rinmaydi (PRD M3)
 **Tayyor deb hisoblanadi:**
-- [ ] Bosh sahifadan do'kon, aksiya, manzil va ish vaqtiga ≤ 3 bosishda yetiladi (PRD M1 uchun qo'lda tekshiruv)
+- [x] Bosh sahifadan do'kon, aksiya, manzil va ish vaqtiga ≤ 3 bosishda yetiladi (PRD M1 uchun qo'lda tekshiruv)
 - [ ] VERSION = 0.4.0, CHANGELOG, tag `v0.4.0`
 
 ## Stage 5 — Sifat, xavfsizlik, reliz · 1.0.0
@@ -94,6 +96,18 @@
 - [ ] Jonli URL README da; `/health` ishlaydi; testlar o'tadi
 - [ ] PRD M1–M5 mezonlari tekshirilgan va natija yozilgan
 - [ ] VERSION = 1.0.0, CHANGELOG, tag `v1.0.0`
+
+## Qo'shimcha — 3D do'kon tanlash demosi (dasturchi talabi, 2026-12-16)
+Maqsad: sintetik 4 bino × 3 qavat majmuada majmua → bino → qavat → do'kon tanlash, 3D va ro'yxat (fallback) rejimida aloqa tugmasigacha. Buyurtmachi TZ sida yo'q: konsept sifatida ko'rsatiladi.
+- [x] Sintetik ma'lumot (60 do'kon, noyob id va nom), ish holati (Toshkent vaqti), navigatsiya, kamera va ko'rinish qoidalari + 21 test
+- [x] `/uz/3d`, `/ru/3d`: breadcrumb, Orqaga, Reset, Oldingi, Keyingi (sticky), URL holati `?b=&f=&s=`
+- [x] 3D sahna (R3F): silliq kamera, cutaway (shisha qobiq, yuqori qavatlar yashirin), faqat tanlangan do'kon urg'u rangida, "Demo" va "Konseptual vizualizatsiya" yozuvi
+- [x] Fallback: WebGL yo'q, `PerformanceMonitor` sekin deb topsa, 3D xatosi yoki foydalanuvchi tanlasa: ro'yxat va rasmli kartochkalar
+- [x] F4 detail: nom, kategoriya, qavat, maydon, ish vaqti, holat (rang + matn + belgi), foto, 2D planirovka, interyer, telefon va Telegram; ijara narxi yo'q
+- [x] Tashqi ko'rinish dasturchi bergan rasm asosida: 4 blok bitta qatorda, vitrina, peshtaxtada demo do'kon nomi, o'rtada yog'och kirish, tomda bloklar, parkovka, mashina, daraxtlar (faqat majmua darajasida)
+- [x] Kamera tanlangan qutini to'liq kadrga sig'diradi; telefonda majmua yon tomondan ko'rsatiladi
+- [ ] Lighthouse mobil (deploydan keyin), haqiqiy Telegram Mini App ichida sinash
+**Tayyor:** 360 px da 3D rejimda (A-3-04, yangi binoda B-3-04) va ro'yxat rejimida (C-2-02) do'kon topilib, aloqa tugmasi bosildi; gorizontal skroll yo'q; 45 frontend test o'tadi.
 
 ## MVP dan keyin (rejalashtirilmagan, buyurtmachi tasdig'i kerak)
 - Ijarachi kabineti, tovarlar va narx qoidasi (PRD F16, F17)

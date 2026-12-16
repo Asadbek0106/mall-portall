@@ -11,6 +11,67 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — 3D exterior follows the developer's reference image: the 4 "buildings" are 4 blocks of one long building
+Source: developer, 2026-12-16 ("3 d uchun rasmda foydalan dokon nomlarini bizning demoga mosla" + a render of a 3-storey building with 4 shop fronts).
+Why: the image shows one long 3-storey building with 4 shop fronts, a wooden entrance tower in the middle, parking at both ends. Mapping each shop front to one of the brief's "4 bino × 3 qavat" keeps the data model and all tests; only the block centres changed (a row, A–B | entrance | C–D). The brand names in the image (Samsung, Techno, Eldorado, Uzum) are real companies, so each sign shows one of our invented shop names (`signShop`: the largest front-row ground-floor shop); a test forbids those brands.
+Rejected: four separate buildings each styled like the image (the image is clearly one building); renaming our shops to the brands (impersonation of real companies in a demo).
+Revisit when: the developer says the 4 buildings must stand apart (OPEN_QUESTIONS #31), or real tenant names and logos come with permission.
+
+## 2026-12-16 — Façade built from instanced boxes and canvas-texture signs, shown only on the complex level
+Why: the exterior has ~300 repeated parts (glass, frames, mullions, slats, trees, cars); drei <Instances> draws each kind in one call (~15 draw calls in total), so phones keep their frame rate. Sign text is drawn on a 2D canvas with the page's own font (no web-font download, works in Telegram's web view). The façade is removed on the building level and deeper (`decorVisible`), because a cutaway must show the floors, not the walls. The three.js chunk grew from 254 to 257 KB gzip; other pages unchanged.
+Rejected: a downloaded glTF model of the building (needs a 3D modelling tool and a larger download); one mesh per part (hundreds of draw calls).
+Revisit when: a real architect's model arrives: load it as glTF (Draco-compressed) instead of the generated boxes.
+
+## 2026-12-16 — Camera fits the selected object's box, not a sphere; portrait phones see the row from the side
+Why: a sphere around a 102 m long row is mostly empty space, so on a 360 px screen the building was a thin strip. `fitBoxDistance` computes the exact distance at which all 8 corners of the focus box are in the picture (a test checks this for every selection at 4 screen shapes). On a portrait screen the complex view looks from far left (azimuth −62°), so the row runs into the depth of the picture and fills it.
+Rejected: a fixed camera position per level (breaks on other screen shapes); letting OrbitControls zoom to fit (no such feature; would need trial and error).
+Revisit when: the scene gets objects that are not boxes (then fit their bounding boxes the same way).
+
+## 2026-12-16 — 3D shop picker built as a separate synthetic demo page (/uz/3d), on the developer's request
+Why: the developer asked for it with a full brief (4 buildings x 3 floors, F4 detail, cutaway, fallback). It is not in the stakeholder's TZ, so it uses invented data in `frontend/lib/demo3d/` and does not touch the backend models (Stage 2 constraint). Its own dark palette (#1A212F / #BC7D6B / #F7F2F0) comes from the brief; it is scoped to the `.d3` block so design A elsewhere is unchanged.
+Rejected: driving it from the real catalog API (the real mall has one building and 3 floors; the backend would need building and 3D geometry fields); replacing the 2D map (2D stays the main, fast way).
+Revisit when: the stakeholder sees the concept and wants it for the real mall: then add buildings and shop geometry to the backend and feed the same `Shop` shape from the API.
+
+## 2026-12-16 — three.js 0.187 + @react-three/fiber 9.8 + @react-three/drei 10.7, loaded only by next/dynamic(ssr:false)
+Why: the brief fixes the stack. Versions pinned exactly (checked with `npm view` on 2026-12-16; R3F 9 peer range is react >=19 <19.4, we use 19.3). A prod build shows three.js in one lazy chunk of 254 KB gzip that is not in the initial scripts of any page, including /uz/3d itself (it loads after the page decides on 3D).
+Rejected: plain three.js without React (more manual cleanup code); Babylon.js (heavier, not the requested stack); a pre-rendered video or image sequence (no free choice of building and shop).
+Revisit when: the 3D page fails the Lighthouse mobile target; then render on demand (`frameloop="demand"`) or ship a lighter static fallback first.
+
+## 2026-12-16 — 3D labels are plain HTML moved by our own projection, not drei <Html>
+Why: with React 19.3 in dev, drei <Html> logged "Attempted to synchronously unmount a root while React was already rendering" on every level change, and one building label ("A bino") never appeared. Our `LabelProjector` projects each label point with the camera every frame and writes the CSS transform directly: no extra React roots, no re-render per frame, no console errors.
+Rejected: drei <Text> (downloads a font from a CDN at runtime: breaks offline and in strict web views); no labels (names are needed to pick a shop).
+Revisit when: drei fixes <Html> for React 19, or labels need to hide behind walls (occlusion).
+
+## 2026-12-16 — 3D rules (visibility, highlight, camera goal) are pure functions in lib/demo3d/scene.ts
+Why: "the wrong shop must not be highlighted" and "other buildings must not block the view" can then be tested in Vitest without a GPU: the highlight compares the full shop id (A-2-03), never the name or the local number, and a line-of-sight test checks 9 camera positions per selection (including low user-orbit angles) against every other building.
+Rejected: testing the canvas with @react-three/test-renderer or screenshots (slower, flaky, needs more dependencies).
+Revisit when: the scene gets behaviour that only exists in three.js (custom shaders, animations); then add a browser test.
+
+## 2026-12-16 — Shop status is computed in Asia/Tashkent time on the client after mount
+Why: a visitor's phone may be set to another time zone; Tashkent has no daylight saving (UTC+5). Computing after mount avoids a server/browser hydration mismatch; until then the badge says "Holat hisoblanmoqda…". Closing times after midnight (08:00–01:00) are supported and tested. "Vaqtincha yopiq" (an admin flag) wins over the hours.
+Rejected: computing on the server at build time (static page: the status would be frozen until the next rebuild).
+Revisit when: shops get per-day schedules or holidays (then store a weekly schedule).
+
+## 2026-12-16 — Telegram Mini App support without loading Telegram's script for everyone
+Why: `telegram-web-app.js` is added only when the URL hash has `tgWebApp*` launch parameters; then `ready()` + `expand()` are called and t.me links go through `openTelegramLink`. Ordinary visitors download nothing extra. Phone numbers are also printed as text in case a web view blocks `tel:` links.
+Rejected: always loading the script (an extra third-party request on every visit).
+Revisit when: the bot and Mini App (PRD F18) are built; test `tel:` on real Android and iOS Telegram (OPEN_QUESTIONS #29).
+
+## 2026-12-15 — Stages 3 and 4 built locally right after Stage 2, before any deploy
+Why: the developer asked to cover every stakeholder requirement now ("mijoz talabini to'liq o'rganib chiqib yetishmayotgan qismlarni qo'sh"); the map is the stakeholder's main request. Comparing PRD Must items with the app showed missing: map (F3), catalog-to-map link (F2), store location (F4), home (F1), promotions page (F5), about page.
+Rejected: deploying 0.2.0 first (accounts not ready); building Later items (bot, tenant cabinet, analytics) now (PRD keeps them for later).
+Revisit when: accounts are ready: deploy, then release 0.2.0, 0.3.0, 0.4.0 tags in order or one 0.4.0 release (developer decides).
+
+## 2026-12-15 — Floor plans are SVG files inlined into the page; our own pan/zoom instead of svg-pan-zoom
+Why: TZ asks for SVG polygons with a store id per zone. Each plan is a file in `frontend/public/maps/`, zone `id` = `Zone.code` from the admin, so a real plan from the mall replaces the file without code changes. The plan is read on the server and inlined, so zones can be styled, focused with the keyboard and clicked. Pan, pinch and zoom buttons are ~60 lines of tested pure functions (`lib/mapView.ts`) that change the SVG viewBox; svg-pan-zoom needs Hammer.js for pinch and is not maintained for React.
+Rejected: a canvas or map library (Leaflet: made for geographic maps, heavier); one PNG per floor with clickable areas (does not scale, no keyboard access).
+Revisit when: plans get hundreds of zones or need routing ("you are here" in TZ stage 2); then consider a dedicated indoor-map tool.
+
+## 2026-12-15 — Floor plan files are only read by safe file name and must contain no scripts
+Why: the plan is inserted as HTML (`dangerouslySetInnerHTML`). The file name comes from the admin (`Floor.svg_file`), so only `name.svg` without folders is accepted, and a test fails if a plan contains `<script` or `on...=` attributes.
+Rejected: letting admins upload SVG files (SVG can carry JavaScript; would need sanitizing).
+Revisit when: admins must upload plans themselves; then sanitize on upload (e.g. DOMPurify on the server).
+
 ## 2026-12-15 — Stage 2 is split: local part now, deploy and on-demand revalidation later
 Why: the developer said "deploy hali yo'q" and defined done as working in docker compose. Revalidation needs a Vercel URL and a new Django signal, which cannot be tested without the deploy. Until then pages refresh their data at most every 60 seconds (ISR).
 Rejected: finishing all of STAGES.md Stage 2 now (blocked on accounts and deploy).

@@ -130,3 +130,30 @@
 - **Muqobil:** yo'q, bu Docker qoidasi.
 - **Tekshiruv savoli:** Agar host portni 9000 ga o'zgartirsak, `API_URL` o'zgaradimi?
 - **Holat:** needs review
+
+## 2026-12-15 — Interaktiv xarita: inline SVG, viewBox va pointer events
+- **Faza / stage:** 4 / Stage 3
+- **Qaror / vaziyat:** Qavat rejasi SVG fayl; server uni o'qib sahifaga joylaydi (`dangerouslySetInnerHTML`), brauzer kodi esa zonalarga rang, nom, `tabindex` va qizil pin qo'shadi. Kattalashtirish = SVG `viewBox` ni o'zgartirish: `viewBox="200 130 400 260"` rejaning o'rtadagi yarmini butun ekranga cho'zadi. Barmoq harakatlari `pointerdown/move/up` bilan: bitta barmoq suradi, ikkitasi orasidagi masofa o'zgarsa kattalashadi. 6 px dan kam siljish "bosish" hisoblanadi.
+- **Nega:** SVG istalgan o'lchamda aniq chiqadi, har zona alohida element bo'lgani uchun bosiladi va klaviatura bilan tanlanadi; matematik qism sof funksiyalarda, shuning uchun test qilinadi.
+- **Muqobil:** svg-pan-zoom (+Hammer.js), Leaflet; rasm + `<map>` maydonlari.
+- **Xavfsizlik:** `dangerouslySetInnerHTML` faqat o'zimizning fayllar uchun; fayl nomi tekshiriladi, testda `<script` yo'qligi tekshiriladi.
+- **Tekshiruv savoli:** Nega pin o'lchamini `unitsForPixels` bilan hisobladik? Hisoblamasak kattalashtirganda pin bilan nima bo'lardi?
+- **Javob (2026-12-16):** dasturchi javobni so'radi, o'zi javob bermadi; mentor tushuntirdi: pin reja birliklarida chiziladi, kattalashtirganda reja bilan birga kattalashib zonani yopib qo'yardi (4x da 4 barobar), kichraytirganda telefonda ko'rinmay qolardi; `unitsForPixels` har doim ~40 px chiqaradi.
+- **Holat:** needs review
+
+## 2026-12-16 — Code splitting: `next/dynamic` + `ssr: false` va 3D sahna
+- **Faza / stage:** 4 / 3D demo
+- **Qaror / vaziyat:** three.js va React Three Fiber faqat `/uz/3d` sahifasida, faqat brauzerda, sahifa 3D ni tanlagandan keyin yuklanadi: `dynamic(() => import("./Scene"), { ssr: false })`. Prod build da three.js bitta alohida chunk (254 KB gzip) bo'lib chiqdi va boshqa sahifalarning boshlang'ich skriptlarida yo'q.
+- **Nega:** Lighthouse mobil >= 80 talabi: 3D kodi boshqa sahifalarni sekinlashtirmasligi kerak. `ssr: false` chunki WebGL serverda yo'q. Qoidalar (qaysi do'kon ajraladi, kamera qayerga boradi) alohida sof funksiyalarda, shuning uchun GPU siz test qilinadi.
+- **Muqobil:** oddiy `import` (three.js shu sahifaning asosiy bundle iga tushadi, sahifa ochilishi sekinlashadi); 3D ni har sahifaga qo'yish.
+- **Qo'shimcha:** kamera silliqligi `k = 1 - exp(-dt * tezlik)`: kadr tezligi 30 yoki 120 fps bo'lsa ham harakat bir xil davom etadi.
+- **Tekshiruv savoli:** Agar `Scene` ni `dynamic` emas, oddiy `import Scene from "./Scene"` bilan ulasak, `/uz/stores` sahifasiga ta'sir qiladimi, `/uz/3d` gachi? Nega?
+- **Holat:** needs review
+
+## 2026-12-16 — Instancing (draw call) va kamerani qutiga sig'dirish
+- **Faza / stage:** 4 / 3D demo
+- **Qaror / vaziyat:** Rasmdagi fasad ~300 ta takrorlanuvchi bo'lakdan iborat (oyna, rom, daraxt, mashina). Ularni drei `<Instances>` bilan chizdik: bir xil turdagi hamma bo'lak GPU ga bitta buyruq (draw call) bilan boradi, jami ~15 ta. Kamera esa tanlangan obyekt qutisining 8 burchagi ham kadrga sig'adigan masofani hisoblaydi (`fitBoxDistance`).
+- **Nega:** Telefon uchun eng qimmat narsa ko'pincha uchburchaklar soni emas, draw call lar soni. 300 ta alohida mesh = 300 draw call, kadr tezligi tushadi. Shar o'rniga quti bilan sig'dirish uzun binoni telefonda katta ko'rsatadi.
+- **Muqobil:** har bo'lak alohida `<mesh>` (oson yoziladi, lekin sekin); tayyor glTF model (chiroyli, lekin 3D modelchi va katta fayl kerak).
+- **Tekshiruv savoli:** 4 ta blokda 40 tadan oyna bor. Har oyna alohida `<mesh>` bo'lsa nechta draw call bo'ladi, `<Instances>` bilan-chi?
+- **Holat:** needs review
