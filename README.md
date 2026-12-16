@@ -52,12 +52,13 @@ cp .env.example .env        # then fill SECRET_KEY and POSTGRES_PASSWORD
 docker compose up --build
 ```
 
-- Backend: http://localhost:8010/health (port 8010 so it does not clash with other projects; change with `BACKEND_PORT`)
-- Admin: http://localhost:8010/admin/ (create a user with `docker compose exec backend python manage.py createsuperuser`)
+- Backend: http://localhost:8011/health (port 8011 so it does not clash with other projects; change with `BACKEND_PORT`)
+- Admin: http://localhost:8011/admin/ (create a user with `docker compose exec backend python manage.py createsuperuser`)
 - Frontend: http://localhost:3000 (opens /uz or /ru by browser language): home, store list with search and filters, store pages, floor map (3 floors, red pin, zoom), 3D shop picker demo at /uz/3d (synthetic: one long 3-storey building of 4 blocks with shop fronts and sign boards, list fallback without WebGL), promotions, about
 - Frontend tests: `docker compose exec frontend npm test`; backend tests: `docker compose exec backend python manage.py test`
-- API docs (Swagger UI): http://localhost:8010/api/docs/ (open to everyone only in local development; in production only staff after logging in at `/admin/`).
+- API docs (Swagger UI): http://localhost:8011/api/docs/ (open to everyone only in local development; in production only staff after logging in at `/admin/`).
 - Demo data: `docker compose exec backend python manage.py seed_demo`
+- Optional `REVALIDATE_SECRET` in `.env`: then an admin save rebuilds the site's pages at once (otherwise within 60 s). Admin login allows 10 attempts per IP in 15 minutes; the public API allows 120 requests per minute.
 
 ## Deploy
 

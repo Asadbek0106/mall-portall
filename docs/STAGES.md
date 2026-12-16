@@ -42,13 +42,13 @@
 - [x] `lib/api.ts`: backend dan serverda olish (`API_URL`), xato holati
 - [x] Do'konlar ro'yxati: qidiruv (normallashtirilgan), kategoriya va qavat filtri; natija bo'lmasa tushunarli xabar
 - [x] Do'kon kartochkasi: qavat, tavsif, tovar turlari, ish vaqti, telefon (`tel:`), Telegram havolasi; bo'sh maydon ko'rinmaydi
-- [ ] ISR va `/api/revalidate` + Django `post_save` signali (maxfiy sarlavha bilan)
+- [x] ISR va `/api/revalidate` + Django `post_save`/`post_delete` signali (maxfiy sarlavha bilan; lokal sinaldi 2026-12-16)
 - [ ] Vercel ga deploy; Vercel ↔ Railway ulanishi
 **Tayyor deb hisoblanadi:**
 - [ ] Jonli saytda ikki tilda do'kon topiladi va kartochka ochiladi
-- [ ] Adminda o'zgartirilgan do'kon nomi saytda yangilanadi (revalidate ishlaydi), yoki kechikish hujjatda
+- [ ] Adminda o'zgartirilgan do'kon nomi saytda yangilanadi (revalidate ishlaydi), yoki kechikish hujjatda (lokal prod buildda 1 soniyada yangilandi; jonli saytda tekshirish qoldi)
 - [x] 360 px da gorizontal skroll yo'q (lokal tekshirildi 2026-12-15)
-- [ ] testlar: qidiruv normallashtirish, kategoriya filtri, revalidate kalitsiz 401
+- [x] testlar: qidiruv normallashtirish, kategoriya filtri, revalidate kalitsiz 401
 - [ ] VERSION = 0.2.0, CHANGELOG, tag `v0.2.0`
 
 ## Stage 3 — Interaktiv xarita (3 qavat) · 0.3.0
@@ -88,7 +88,8 @@
 - [ ] SEO: meta-teglar, `sitemap.xml`, har do'kon uchun URL (F14, vaqt bo'lsa)
 - [ ] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn)
 - [ ] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish
-- [ ] Xavfsizlik: admin login urinishlariga cheklov, API throttling, CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
+- [x] Admin login urinishlariga cheklov (IP ga 15 daqiqada 10) va API throttling (120/min), testlar bilan (2026-12-16)
+- [ ] Xavfsizlik: CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
 - [ ] Mustaqil ko'rib chiqish: auth va ommaviy endpointlar diff ini yangi sessiya yoki boshqa vosita bilan tekshirib, natijani yozish (AGENTS.md)
 - [ ] `docs/DEPLOY.md` (qayta deploy va **rollback**), README skrinshotlari (demo ma'lumot)
 - [ ] 2FA ni qo'shish MVP dan keyin (qaror: login/parol hozircha)

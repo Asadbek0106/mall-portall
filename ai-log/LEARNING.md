@@ -157,3 +157,11 @@
 - **Muqobil:** har bo'lak alohida `<mesh>` (oson yoziladi, lekin sekin); tayyor glTF model (chiroyli, lekin 3D modelchi va katta fayl kerak).
 - **Tekshiruv savoli:** 4 ta blokda 40 tadan oyna bor. Har oyna alohida `<mesh>` bo'lsa nechta draw call bo'ladi, `<Instances>` bilan-chi?
 - **Holat:** needs review
+
+## 2026-12-16 — Rate limiting va on-demand revalidation
+- **Faza / stage:** 4 / Stage 2 va 5
+- **Qaror / vaziyat:** Admin login: bir IP 15 daqiqada 10 ta urinish, keyin 429. Ommaviy API: 120 so'rov/daqiqa (DRF throttling). Adminda saqlanganda Django frontendga maxfiy kalit bilan POST yuboradi, sahifalar darhol yangilanadi.
+- **Nega:** Cheklovsiz login parolni cheksiz taxmin qilishga ruxsat beradi (brute force). Revalidate esa 60 soniya kutmasdan o'zgarishni ko'rsatadi; kalit bo'lmasa har kim saytni qayta qurishga majburlab, serverni band qilishi mumkin.
+- **Muqobil:** django-axes kutubxonasi (kuchliroq, lekin yangi jadval va bog'liqlik); faqat 60 soniyalik ISR (oddiy, lekin admin "o'zgarmadi" deb o'ylaydi).
+- **Tekshiruv savoli:** Nega IP ni `X-Forwarded-For` sarlavhasidan to'g'ridan-to'g'ri olmaymiz? Hujumchi nima qila oladi?
+- **Holat:** needs review

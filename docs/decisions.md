@@ -11,6 +11,22 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Local backend host port is 8011 (supersedes the 8010 default of 2026-12-15)
+Source: developer, 2026-12-16 ("beckent uchun 8011 portini o'zim to'irladim qolganlarini ham shunga moslar").
+Why: the developer changed docker-compose to 8011 on their machine; README and comments now say the same. Only the host side changes; containers still talk to backend:8000.
+Rejected: going back to 8010 (the developer's choice is 8011).
+Revisit when: 8011 is taken on another machine (override with BACKEND_PORT).
+
+## 2026-12-16 — On-demand revalidation: Django calls POST /api/revalidate once per transaction, failures only logged
+Why: with ISR alone an admin change shows up within 60 s; with the call it shows on the next visit (local prod build: 1 s). One `revalidatePath("/[lang]", "layout")` covers every page, so the backend does not need to know which pages show a store. The call runs after the transaction commits (no rebuild from data that is then rolled back) and at most once per transaction (seed_demo and admin inlines touch many rows). A down frontend must never block saving in the admin, so errors are logged, not raised. The secret is compared with a constant-time check; the route is limited to 30 calls/min per IP.
+Rejected: revalidating only the changed store's paths (needs a list of every page that shows a store: home, list, map, promotions; easy to miss one); a webhook queue such as Celery (a new service for one HTTP call).
+Revisit when: the site has many pages and a full rebuild becomes slow, or saves become frequent (then debounce).
+
+## 2026-12-16 — Admin login limited to 10 POSTs per IP per 15 min with our own middleware and Django's cache
+Why: Django admin has no limit, so a password can be guessed without end (AGENTS.md: rate limiting on login). A 25-line middleware covers it; counting every POST (not only failures) keeps it simple and still stops guessing. The client IP follows DRF's NUM_PROXIES rule, so a faked X-Forwarded-For cannot reset the count (a test checks this). LocMemCache keeps counts per process, which is enough for one small Railway instance.
+Rejected: django-axes (a new dependency with its own tables and lockout admin, more than a demo needs); counting only failed logins (needs hooking into auth signals; the gain is small here).
+Revisit when: the backend runs on several instances or workers (move the cache to Redis), or real staff accounts appear (add 2FA, already planned).
+
 ## 2026-12-16 — 3D exterior follows the developer's reference image: the 4 "buildings" are 4 blocks of one long building
 Source: developer, 2026-12-16 ("3 d uchun rasmda foydalan dokon nomlarini bizning demoga mosla" + a render of a 3-storey building with 4 shop fronts).
 Why: the image shows one long 3-storey building with 4 shop fronts, a wooden entrance tower in the middle, parking at both ends. Mapping each shop front to one of the brief's "4 bino × 3 qavat" keeps the data model and all tests; only the block centres changed (a row, A–B | entrance | C–D). The brand names in the image (Samsung, Techno, Eldorado, Uzum) are real companies, so each sign shows one of our invented shop names (`signShop`: the largest front-row ground-floor shop); a test forbids those brands.
