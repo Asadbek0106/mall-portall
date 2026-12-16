@@ -13,6 +13,10 @@ import "../globals.css";
 const serif = Lora({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["500", "600"], variable: "--font-serif" });
 const sans = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-sans" });
 
+// Rebuild every page at most once a minute (ISR). Set on the layout, not only on fetch(), so a page that
+// was built while the backend was down (error notice) is also rebuilt instead of staying broken forever.
+export const revalidate = 60;
+
 // Only /uz and /ru exist; any other first segment is a 404.
 export const dynamicParams = false;
 export function generateStaticParams() {
