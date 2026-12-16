@@ -47,6 +47,10 @@ export default async function LangLayout({
   return (
     <html lang={lang} className={`${serif.variable} ${sans.variable}`}>
       <body>
+        {/* WCAG 2.4.1: keyboard users jump past the header and menu. */}
+        <a href="#main" className="skip-link">
+          {t.skipToContent}
+        </a>
         <header className="site-header">
           <div className="container header-row">
             <Link href={`/${lang}`} className="brand">
@@ -70,7 +74,7 @@ export default async function LangLayout({
             />
           </div>
         </header>
-        <main className="container main">{children}</main>
+        <main id="main" tabIndex={-1} className="container main">{children}</main>
         <footer className="site-footer">
           <div className="container">{t.footer}</div>
         </footer>

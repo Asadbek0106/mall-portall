@@ -32,7 +32,7 @@ export default async function PromotionsPage({ params }: { params: Promise<{ lan
       ) : (
         <div className="promo-grid">
           {promotions.map((p) => (
-            <PromotionCard key={p.id} p={p} lang={lang} t={t.promotions} />
+            <PromotionCard key={p.id} p={p} lang={lang} t={t.promotions} heading="h2" />
           ))}
         </div>
       )}

@@ -377,8 +377,12 @@ button.chip:focus-visible {
   list-style: none;
 }
 .main-nav a {
-  display: inline-block;
-  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target); /* "3D" was 20px wide */
+  min-height: var(--tap-target);
+  padding: 0 2px;
   color: var(--text);
   font-weight: 500;
   text-decoration: none;
@@ -646,7 +650,8 @@ button.chip:focus-visible {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 85% 20%, rgb(198 160 98 / 0.55), transparent 45%),
+    /* Glow kept at 0.35 so hero text stays >= 5:1 even over its brightest spot (WCAG 1.4.3). */
+    radial-gradient(circle at 85% 20%, rgb(198 160 98 / 0.35), transparent 45%),
     radial-gradient(circle at 10% 90%, rgb(126 95 47 / 0.7), transparent 50%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 64px),
     linear-gradient(135deg, #3a2f22, #1c1a17);
@@ -684,7 +689,16 @@ button.chip:focus-visible {
   background: #c6a062;
   color: #1c1a17;
 }
+.hero-search .button:hover {
+  background: #d9b67a; /* dark text stays 9:1; the global dark hover would drop it to 2.3:1 */
+}
+.hero :focus-visible {
+  outline-color: #f1d9ad; /* the bronze ring is almost invisible on the dark hero (1.2–2.2:1) */
+}
 .hero-map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
   color: #f1d9ad;
   font-weight: 600;
 }
@@ -828,7 +842,7 @@ button.chip:focus-visible {
   background: none;
   border: 0;
   padding: 4px 0;
-  min-height: 32px;
+  min-height: var(--tap-target);
   color: var(--d3-text);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1128,4 +1142,40 @@ button.chip:focus-visible {
   position: absolute;
   top: 0;
   left: 0;
+}
+
+/* ---------- Accessibility (WCAG 2.1 AA review, 2026-12-16) ---------- */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-modal);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.main:focus {
+  outline: none; /* focused only by the skip link; the jump itself is the feedback */
+}
+/* Every link you can tap on a phone is at least 44px tall (our --tap-target; WCAG 2.5.8 asks 24px). */
+.lang-switch a,
+.lang-switch span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+}
+.map-link,
+.section-head > a,
+.fact dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
 }

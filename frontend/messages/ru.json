@@ -141,5 +141,6 @@
     "statusTemporarilyClosed": "Временно закрыто",
     "statusUnknown": "Статус вычисляется…",
     "showOn3d": "Выбрать"
-  }
+  },
+  "skipToContent": "Перейти к содержимому"
 }
