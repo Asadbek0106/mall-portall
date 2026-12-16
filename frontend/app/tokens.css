@@ -1,0 +1,187 @@
+/*
+ * Asadbek Mall Portal — design tokens (direction A, "warm premium").
+ * Guide: docs/ARCHITECTURE.md section 8. Components use the SEMANTIC tokens (--color-*, --space-*, ...),
+ * never raw hex values. Contrast is checked for every text pair (WCAG AA, see the guide).
+ *
+ * Layers:
+ *   1. Primitives  (--sand-*, --bronze-*, ...): the palette. Only tokens below may use them.
+ *   2. Semantic    (--color-bg, --color-text, --color-accent, ...): what a colour is FOR. Light + dark.
+ *   3. Component   (--button-*, --card-*, --header-*, ...): sizes of one component.
+ *   4. Legacy      (--bg, --card, --accent, ...): old names still used in globals.css, mapped to layer 2.
+ */
+
+:root {
+  /* ---------- 1. Primitives ---------- */
+  --sand-50: #faf5ec;
+  --sand-100: #f1e8da;
+  --sand-200: #e4d6be;
+  --sand-300: #d6c9b2;
+  --sand-500: #8f7d62;
+  --sand-700: #5a5042;
+  --ink-900: #1c1a17;
+  --bronze-600: #7e5f2f;
+  --bronze-700: #654b24;
+  --bronze-300: #d6ae6b;
+  --teal-700: #2f5d62;
+  --teal-300: #7fb5b0;
+  --red-pin: #c62b1e;
+  --white: #ffffff;
+
+  /* ---------- 2. Semantic: light (default) ---------- */
+  color-scheme: light;
+  --color-bg: var(--sand-100); /* page */
+  --color-surface: var(--sand-50); /* cards, header, panels */
+  --color-surface-raised: var(--white); /* inputs, popovers */
+  --color-surface-sunken: var(--sand-200); /* map zones, placeholders */
+  --color-border: var(--sand-300); /* decorative lines (not for controls) */
+  --color-border-strong: var(--sand-500); /* input / control outlines, 3.98:1 on white */
+  --color-text: var(--ink-900); /* 14.3:1 on bg */
+  --color-text-muted: var(--sand-700); /* 6.5:1 on bg */
+  --color-accent: var(--bronze-600); /* primary: links, main button, focus; 4.85:1 on bg */
+  --color-accent-hover: var(--bronze-700);
+  --color-on-accent: var(--white); /* 5.89:1 on accent */
+  --color-secondary: var(--teal-700); /* secondary: tags, secondary button, event dates; 6.0:1 on bg */
+  --color-on-secondary: var(--white);
+  --color-marker: var(--red-pin); /* map pin only (client: "qizil nuqta") */
+  --color-focus: var(--bronze-600);
+
+  /* Status: text colour + soft background (pairs >= 4.9:1). Always add text or an icon, never colour alone. */
+  --color-success: #2e6b3f; /* "Ochiq", active promotion */
+  --color-success-bg: #e3efe3;
+  --color-warning: #8a5a00; /* "Hozir yopiq", ends soon */
+  --color-warning-bg: #f7e9cc;
+  --color-danger: #a8321f; /* "Vaqtincha yopiq", errors */
+  --color-danger-bg: #f6ddd6;
+  --color-info: #2f5d8a; /* notices, "Demo" badge */
+  --color-info-bg: #dfe8f2;
+
+  /* ---------- Typography ---------- */
+  /* System fonts: no download (Lighthouse), and they have oʻ gʻ and Cyrillic on every platform. */
+  --font-serif: Georgia, "Times New Roman", serif; /* headings, brand */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* everything else */
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Scale ~1.2 from 16px. Inputs stay 16px (iOS zoom). */
+  --text-xs: 0.8125rem; /* 13 — badges, captions */
+  --text-sm: 0.875rem; /* 14 — meta, labels */
+  --text-base: 1rem; /* 16 — body, inputs */
+  --text-md: 1.125rem; /* 18 — lead, card titles */
+  --text-lg: 1.25rem; /* 20 — h3 */
+  --text-xl: 1.5rem; /* 24 — h2 */
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem); /* 28–36 — h1 */
+  --text-3xl: clamp(2rem, 1.5rem + 2.4vw, 3rem); /* 32–48 — home hero */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --leading-tight: 1.2; /* headings */
+  --leading-normal: 1.55; /* body */
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px; /* page gutter on phones */
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --gutter: var(--space-4);
+  --container: 1100px;
+  --tap-target: 44px; /* minimum height of anything you can press */
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 8px; /* language switch, small chips */
+  --radius-md: 10px; /* buttons, inputs */
+  --radius-lg: 14px; /* cards, panels */
+  --radius-xl: 20px; /* hero, sheets */
+  --radius-pill: 999px; /* status badges, filter chips */
+
+  /* ---------- Shadows (warm, low; cards are flat by default) ---------- */
+  --shadow-sm: 0 1px 2px rgb(60 40 10 / 0.08);
+  --shadow-md: 0 4px 12px rgb(60 40 10 / 0.1), 0 1px 3px rgb(60 40 10 / 0.08); /* hover, sticky header */
+  --shadow-lg: 0 12px 32px rgb(60 40 10 / 0.16); /* popovers, map card, sidebar on phone */
+  --ring: 0 0 0 3px var(--color-focus);
+
+  /* ---------- Motion and layers ---------- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --z-sticky: 10;
+  --z-overlay: 40;
+  --z-modal: 50;
+
+  /* ---------- 3. Component tokens ---------- */
+  --header-height: 64px;
+  --header-bg: var(--color-surface);
+  --sidebar-width: 280px;
+  --button-height: var(--tap-target);
+  --button-padding-x: var(--space-5);
+  --button-radius: var(--radius-md);
+  --input-height: var(--tap-target);
+  --input-radius: var(--radius-md);
+  --input-bg: var(--color-surface-raised);
+  --card-padding: var(--space-4);
+  --card-radius: var(--radius-lg);
+  --card-gap: var(--space-4);
+  --store-thumb: 64px;
+  --promo-banner-ratio: 16 / 9;
+  --event-date-width: 56px;
+
+  /* ---------- 4. Legacy names used by globals.css (same values as before) ---------- */
+  --bg: var(--color-bg);
+  --card: var(--color-surface);
+  --map-fill: var(--color-surface-sunken);
+  --line: var(--color-border);
+  --text: var(--color-text);
+  --text-2: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --marker: var(--color-marker);
+  --radius: var(--radius-lg);
+}
+
+/*
+ * ---------- 2b. Semantic: dark ----------
+ * Opt-in only (<html data-theme="dark">) until globals.css stops using hard-coded #fff
+ * (inputs, buttons, placeholders). Then also add:
+ *   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ...same values... } }
+ * All text pairs below are >= 6.9:1.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #16130f;
+  --color-surface: #211c16;
+  --color-surface-raised: #2a241c;
+  --color-surface-sunken: #2f281f;
+  --color-border: #3a3228;
+  --color-border-strong: #86745c;
+  --color-text: #f3ece1;
+  --color-text-muted: #c9bba5;
+  --color-accent: var(--bronze-300);
+  --color-accent-hover: #e4c38a;
+  --color-on-accent: var(--ink-900);
+  --color-secondary: var(--teal-300);
+  --color-on-secondary: var(--ink-900);
+  --color-marker: #ff6a55;
+  --color-focus: var(--bronze-300);
+  --color-success: #7cc491;
+  --color-success-bg: #1d2b20;
+  --color-warning: #e3b45c;
+  --color-warning-bg: #2e2412;
+  --color-danger: #f08a78;
+  --color-danger-bg: #33201b;
+  --color-info: #8db6e6;
+  --color-info-bg: #1a2433;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

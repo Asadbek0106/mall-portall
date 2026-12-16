@@ -1,17 +1,5 @@
-/* Design direction A (warm premium), tokens from docs/ARCHITECTURE.md section 8. Change colours only here. */
-:root {
-  --bg: #f1e8da;
-  --card: #faf5ec;
-  --map-fill: #e4d6be;
-  --line: #d6c9b2;
-  --text: #1c1a17;
-  --text-2: #5a5042;
-  --accent: #7e5f2f;
-  --marker: #c62b1e;
-  --radius: 14px;
-  --font-serif: Georgia, serif;
-  --font-sans: system-ui, sans-serif;
-}
+/* All colours, sizes and fonts come from tokens.css (guide: docs/ARCHITECTURE.md section 8). */
+@import "./tokens.css";
 
 *,
 *::before,
@@ -350,6 +338,26 @@ img {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   text-align: center;
+}
+.notice p {
+  margin: 0 0 8px;
+}
+.notice .chips {
+  justify-content: center;
+  margin-top: 8px;
+}
+/* Clickable chips (search suggestions) need a finger-sized target. */
+button.chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  cursor: pointer;
+}
+button.chip:hover,
+button.chip:focus-visible {
+  border-color: var(--accent);
 }
 
 .site-footer {
