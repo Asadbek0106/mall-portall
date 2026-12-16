@@ -63,6 +63,7 @@ export default async function LangLayout({
               links={[
                 { href: `/${lang}/stores`, text: t.nav.stores },
                 { href: `/${lang}/map`, text: t.nav.map },
+                { href: `/${lang}/3d`, text: t.nav.demo3d },
                 { href: `/${lang}/promotions`, text: t.nav.promotions },
                 { href: `/${lang}/about`, text: t.nav.about },
               ]}
