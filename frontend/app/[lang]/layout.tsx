@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import LangSwitcher from "../../components/LangSwitcher";
+import NavLinks from "../../components/NavLinks";
 import { getDictionary } from "../../lib/i18n";
 import { isLocale, LOCALES } from "../../lib/locale";
 import "../globals.css";
@@ -44,16 +45,24 @@ export default async function LangLayout({
       <body>
         <header className="site-header">
           <div className="container header-row">
-            <Link href={`/${lang}/stores`} className="brand">
+            <Link href={`/${lang}`} className="brand">
               <span className="brand-name">{t.siteName}</span>
               <span className="brand-tag">{t.tagline}</span>
             </Link>
-            <nav className="header-nav" aria-label="Menu">
-              <Link href={`/${lang}/stores`}>{t.nav.stores}</Link>
-              <Suspense fallback={null}>
-                <LangSwitcher current={lang} names={t.langName} />
-              </Suspense>
-            </nav>
+            <Suspense fallback={null}>
+              <LangSwitcher current={lang} names={t.langName} />
+            </Suspense>
+          </div>
+          <div className="container">
+            <NavLinks
+              label="Menu"
+              links={[
+                { href: `/${lang}/stores`, text: t.nav.stores },
+                { href: `/${lang}/map`, text: t.nav.map },
+                { href: `/${lang}/promotions`, text: t.nav.promotions },
+                { href: `/${lang}/about`, text: t.nav.about },
+              ]}
+            />
           </div>
         </header>
         <main className="container main">{children}</main>

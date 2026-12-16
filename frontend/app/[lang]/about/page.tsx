@@ -1,0 +1,74 @@
+import Link from "next/link";
+
+import ErrorNotice from "../../../components/ErrorNotice";
+import { ApiError, getCatalog, getMallInfo, telegramHref, telHref } from "../../../lib/api";
+import { fill, getDictionary } from "../../../lib/i18n";
+import { isLocale, tr } from "../../../lib/locale";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  return isLocale(lang) ? { title: getDictionary(lang).about.title } : {};
+}
+
+export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return null;
+  const t = getDictionary(lang);
+
+  let data;
+  try {
+    data = await Promise.all([getMallInfo(), getCatalog()]);
+  } catch (err) {
+    if (err instanceof ApiError) return <ErrorNotice t={t} />;
+    throw err;
+  }
+  const [mall, catalog] = data;
+
+  return (
+    <>
+      <h1 className="page-title">{t.about.title}</h1>
+      <p className="lead">{t.about.intro}</p>
+      <ul className="chips about-stats">
+        <li className="chip">{fill(t.about.floorsCount, { count: catalog.floors.length })}</li>
+        <li className="chip">{fill(t.about.storesCount, { count: catalog.stores.length })}</li>
+      </ul>
+      {mall ? (
+        <dl className="facts">
+          <div className="fact">
+            <dt>{t.about.address}</dt>
+            <dd>{tr(mall.address, lang)}</dd>
+          </div>
+          <div className="fact">
+            <dt>{t.about.hours}</dt>
+            <dd>{tr(mall.working_hours, lang)}</dd>
+          </div>
+          {mall.phone && (
+            <div className="fact">
+              <dt>{t.about.phone}</dt>
+              <dd>
+                <a href={telHref(mall.phone)}>{mall.phone}</a>
+              </dd>
+            </div>
+          )}
+          {mall.telegram && (
+            <div className="fact">
+              <dt>{t.about.telegram}</dt>
+              <dd>
+                <a href={telegramHref(mall.telegram)} target="_blank" rel="noopener noreferrer">
+                  @{mall.telegram}
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+      ) : (
+        <p className="notice">{t.about.notFilled}</p>
+      )}
+      <p className="section">
+        <Link href={`/${lang}/map`} className="button">
+          📍 {t.home.openMap}
+        </Link>
+      </p>
+    </>
+  );
+}

@@ -63,6 +63,22 @@ export async function getCategories() {
   return (await get<Category[]>("/api/categories")) ?? [];
 }
 
+export type MallInfo = {
+  name: string;
+  address: Translated;
+  working_hours: Translated;
+  phone: string;
+  telegram: string;
+};
+
+export async function getMallInfo() {
+  return get<MallInfo>("/api/mall"); // null until the admin fills it in
+}
+
+export async function getPromotions() {
+  return (await get<Promotion[]>("/api/promotions")) ?? [];
+}
+
 export async function getFloors() {
   return (await get<Floor[]>("/api/floors")) ?? [];
 }
