@@ -48,6 +48,8 @@ services:
       # Server-side only (no NEXT_PUBLIC_ prefix): the browser never calls the backend directly.
       # Container-to-container address: always the backend's INTERNAL port 8000, never the host port.
       API_URL: http://backend:8000
+      # Address used in sitemap.xml and robots.txt (the real domain on Vercel).
+      SITE_URL: http://localhost:3000
       # Same value as the backend's; checked by POST /api/revalidate. Never a NEXT_PUBLIC_ variable.
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
       # File change detection is unreliable on bind mounts from Windows.

@@ -8,7 +8,7 @@ import type { Category, StoreSummary } from "../lib/api";
 import type { Dictionary } from "../lib/i18n";
 import { fill } from "../lib/i18n";
 import { tr, type Locale, type Translated } from "../lib/locale";
-import { filterStores } from "../lib/search";
+import { searchStores } from "../lib/search";
 import StorePhoto from "./StorePhoto";
 
 type Props = {
@@ -39,10 +39,12 @@ export default function StoreBrowser({ lang, t, stores, categories, floors }: Pr
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
-  const results = useMemo(
-    () => filterStores(stores, categories, { q, category, floor }),
+  const { stores: results, approximate } = useMemo(
+    () => searchStores(stores, categories, { q, category, floor }),
     [stores, categories, q, category, floor],
   );
+  // Suggestions for an empty result: categories that have at least one store.
+  const usedCategories = categories.filter((c) => stores.some((s) => s.categories.includes(c.slug)));
   const floorName = new Map(floors.map((f) => [f.number, tr(f.name, lang)]));
   const categoryName = new Map(categories.map((c) => [c.slug, tr(c.name, lang)]));
   const hasFilters = Boolean(q || category || floor);
@@ -102,8 +104,32 @@ export default function StoreBrowser({ lang, t, stores, categories, floors }: Pr
         )}
       </div>
 
+      {approximate && <p className="notice">{t.approximate}</p>}
       {results.length === 0 ? (
-        <p className="notice">{t.empty}</p>
+        <div className="notice">
+          <p>{t.empty}</p>
+          {usedCategories.length > 0 && (
+            <>
+              <p>{t.suggest}</p>
+              <ul className="chips">
+                {usedCategories.map((c) => (
+                  <li key={c.slug}>
+                    <button
+                      type="button"
+                      className="chip"
+                      onClick={() => {
+                        setQ("");
+                        update({ q: "", category: c.slug, floor: "" });
+                      }}
+                    >
+                      {tr(c.name, lang)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       ) : (
         <ul className="store-grid">
           {results.map((store) => (

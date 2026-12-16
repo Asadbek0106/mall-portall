@@ -27,7 +27,7 @@ export type Promotion = {
 };
 export type StoreDetail = StoreSummary & { description: Translated; promotions: Promotion[] };
 
-// Pages are rebuilt at most once a minute (ISR). On-demand revalidation comes with the deploy step.
+// Pages are rebuilt at most once a minute (ISR), and at once when the admin saves (app/api/revalidate).
 const REVALIDATE_SECONDS = 60;
 
 export class ApiError extends Error {}

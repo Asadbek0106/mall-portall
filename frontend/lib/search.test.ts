@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Category, StoreSummary } from "./api";
-import { filterStores, normalize } from "./search";
+import { cyrillicToLatin, editDistance, filterStores, normalize, searchStores } from "./search";
 
 function store(slug: string, name: string, categories: string[], floor: number | null, uz = "", ru = ""): StoreSummary {
   return {
@@ -70,5 +70,41 @@ describe("filterStores", () => {
 
   it("returns nothing for an unknown word", () => {
     expect(filterStores(stores, categories, { ...all, q: "televizor" })).toEqual([]);
+  });
+});
+
+// Protects PRD U2: a part of the name or a small typo still finds the store; wrong stores are not mixed in.
+describe("typos and Cyrillic", () => {
+  it("counts a swap of two letters as one edit", () => {
+    expect(editDistance("poyabzal", "poyabzal")).toBe(0);
+    expect(editDistance("poaybzal", "poyabzal")).toBe(1);
+    expect(editDistance("kosmetka", "kosmetika")).toBe(1);
+  });
+
+  it("finds a store with one typo and marks the result approximate", () => {
+    const r = searchStores(stores, categories, { ...all, q: "poyabzl" });
+    expect(slugs(r.stores)).toEqual(["nur", "oq"]);
+    expect(r.approximate).toBe(true);
+  });
+
+  it("prefers exact matches: no approximate results when an exact one exists", () => {
+    const r = searchStores(stores, categories, { ...all, q: "kichik" });
+    expect(slugs(r.stores)).toEqual(["kichik"]);
+    expect(r.approximate).toBe(false);
+  });
+
+  it("allows no typos in short words, so they do not match everything", () => {
+    expect(filterStores(stores, categories, { ...all, q: "nar" })).toEqual([]);
+  });
+
+  it("finds Latin text from an Uzbek Cyrillic query", () => {
+    expect(cyrillicToLatin("пойабзал")).toBe("poyabzal");
+    expect(cyrillicToLatin("nur")).toBeNull();
+    expect(slugs(filterStores(stores, categories, { ...all, q: "ўйинчоқ" }))).toEqual(["kichik"]);
+    expect(slugs(filterStores(stores, categories, { ...all, q: "нур" }))).toEqual(["nur"]);
+  });
+
+  it("keeps the category and floor filters with typos", () => {
+    expect(slugs(filterStores(stores, categories, { q: "poyabzl", category: "", floor: "2" }))).toEqual([]);
   });
 });

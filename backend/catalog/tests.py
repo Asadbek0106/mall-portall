@@ -5,10 +5,11 @@ Each test protects one promise from docs/PRD.md:
 - every demo store is on exactly one map zone, so the map never highlights the wrong store (PRD M2)
 - only active promotions are returned (PRD M3)
 """
+import io
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import TestCase
 from django.utils import timezone
 
@@ -183,3 +184,53 @@ class ApiDocsTests(TestCase):
             "/api/schema/", HTTP_ACCEPT="application/vnd.oai.openapi+json"
         ).json()["components"]["schemas"]
         self.assertEqual(sorted(schemas["TranslatedText"]["properties"]), ["ru", "uz"])
+
+
+class ContentCompletenessTests(TestCase):
+    """PRD M5: the report names exactly the stores and fields that are missing."""
+
+    def test_seed_data_is_complete(self):
+        call_command("seed_demo", verbosity=0)
+        out = io.StringIO()
+        call_command("check_content", "--strict", stdout=out)
+        self.assertIn("100%", out.getvalue())
+
+    def test_reports_missing_fields_and_fails_in_strict_mode(self):
+        floor = Floor.objects.create(number=1, name="1", svg_file="floor-1.svg")
+        cat = Category.objects.create(slug="kiyim", name="Kiyim")
+        full = make_store("full", zone=Zone.objects.create(floor=floor, code="f1-01"))
+        full.categories.add(cat)
+        full.phone = "+998 71 000-00-01"
+        full.save()
+        make_store("bare")
+        make_store("hidden", published=False)  # unpublished stores are not checked
+        out = io.StringIO()
+        with self.assertRaises(CommandError):
+            call_command("check_content", "--strict", stdout=out)
+        report = out.getvalue()
+        self.assertIn("Published stores: 2", report)
+        self.assertIn("50%", report)
+        self.assertIn("bare: missing category, floor, zone, phone", report)
+        self.assertNotIn("full:", report)
+        self.assertNotIn("hidden", report)
+
+
+class ChangeLogAdminTests(TestCase):
+    """PRD F6: admins see who changed what; nobody can edit or delete the log."""
+
+    def test_log_is_visible_and_read_only(self):
+        from django.contrib.admin.models import ADDITION, LogEntry
+        from django.contrib.auth.models import User
+        from django.contrib.contenttypes.models import ContentType
+
+        admin_user = User.objects.create_superuser("boss", password=None)  # force_login, no password needed
+        store = make_store("nur")
+        entry = LogEntry.objects.create(
+            user=admin_user, content_type=ContentType.objects.get_for_model(Store), object_id=str(store.pk),
+            object_repr="Nur", action_flag=ADDITION, change_message="added",
+        )
+        self.client.force_login(admin_user)
+        self.assertContains(self.client.get("/admin/admin/logentry/"), "Nur")
+        self.assertEqual(self.client.get("/admin/admin/logentry/add/").status_code, 403)
+        self.assertEqual(self.client.post(f"/admin/admin/logentry/{entry.pk}/delete/").status_code, 403)
+        self.assertTrue(LogEntry.objects.filter(pk=entry.pk).exists())

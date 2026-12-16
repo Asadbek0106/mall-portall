@@ -15,18 +15,20 @@
   },
   "stores": {
     "title": "Doʻkonlar",
-    "intro": "Kerakli doʻkonni nomi, tovar turi yoki kategoriyasi boʻyicha toping.",
+    "intro": "Doʻkonni nomi, tovari yoki kategoriyasi boʻyicha toping.",
     "searchLabel": "Qidiruv",
-    "searchPlaceholder": "Masalan: poyabzal, Nur, kosmetika",
+    "searchPlaceholder": "Masalan: poyabzal, kosmetika, Nur",
     "category": "Kategoriya",
     "allCategories": "Barcha kategoriyalar",
     "floor": "Qavat",
     "allFloors": "Barcha qavatlar",
-    "found": "Topildi: {count}",
-    "empty": "Hech narsa topilmadi. Boshqa soʻz bilan qidirib koʻring yoki filtrlarni tozalang.",
+    "found": "{count} ta doʻkon topildi",
+    "empty": "Hech narsa topilmadi. Boshqacha yozib koʻring yoki filtrlarni tozalang.",
     "reset": "Filtrlarni tozalash",
     "noFloor": "Qavat koʻrsatilmagan",
-    "showOnMap": "Xaritada"
+    "showOnMap": "Xaritada",
+    "approximate": "Aynan shunday doʻkon topilmadi. Oʻxshashlari:",
+    "suggest": "Kategoriya boʻyicha qidiring:"
   },
   "store": {
     "back": "Barcha doʻkonlar",
@@ -41,20 +43,20 @@
     "showOnMap": "Xaritada koʻrish"
   },
   "error": {
-    "title": "Maʼlumotni yuklab boʻlmadi",
-    "text": "Server hozir javob bermayapti. Birozdan keyin sahifani yangilang."
+    "title": "Maʼlumot yuklanmadi",
+    "text": "Server hozir javob bermayapti. Bir ozdan keyin sahifani yangilab koʻring."
   },
   "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan.",
   "map": {
     "title": "Qavatlar xaritasi",
-    "intro": "Qavatni tanlang va doʻkonni bosing. Doʻkon joyi qizil belgi bilan koʻrsatiladi.",
+    "intro": "Qavatni tanlang, doʻkonni bosing — joyi qizil belgi bilan koʻrinadi.",
     "floors": "Qavatlar",
     "zoomIn": "Kattalashtirish",
     "zoomOut": "Kichiklashtirish",
     "reset": "Butun qavat",
     "hint": "Barmoq bilan suring, ikki barmoq bilan kattalashtiring.",
     "selected": "Tanlangan doʻkon",
-    "none": "Doʻkon tanlanmagan. Xaritadagi joyni yoki pastdagi roʻyxatdan nomni bosing.",
+    "none": "Hali doʻkon tanlanmadi. Xaritadan yoki pastdagi roʻyxatdan doʻkonni bosing.",
     "emptyZone": "Boʻsh joy",
     "openCard": "Doʻkon sahifasi",
     "goToFloor": "Shu qavatni ochish",
@@ -67,8 +69,8 @@
   },
   "home": {
     "heroTitle": "Asadbek savdo markazi",
-    "heroText": "Kiyim, poyabzal, kosmetika va bolalar uchun doʻkonlar bir joyda. Kerakli doʻkonni toping va qavat xaritasida joyini koʻring.",
-    "searchButton": "Topish",
+    "heroText": "Kiyim, poyabzal, kosmetika va bolalar mollari — hammasi bir joyda. Doʻkonni toping va xaritada joyini koʻring.",
+    "searchButton": "Qidirish",
     "categories": "Kategoriyalar",
     "currentPromotions": "Joriy aksiyalar",
     "allPromotions": "Barcha aksiyalar",
@@ -77,8 +79,8 @@
   },
   "promotions": {
     "title": "Aksiyalar va chegirmalar",
-    "intro": "Hozir amal qilayotgan aksiyalar. Muddati tugagan aksiyalar avtomatik olib tashlanadi.",
-    "empty": "Hozir faol aksiya yoʻq. Keyinroq qayta kiring.",
+    "intro": "Hozir amal qilayotgan aksiyalar. Muddati tugaganlari oʻzi olib tashlanadi.",
+    "empty": "Hozircha faol aksiya yoʻq. Keyinroq qayta kirib koʻring.",
     "mallWide": "Butun markaz boʻyicha",
     "period": "{start} – {end}",
     "store": "Doʻkon"
@@ -92,11 +94,11 @@
     "telegram": "Telegram",
     "floorsCount": "{count} ta qavat",
     "storesCount": "{count} ta doʻkon",
-    "notFilled": "Markaz maʼlumoti hali kiritilmagan."
+    "notFilled": "Markaz haqida maʼlumot hali qoʻshilmagan."
   },
   "demo3d": {
     "title": "3D: doʻkon tanlash",
-    "intro": "Majmuani aylantiring: bino → qavat → doʻkon. Har bir doʻkonga 3D ni aylantirmasdan, roʻyxatdan ham qoʻngʻiroq qilish mumkin.",
+    "intro": "Majmuani aylantirib koʻring: bino → qavat → doʻkon. Qoʻngʻiroq qilish uchun 3D shart emas — roʻyxatdan ham boʻladi.",
     "demo": "Demo",
     "concept": "Konseptual vizualizatsiya — texnik loyiha emas",
     "synthetic": "Sintetik maʼlumot: binolar, doʻkonlar, telefonlar va Telegram manzillari oʻylab topilgan.",
@@ -111,11 +113,11 @@
     "view3d": "3D koʻrinish",
     "viewList": "Roʻyxat koʻrinishi",
     "loading3d": "3D sahna yuklanmoqda…",
-    "fallbackNoWebgl": "Bu qurilmada 3D (WebGL) ishlamaydi, shuning uchun roʻyxat koʻrsatildi.",
-    "fallbackSlow": "Qurilma 3D ni sekin chizyapti, shuning uchun roʻyxatga oʻtdik.",
-    "fallbackError": "3D sahnada xato boʻldi, roʻyxat koʻrsatildi.",
+    "fallbackNoWebgl": "Qurilmangiz 3D (WebGL) ni qoʻllamaydi, shuning uchun roʻyxatni koʻrsatdik.",
+    "fallbackSlow": "3D bu qurilmada sekin ishlayapti, shuning uchun roʻyxatga oʻtdik.",
+    "fallbackError": "3D sahna ochilmadi. Oʻrniga roʻyxatni koʻrsatdik.",
     "fallbackUser": "Roʻyxat koʻrinishi tanlangan.",
-    "hint": "Barmoq bilan aylantiring, ikki barmoq bilan yaqinlashtiring. Binoga, qavatga yoki doʻkonga bosing.",
+    "hint": "Barmoq bilan aylantiring, ikki barmoq bilan yaqinlashtiring. Bino, qavat yoki doʻkonni bosing.",
     "buildings": "Binolar",
     "floors": "Qavatlar",
     "shopsOnFloor": "Shu qavatdagi doʻkonlar",
@@ -137,7 +139,7 @@
     "statusOpen": "Ochiq",
     "statusClosedNow": "Hozir yopiq",
     "statusTemporarilyClosed": "Vaqtincha yopiq",
-    "statusUnknown": "Holat hisoblanmoqda…",
+    "statusUnknown": "Holat tekshirilmoqda…",
     "showOn3d": "Tanlash"
   }
 }
