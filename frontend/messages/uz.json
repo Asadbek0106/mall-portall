@@ -1,8 +1,17 @@
 {
   "siteName": "Asadbek",
   "tagline": "Savdo markazi",
-  "nav": { "stores": "Doʻkonlar" },
-  "langName": { "uz": "Oʻzbekcha", "ru": "Русский" },
+  "nav": {
+    "stores": "Doʻkonlar",
+    "home": "Bosh sahifa",
+    "map": "Xarita",
+    "promotions": "Aksiyalar",
+    "about": "Biz haqimizda"
+  },
+  "langName": {
+    "uz": "Oʻzbekcha",
+    "ru": "Русский"
+  },
   "stores": {
     "title": "Doʻkonlar",
     "intro": "Kerakli doʻkonni nomi, tovar turi yoki kategoriyasi boʻyicha toping.",
@@ -15,7 +24,8 @@
     "found": "Topildi: {count}",
     "empty": "Hech narsa topilmadi. Boshqa soʻz bilan qidirib koʻring yoki filtrlarni tozalang.",
     "reset": "Filtrlarni tozalash",
-    "noFloor": "Qavat koʻrsatilmagan"
+    "noFloor": "Qavat koʻrsatilmagan",
+    "showOnMap": "Xaritada"
   },
   "store": {
     "back": "Barcha doʻkonlar",
@@ -26,11 +36,61 @@
     "telegram": "Telegram",
     "about": "Doʻkon haqida",
     "promotions": "Aksiyalar",
-    "until": "{date} gacha"
+    "until": "{date} gacha",
+    "showOnMap": "Xaritada koʻrish"
   },
   "error": {
     "title": "Maʼlumotni yuklab boʻlmadi",
     "text": "Server hozir javob bermayapti. Birozdan keyin sahifani yangilang."
   },
-  "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan."
+  "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan.",
+  "map": {
+    "title": "Qavatlar xaritasi",
+    "intro": "Qavatni tanlang va doʻkonni bosing. Doʻkon joyi qizil belgi bilan koʻrsatiladi.",
+    "floors": "Qavatlar",
+    "zoomIn": "Kattalashtirish",
+    "zoomOut": "Kichiklashtirish",
+    "reset": "Butun qavat",
+    "hint": "Barmoq bilan suring, ikki barmoq bilan kattalashtiring.",
+    "selected": "Tanlangan doʻkon",
+    "none": "Doʻkon tanlanmagan. Xaritadagi joyni yoki pastdagi roʻyxatdan nomni bosing.",
+    "emptyZone": "Boʻsh joy",
+    "openCard": "Doʻkon sahifasi",
+    "goToFloor": "Shu qavatni ochish",
+    "onThisFloor": "Bu qavatdagi doʻkonlar",
+    "legendEscalator": "Eskalator",
+    "legendLift": "Lift",
+    "legendEntrance": "Kirish",
+    "legendEmpty": "Boʻsh joy",
+    "loading": "Xarita yuklanmoqda…"
+  },
+  "home": {
+    "heroTitle": "Asadbek savdo markazi",
+    "heroText": "Kiyim, poyabzal, kosmetika va bolalar uchun doʻkonlar bir joyda. Kerakli doʻkonni toping va qavat xaritasida joyini koʻring.",
+    "searchButton": "Topish",
+    "categories": "Kategoriyalar",
+    "currentPromotions": "Joriy aksiyalar",
+    "allPromotions": "Barcha aksiyalar",
+    "visit": "Bizga keling",
+    "openMap": "Xaritani ochish"
+  },
+  "promotions": {
+    "title": "Aksiyalar va chegirmalar",
+    "intro": "Hozir amal qilayotgan aksiyalar. Muddati tugagan aksiyalar avtomatik olib tashlanadi.",
+    "empty": "Hozir faol aksiya yoʻq. Keyinroq qayta kiring.",
+    "mallWide": "Butun markaz boʻyicha",
+    "period": "{start} – {end}",
+    "store": "Doʻkon"
+  },
+  "about": {
+    "title": "Biz haqimizda",
+    "intro": "Asadbek — kiyim, poyabzal, kosmetika va bolalar mollari doʻkonlari joylashgan savdo markazi. Uch qavat, qulay navigatsiya va doimiy aksiyalar.",
+    "address": "Manzil",
+    "hours": "Ish vaqti",
+    "phone": "Telefon",
+    "telegram": "Telegram",
+    "floorsCount": "{count} ta qavat",
+    "storesCount": "{count} ta doʻkon",
+    "notFilled": "Markaz maʼlumoti hali kiritilmagan."
+  }
 }

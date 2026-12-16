@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" class="floor-plan" data-floor="1">
+  <!-- Invented demo plan, floor 1. Every shop shape has class="zone" and id="zone-<floor>-<nn>" (= Zone.code in the admin). -->
+  <rect class="outline" x="10" y="10" width="780" height="500" rx="14"/>
+  <rect class="corridor" x="30" y="215" width="740" height="90" rx="6"/>
+  <rect id="zone-1-01" class="zone" x="30" y="30" width="170" height="175" rx="6"/>
+  <rect id="zone-1-02" class="zone" x="210" y="30" width="190" height="175" rx="6"/>
+  <rect id="zone-1-03" class="zone" x="410" y="30" width="180" height="175" rx="6"/>
+  <rect id="zone-1-04" class="zone" x="600" y="30" width="170" height="175" rx="6"/>
+  <rect id="zone-1-05" class="zone" x="30" y="315" width="220" height="175" rx="6"/>
+  <rect id="zone-1-06" class="zone" x="260" y="315" width="160" height="175" rx="6"/>
+  <rect id="zone-1-07" class="zone" x="430" y="315" width="170" height="175" rx="6"/>
+  <rect id="zone-1-08" class="zone" x="610" y="315" width="160" height="175" rx="6"/>
+  <g class="decor-icon escalator" aria-hidden="true" transform="translate(372 236)">
+    <rect width="56" height="48" rx="6"/>
+    <path d="M10 38 h10 l16 -28 h10"/>
+  </g>
+  <g class="decor-icon lift" aria-hidden="true" transform="translate(708 236)">
+    <rect width="48" height="48" rx="6"/>
+    <path d="M24 10 l-8 10 h16 z M24 38 l-8 -10 h16 z"/>
+  </g>
+  <g class="decor-icon entrance" aria-hidden="true">
+    <path d="M18 260 h-14 M4 260 l8 -7 M4 260 l8 7" transform="translate(30 0)"/>
+  </g>
+</svg>

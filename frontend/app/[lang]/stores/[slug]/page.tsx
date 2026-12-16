@@ -73,6 +73,14 @@ export default async function StorePage({ params }: Props) {
         </div>
       </div>
 
+      {store.zone && (
+        <p>
+          <Link href={`/${lang}/map?floor=${store.floor}&store=${store.slug}`} className="button">
+            {t.store.showOnMap}
+          </Link>
+        </p>
+      )}
+
       <dl className="facts">
         {facts.map((f) => (
           <div key={f.label} className="fact">

@@ -27,10 +27,10 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 RUN addgroup -S app && adduser -S app -G app
-# standalone output does not include public/ and .next/static, so copy them separately.
+# standalone output does not include public/ (floor plans) and .next/static, so copy them separately.
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
-RUN mkdir -p public
+COPY --from=build --chown=app:app /app/public ./public
 USER app
 EXPOSE 3000
 CMD ["node", "server.js"]

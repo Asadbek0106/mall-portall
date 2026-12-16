@@ -1,0 +1,48 @@
+import { Suspense } from "react";
+
+import ErrorNotice from "../../../components/ErrorNotice";
+import FloorMap, { type MapFloor } from "../../../components/FloorMap";
+import { ApiError, getCatalog } from "../../../lib/api";
+import { readFloorPlan } from "../../../lib/floorPlans";
+import { getDictionary } from "../../../lib/i18n";
+import { isLocale } from "../../../lib/locale";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  return isLocale(lang) ? { title: getDictionary(lang).map.title } : {};
+}
+
+export default async function MapPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLocale(lang)) return null;
+  const t = getDictionary(lang);
+
+  let catalog;
+  try {
+    catalog = await getCatalog();
+  } catch (err) {
+    if (err instanceof ApiError) return <ErrorNotice t={t} />;
+    throw err;
+  }
+
+  const floors: MapFloor[] = [];
+  for (const floor of catalog.floors) {
+    const svg = await readFloorPlan(floor.svg_file);
+    if (svg) floors.push({ number: floor.number, name: floor.name, svg, zones: floor.zones });
+  }
+
+  return (
+    <>
+      <h1 className="page-title">{t.map.title}</h1>
+      <p className="lead">{t.map.intro}</p>
+      <Suspense fallback={<p className="notice">{t.map.loading}</p>}>
+        <FloorMap
+          lang={lang}
+          t={t.map}
+          floors={floors}
+          stores={catalog.stores.map((s) => ({ slug: s.slug, name: s.name, floor: s.floor, zone: s.zone }))}
+        />
+      </Suspense>
+    </>
+  );
+}

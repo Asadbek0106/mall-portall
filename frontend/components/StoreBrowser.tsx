@@ -107,7 +107,7 @@ export default function StoreBrowser({ lang, t, stores, categories, floors }: Pr
       ) : (
         <ul className="store-grid">
           {results.map((store) => (
-            <li key={store.slug}>
+            <li key={store.slug} className="store-item">
               <Link href={`/${lang}/stores/${store.slug}`} className="store-card">
                 <StorePhoto name={store.name} url={store.photo_url} />
                 <div className="store-card-body">
@@ -120,6 +120,11 @@ export default function StoreBrowser({ lang, t, stores, categories, floors }: Pr
                   </p>
                 </div>
               </Link>
+              {store.zone && (
+                <Link href={`/${lang}/map?floor=${store.floor}&store=${store.slug}`} className="map-link">
+                  📍 {t.showOnMap}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
