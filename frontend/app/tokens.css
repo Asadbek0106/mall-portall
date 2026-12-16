@@ -129,6 +129,21 @@
   --store-thumb: 64px;
   --promo-banner-ratio: 16 / 9;
   --event-date-width: 56px;
+  /* Floor map */
+  --map-zone: #ece2d1; /* a store's zone */
+  --map-empty: #ede6da; /* empty zone, legend swatch */
+  --map-hover: #d9c7a8;
+  --map-selected: #f2d2c6; /* selected zone (with the red pin) */
+  --map-pin-stroke: var(--white);
+  /* Home hero: always dark (art), in both themes. Pairs checked: text >= 5:1 at the glow, CTA 7.1:1, hover 9:1. */
+  --hero-bg: #2b241b;
+  --hero-text: var(--white);
+  --hero-muted: #eadfcd;
+  --hero-link: #f1d9ad;
+  --hero-focus: #f1d9ad;
+  --hero-cta-bg: #c6a062;
+  --hero-cta-hover: #d9b67a;
+  --hero-on-cta: var(--ink-900);
 
   /* ---------- 4. Legacy names used by globals.css (same values as before) ---------- */
   --bg: var(--color-bg);
@@ -174,6 +189,11 @@
   --color-danger-bg: #33201b;
   --color-info: #8db6e6;
   --color-info-bg: #1a2433;
+  --map-zone: #3a3126;
+  --map-empty: #2a241c;
+  --map-hover: #4a3e2f;
+  --map-selected: #5a2f27;
+  --map-pin-stroke: var(--ink-900);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);

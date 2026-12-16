@@ -1,6 +1,6 @@
 ## Now
-Phase 4: Stages 2–4 and the 3D shop picker demo (/uz/3d, exterior from the developer's reference image) built locally; 45 frontend + 19 backend tests pass. Committed and pushed (4bc9947, 2026-12-16).
-Local: on-demand revalidation and admin/API rate limits done and tested (28 backend + 49 frontend tests). Next step: deploy (developer opens Neon, Railway, Vercel accounts).
+Phase 4: all stages built locally and pushed; design tokens, WCAG 2.1 AA fixes and the normalize/adapt/polish pass done (2026-12-16). Backend and 61 frontend tests pass, 0 a11y issues at 360/768/1280 px.
+Next step: deploy (developer opens Neon, Railway, Vercel accounts), then Lighthouse on the live URL.
 
 ## Open
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)

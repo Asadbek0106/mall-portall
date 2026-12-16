@@ -234,3 +234,15 @@ class ChangeLogAdminTests(TestCase):
         self.assertEqual(self.client.get("/admin/admin/logentry/add/").status_code, 403)
         self.assertEqual(self.client.post(f"/admin/admin/logentry/{entry.pk}/delete/").status_code, 403)
         self.assertTrue(LogEntry.objects.filter(pk=entry.pk).exists())
+
+
+class SeedApostropheTests(TestCase):
+    """Uzbek Latin uses the letters ʻ (oʻ, gʻ) and ʼ (tutuq belgisi), never the ASCII quote.
+    Mixed apostrophes look sloppy next to the UI texts and break exact search matches."""
+
+    def test_seed_texts_use_uzbek_apostrophes(self):
+        import re
+        from pathlib import Path
+
+        source = Path(__file__).parent.joinpath("management/commands/seed_demo.py").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"[A-Za-z]'[A-Za-z]+", source), [])

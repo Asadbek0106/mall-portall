@@ -11,6 +11,17 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Phone menu: one scrollable row, not a hamburger or a bottom bar
+Why: the five links wrapped to two rows and the header took ~150 px at 360 px; one row with a fade on the right keeps every link one tap away and costs ~60 px, with no JavaScript.
+Rejected: hamburger menu (hides the main sections behind an extra tap, needs JS and focus handling); bottom tab bar (better for an app, but overlaps the Telegram Mini App's own bar and the 3D toolbar).
+Revisit when: the menu grows past ~6 links, or analytics show the last links are rarely reached on phones.
+
+## 2026-12-16 — Home: visit strip under the hero, category counts, Uzbek apostrophes in data
+Why: the design critique found hours and phone ~1800 px down on a phone (TZ: main info in 2–3 taps); a strip under the hero shows hours, a call button and a jump to the address. Categories show store counts and hide empty ones. Seed data used ASCII ' (sovg'a) while the UI used ʻ; both now use ʻ/ʼ, guarded by tests.
+Rejected: moving the whole visit section up (pushes categories and promotions down); a live "open now" badge (needs structured hours from the admin, which MallInfo does not have yet).
+Revisit when: MallInfo gets structured opening hours, then add "Hozir ochiq / yopiq".
+
+
 ## 2026-12-16 — Design system as layered CSS tokens in frontend/app/tokens.css; dark mode opt-in only
 Source: developer, 2026-12-16 (design system request: colours, fonts, scales, components, as CSS tokens + guide).
 Why: one file of tokens (primitive → semantic → component) lets the client's colour feedback change one line. Old names (--bg, --accent, ...) are kept as aliases, so the live UI did not change (checked in the browser: same computed colours, 375 px no scroll). Every text pair meets WCAG AA (light ≥ 4.85, dark ≥ 6.9); control borders ≥ 3:1. Dark mode is ready but switched on only by `data-theme="dark"`, because globals.css still hard-codes #fff in inputs and buttons. System fonts stay: no download, Uzbek Latin and Cyrillic everywhere.

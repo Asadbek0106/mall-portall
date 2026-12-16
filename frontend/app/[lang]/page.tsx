@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import ErrorNotice from "../../components/ErrorNotice";
 import PromotionCard from "../../components/PromotionCard";
-import { ApiError, getCategories, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
-import { getDictionary } from "../../lib/i18n";
+import { ApiError, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
+import { fill, getDictionary } from "../../lib/i18n";
 import { isLocale, tr } from "../../lib/locale";
 
 // Home: everything a visitor needs is one tap away (PRD F1: search, hours, address, contacts, promotions).
@@ -14,12 +14,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   let data;
   try {
-    data = await Promise.all([getCategories(), getPromotions(), getMallInfo()]);
+    data = await Promise.all([getCatalog(), getPromotions(), getMallInfo()]);
   } catch (err) {
     if (err instanceof ApiError) return <ErrorNotice t={t} />;
     throw err;
   }
-  const [categories, promotions, mall] = data;
+  const [{ stores, categories }, promotions, mall] = data;
+  // How many published stores each category has; empty categories are not offered.
+  const counts = new Map(categories.map((c) => [c.slug, stores.filter((s) => s.categories.includes(c.slug)).length]));
+  const usedCategories = categories.filter((c) => (counts.get(c.slug) ?? 0) > 0);
 
   return (
     <>
@@ -34,27 +37,66 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <label className="visually-hidden" htmlFor="home-q">
               {t.stores.searchLabel}
             </label>
-            <input id="home-q" type="search" name="q" placeholder={t.stores.searchPlaceholder} />
+            <input id="home-q" type="search" name="q" placeholder={t.home.searchPlaceholder} />
             <button type="submit" className="button">
               {t.home.searchButton}
             </button>
           </form>
+          <p className="hero-examples">
+            <span>{t.home.examplesLabel}</span>
+            {t.home.examples.map((word) => (
+              <Link key={word} href={`/${lang}/stores?q=${encodeURIComponent(word)}`}>
+                {word}
+              </Link>
+            ))}
+          </p>
           <p>
             <Link href={`/${lang}/map`} className="hero-map-link">
-              📍 {t.home.openMap}
+              <span aria-hidden="true">📍</span> {t.home.openMap}
             </Link>
           </p>
         </div>
       </section>
 
+      {mall && (
+        // The three things visitors look for first, right under the hero (TZ: main info in 2–3 taps).
+        <ul className="visit-strip">
+          <li>
+            <span className="visit-strip-label">{t.home.visitHours}</span>
+            <span>{tr(mall.working_hours, lang)}</span>
+          </li>
+          {mall.phone && (
+            <li>
+              <a href={telHref(mall.phone)} className="visit-strip-call">
+                <span aria-hidden="true">📞</span> {t.home.visitCall}
+              </a>
+            </li>
+          )}
+          <li>
+            <a href="#visit" className="visit-strip-link">
+              <span aria-hidden="true">📍</span> {t.home.visitAddress}
+            </a>
+          </li>
+        </ul>
+      )}
+
       <section className="section">
         <h2>{t.home.categories}</h2>
         <ul className="category-tiles">
-          {categories.map((c) => (
+          {usedCategories.map((c) => (
             <li key={c.slug}>
-              <Link href={`/${lang}/stores?category=${c.slug}`}>{tr(c.name, lang)}</Link>
+              <Link href={`/${lang}/stores?category=${c.slug}`}>
+                <span>{tr(c.name, lang)}</span>
+                <span className="tile-count">{fill(t.home.storesCount, { count: counts.get(c.slug) ?? 0 })}</span>
+              </Link>
             </li>
           ))}
+          <li>
+            <Link href={`/${lang}/stores`} className="tile-all">
+              <span>{t.home.allStores} →</span>
+              <span className="tile-count">{fill(t.home.storesCount, { count: stores.length })}</span>
+            </Link>
+          </li>
         </ul>
       </section>
 
@@ -73,7 +115,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       )}
 
       {mall && (
-        <section className="section visit">
+        <section className="section visit" id="visit">
           <h2>{t.home.visit}</h2>
           <dl className="facts">
             <div className="fact">

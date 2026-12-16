@@ -75,7 +75,19 @@
     "currentPromotions": "Joriy aksiyalar",
     "allPromotions": "Barcha aksiyalar",
     "visit": "Bizga keling",
-    "openMap": "Xaritani ochish"
+    "openMap": "Xaritani ochish",
+    "searchPlaceholder": "Doʻkon yoki tovar nomi",
+    "examples": [
+      "Poyabzal",
+      "Kosmetika",
+      "Nur"
+    ],
+    "examplesLabel": "Masalan:",
+    "allStores": "Barchasi",
+    "storesCount": "{count} ta doʻkon",
+    "visitHours": "Ish vaqti",
+    "visitCall": "Qoʻngʻiroq",
+    "visitAddress": "Manzil"
   },
   "promotions": {
     "title": "Aksiyalar va chegirmalar",

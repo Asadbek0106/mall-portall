@@ -26,3 +26,4 @@ that prevents it next time. Newest first.
 - 2026-12-16: The proxy matcher redirected /api/revalidate to /uz/api/revalidate. Rule: when adding an API route, exclude `api/` from the locale proxy matcher.
 - 2026-12-16: Two contrast bugs hid in states, not in the default look: the hero button's dark text on the global dark hover (2.3:1) and the bronze focus ring on the dark hero (1.2:1). Rule: check hover and focus colours on every background a component sits on, not only its resting colours.
 - 2026-12-16: Text over a gradient cannot be checked by a script; compute the ratio at the gradient's brightest point (the hero glow gave 3.7:1 until its opacity was lowered).
+- 2026-12-16: Changing a seed record's lookup field (the promotion title used in update_or_create) created a duplicate instead of updating it. Rule: when renaming a field that seed data looks up by, migrate or delete the old row in the same step and check the API for duplicates.

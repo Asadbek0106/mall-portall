@@ -34,12 +34,12 @@ STORES = [
     ("nur-poyabzal", "Nur Poyabzal", 1, 1, ["poyabzal"], "Erkaklar va ayollar poyabzali", "Мужская и женская обувь"),
     ("zarif-kosmetika", "Zarif Kosmetika", 1, 2, ["kosmetika"], "Parfyumeriya, teri parvarishi", "Парфюмерия, уход за кожей"),
     ("bolajon", "Bolajon", 1, 3, ["bolalar"], "0–12 yosh bolalar kiyimi", "Одежда для детей 0–12 лет"),
-    ("mehr", "Mehr Ayollar kiyimi", 1, 4, ["ayollar"], "Ko'ylak, kostyum, sumka", "Платья, костюмы, сумки"),
-    ("sado", "Sado Erkaklar kiyimi", 1, 5, ["erkaklar"], "Kostyum, ko'ylak, galstuk", "Костюмы, рубашки, галстуки"),
+    ("mehr", "Mehr Ayollar kiyimi", 1, 4, ["ayollar"], "Koʻylak, kostyum, sumka", "Платья, костюмы, сумки"),
+    ("sado", "Sado Erkaklar kiyimi", 1, 5, ["erkaklar"], "Kostyum, koʻylak, galstuk", "Костюмы, рубашки, галстуки"),
     ("oq-qadam", "Oq Qadam", 1, 6, ["poyabzal", "bolalar"], "Sport va bolalar poyabzali", "Спортивная и детская обувь"),
     ("gulchehra-kosmetika", "Gulchehra Kosmetika", 1, 8, ["kosmetika"], "Dekorativ kosmetika", "Декоративная косметика"),
     ("yulduz", "Yulduz Ayollar kiyimi", 2, 1, ["ayollar"], "Kundalik va kechki kiyim", "Повседневная и вечерняя одежда"),
-    ("kichik-dunyo", "Kichik Dunyo", 2, 2, ["bolalar"], "Bolalar kiyimi va o'yinchoqlar", "Детская одежда и игрушки"),
+    ("kichik-dunyo", "Kichik Dunyo", 2, 2, ["bolalar"], "Bolalar kiyimi va oʻyinchoqlar", "Детская одежда и игрушки"),
     ("safo-poyabzal", "Safo Poyabzal", 2, 3, ["poyabzal"], "Klassik poyabzal", "Классическая обувь"),
     ("bahor-kosmetika", "Bahor Kosmetika", 2, 4, ["kosmetika"], "Tabiiy kosmetika", "Натуральная косметика"),
     ("qalam", "Qalam Erkaklar kiyimi", 2, 5, ["erkaklar"], "Jinsi, kurtka", "Джинсы, куртки"),
@@ -51,7 +51,7 @@ STORES = [
     ("oltin", "Oltin Ayollar kiyimi", 3, 4, ["ayollar"], "Palto va kurtka", "Пальто и куртки"),
     ("chaqqon-bolalar", "Chaqqon Bolalar", 3, 6, ["bolalar"], "Bolalar sport kiyimi", "Детская спортивная одежда"),
     ("ziyo-poyabzal", "Ziyo Poyabzal", 3, 7, ["poyabzal"], "Sport poyabzali", "Спортивная обувь"),
-    ("hilol", "Hilol Erkaklar kiyimi", 3, 8, ["erkaklar"], "Ko'ylak va shim", "Рубашки и брюки"),
+    ("hilol", "Hilol Erkaklar kiyimi", 3, 8, ["erkaklar"], "Koʻylak va shim", "Рубашки и брюки"),
 ]
 
 
@@ -91,7 +91,7 @@ class Command(BaseCommand):
                 defaults={
                     "name": name,
                     "zone": Zone.objects.get(code=zone_code(floor, zone_no)),
-                    "description_uz": f"{name} — {floor}-qavatdagi demo do'kon. Ma'lumot o'ylab topilgan.",
+                    "description_uz": f"{name} — {floor}-qavatdagi demo doʻkon. Maʼlumot oʻylab topilgan.",
                     "description_ru": f"{name} — демо-магазин на {floor}-м этаже. Данные вымышлены.",
                     "product_types_uz": types_uz,
                     "product_types_ru": types_ru,
@@ -112,14 +112,14 @@ class Command(BaseCommand):
              "Butun markazda 50% gacha chegirma.", "Скидки до 50% во всём центре.", -3, 20, None),
             ("Nur Poyabzal: -30%", "Nur Poyabzal: -30%",
              "Qishki poyabzalga 30% chegirma.", "Скидка 30% на зимнюю обувь.", -1, 10, "nur-poyabzal"),
-            ("Zarif: ikkinchisi sovg'a", "Zarif: второй в подарок",
-             "Ikkita mahsulot olsangiz, arzonrog'i sovg'a.", "При покупке двух товаров более дешёвый в подарок.",
+            ("Zarif: ikkinchisi sovgʻa", "Zarif: второй в подарок",
+             "Ikkita mahsulot olsangiz, arzonrogʻi sovgʻa.", "При покупке двух товаров более дешёвый в подарок.",
              -2, 5, "zarif-kosmetika"),
             ("Bolalar haftaligi", "Детская неделя",
              "Bolalar kiyimiga 20% chegirma (hali boshlanmagan).", "Скидка 20% на детскую одежду (ещё не началась).",
              10, 17, "kichik-dunyo"),
             ("Kuzgi savdo", "Осенняя распродажа",
-             "Tugagan aksiya: saytda ko'rinmasligi kerak.", "Завершённая акция: не должна быть видна на сайте.",
+             "Tugagan aksiya: saytda koʻrinmasligi kerak.", "Завершённая акция: не должна быть видна на сайте.",
              -30, -5, "safo-poyabzal"),
         ]
         for title_uz, title_ru, cond_uz, cond_ru, start, end, store_slug in promotions:
@@ -138,7 +138,7 @@ class Command(BaseCommand):
 
         MallInfo(
             name="Asadbek",
-            address_uz="Toshkent sh., Demo ko'chasi, 1 (o'ylab topilgan manzil)",
+            address_uz="Toshkent sh., Demo koʻchasi, 1 (oʻylab topilgan manzil)",
             address_ru="г. Ташкент, ул. Демо, 1 (вымышленный адрес)",
             working_hours_uz="Har kuni 10:00–22:00",
             working_hours_ru="Ежедневно 10:00–22:00",

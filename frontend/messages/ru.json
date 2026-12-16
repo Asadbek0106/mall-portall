@@ -75,7 +75,19 @@
     "currentPromotions": "Текущие акции",
     "allPromotions": "Все акции",
     "visit": "Приходите к нам",
-    "openMap": "Открыть карту"
+    "openMap": "Открыть карту",
+    "searchPlaceholder": "Магазин или товар",
+    "examples": [
+      "Обувь",
+      "Косметика",
+      "Nur"
+    ],
+    "examplesLabel": "Например:",
+    "allStores": "Все",
+    "storesCount": "магазинов: {count}",
+    "visitHours": "Часы работы",
+    "visitCall": "Позвонить",
+    "visitAddress": "Адрес"
   },
   "promotions": {
     "title": "Акции и скидки",

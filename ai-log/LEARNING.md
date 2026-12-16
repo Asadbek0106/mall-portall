@@ -181,3 +181,11 @@
 - **Muqobil:** axe yoki Lighthouse kabi tayyor vosita (aniqroq, lekin internet kerak edi, u yo'q edi); faqat avtomatik tekshiruv (gradient ustidagi matn va fokusni ko'rmaydi).
 - **Tekshiruv savoli:** Nega skript gradient ustidagi matn kontrastini o'lchay olmaydi va biz uni qanday tekshirdik?
 - **Holat:** needs review
+
+## 2026-12-16 — Normalize va adapt: qattiq qiymatlardan tokenlarga, mobil menyu
+- **Faza / stage:** 4 / Stage 5 (sifat)
+- **Qaror / vaziyat:** globals.css dagi 23 ta qattiq rang, 27 ta shrift o'lchami va radiuslar tokenlarga ko'chirildi (xarita va hero uchun alohida komponent tokenlari). Telefonda menyu bir qatorda suriladi; planshetda filtrlar 2 ustun; bosh sahifada ish vaqti/qo'ng'iroq qatori va kategoriya sonlari.
+- **Nega:** Rang bir joyda o'zgarsa, butun sayt bir xil o'zgaradi (dark mode ham shu tufayli ishlaydi). Menyu ikki qatorga tushib, kontentni 150 px pastga surayotgan edi.
+- **Muqobil:** hamburger menyu (bir bosish ko'proq, JS kerak); pastki tab-bar (Telegram Mini App paneliga to'qnashadi).
+- **Tekshiruv savoli:** Nega hero ranglari `--color-*` emas, alohida `--hero-*` tokenlarida turibdi?
+- **Holat:** needs review
