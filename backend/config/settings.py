@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "config.ratelimit.AdminLoginRateLimitMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -118,6 +119,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"anon": "120/min"},
+    # How many proxies sit in front of the app. 0 = trust REMOTE_ADDR (local). On Railway set NUM_PROXIES=1,
+    # otherwise all visitors share the proxy's address. Never leave it unset: then X-Forwarded-For can be faked.
+    "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -134,3 +138,16 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
 }
+
+# Rate limits keep counters in the cache. LocMemCache is per process (each gunicorn worker counts alone);
+# enough for one small instance. Switch to Redis if the backend runs on several machines.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
+# Admin login: at most 10 POSTs per IP in 15 minutes (config/ratelimit.py).
+ADMIN_LOGIN_PATH = "/admin/login/"
+ADMIN_LOGIN_MAX_ATTEMPTS = 10
+ADMIN_LOGIN_WINDOW = 15 * 60
+
+# On-demand revalidation (config/revalidate.py). Both empty = off; pages still refresh within 60 s.
+FRONTEND_REVALIDATE_URL = os.environ.get("FRONTEND_REVALIDATE_URL", "")
+REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET", "")
