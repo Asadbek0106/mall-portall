@@ -173,3 +173,11 @@
 - **Muqobil:** har komponentda hex rang (tez yoziladi, lekin o'zgartirish va qorong'i rejim qiyin); Tailwind (tayyor shkala, lekin ishlayotgan sahifalarni qayta yozish kerak).
 - **Tekshiruv savoli:** Nega tugma CSS ida `--bronze-600` emas, `--color-accent` yozamiz? Qorong'i rejimda nima bo'ladi?
 - **Holat:** understood (2026-12-16: "Tugma CSS'ida hech narsa o'zgarmaydi, faqat --color-accent boshqa palitra rangiga ishora qiladi" — to'g'ri)
+
+## 2026-12-16 — Accessibility: skip link, bosish nuqtasi, holatlardagi kontrast
+- **Faza / stage:** 4 / Stage 5 (sifat)
+- **Qaror / vaziyat:** WCAG 2.1 AA bo'yicha 7 sahifa tekshirildi. Tuzatildi: "Asosiy mazmunga o'tish" havolasi (2.4.1), menyu, til, "Xaritada", telefon havolalari 44 px (oldin 20–39 px), hero yorqin joyida matn 3.7 → 5.2, hero tugmasining hover holati 2.3 → 9.0, hero ichidagi fokus halqasi ko'rinadigan rangda, aksiyalar sahifasida h1 → h3 sakrashi.
+- **Nega:** Klaviatura foydalanuvchisi har sahifada menyuni qayta-qayta o'tmasligi kerak; barmoq 44 px dan kichik joyga xato bosadi; kontrast faqat oddiy holatda emas, hover va fokusda ham kerak.
+- **Muqobil:** axe yoki Lighthouse kabi tayyor vosita (aniqroq, lekin internet kerak edi, u yo'q edi); faqat avtomatik tekshiruv (gradient ustidagi matn va fokusni ko'rmaydi).
+- **Tekshiruv savoli:** Nega skript gradient ustidagi matn kontrastini o'lchay olmaydi va biz uni qanday tekshirdik?
+- **Holat:** needs review

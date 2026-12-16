@@ -86,7 +86,7 @@
 **Vazifalar:**
 - [ ] Dizaynni silliqlash (premium, minimalistik) va tezlik: rasmlar, shriftlar
 - [ ] SEO: meta-teglar, `sitemap.xml`, har do'kon uchun URL (F14, vaqt bo'lsa)
-- [ ] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn)
+- [x] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn): WCAG 2.1 AA, 7 sahifa 360 px da, topilganlar tuzatildi (2026-12-16); ekran o'qigich (NVDA/TalkBack) bilan qo'lda sinov qoldi
 - [ ] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish
 - [x] Admin login urinishlariga cheklov (IP ga 15 daqiqada 10) va API throttling (120/min), testlar bilan (2026-12-16)
 - [ ] Xavfsizlik: CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
