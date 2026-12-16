@@ -155,3 +155,37 @@ Dasturchi A ni tanladi va "ranglar ochroq, lekin salgina to'qroq" dedi. Talqin (
 
 Kontrast (WCAG nisbati, hisoblangan 2026-12-15): asosiy matn/fon 14.3, ikkinchi matn/fon 6.5, bronza/fon 4.85, bronza/karta 5.42, oq matn bronza tugmada 5.89 (hammasi oddiy matn uchun 4.5 dan yuqori); qizil belgi/zona 3.89 (matn emas, 3 dan yuqori). Avvalgi bronza (#9A7B4F) fonida 3.6 edi: 4.5 dan past, shuning uchun to'qlashtirildi.
 Tipografiya: sarlavha serif, matn sans-serif. Aniq shriftlar Stage 2 da tanlanadi; lotin (oʻ, gʻ) va kirill harflarini qo'llashi shart (TEKSHIRILADI).
+
+### 8.1 Dizayn tizimi (2026-12-16): tokenlar va qo'llanma
+Hamma qiymatlar `frontend/app/tokens.css` da, 4 qatlam: **primitiv** (palitra) → **semantik** (`--color-text`, `--color-accent`: rang nima UCHUN) → **komponent** (`--button-height`, `--card-padding`) → **eski nomlar** (`--bg`, `--card`, ...; `globals.css` hali shularni ishlatadi, qiymatlar o'zgarmagan). Qoida: komponent CSS ida hex yozilmaydi, faqat semantik yoki komponent token.
+
+**Ranglar** (kontrast fonga nisbatan; hammasi oddiy matn uchun ≥ 4.5)
+| Vazifa | Token | Yorug' | Qorong'i |
+|---|---|---|---|
+| Fon / karta / input | `--color-bg` / `--color-surface` / `--color-surface-raised` | #F1E8DA / #FAF5EC / #FFF | #16130F / #211C16 / #2A241C |
+| Asosiy matn / ikkinchi matn | `--color-text` / `--color-text-muted` | 14.3 / 6.5 | 15.8 / 9.8 |
+| Asosiy (bronza): havola, asosiy tugma, fokus | `--color-accent` | #7E5F2F, 4.85 | #D6AE6B, 8.9 |
+| Ikkilamchi (to'q feruza): teg, ikkilamchi tugma, tadbir sanasi | `--color-secondary` | #2F5D62, 6.0 | #7FB5B0, 8.1 |
+| Holat: muvaffaqiyat / ogohlantirish / xavf / ma'lumot | `--color-success` ... `--color-info` (+ `-bg`) | 5.3 / 4.9 / 5.5 / 5.7 | 9.0 / 9.7 / 7.6 / 8.8 |
+| Control chegarasi (input) | `--color-border-strong` | #8F7D62, oqda 3.98 (≥ 3, WCAG 1.4.11) | #86745C |
+| Xarita pini | `--color-marker` | #C62B1E | #FF6A55 |
+
+Do'kon holati: "Ochiq" = success, "Hozir yopiq" = warning, "Vaqtincha yopiq" = danger. **Rang yolg'iz ishlatilmaydi**: doim matn va belgi bilan (WCAG 1.4.1).
+**Qorong'i rejim** tokenlari tayyor, lekin faqat `<html data-theme="dark">` bilan yoqiladi. `globals.css` dagi qattiq `#fff` lar tokenlarga ko'chirilgach `prefers-color-scheme` ga ulanadi (izoh `tokens.css` da).
+
+**Shrift:** sarlavha `--font-serif` (Georgia), matn `--font-sans` (tizim shrifti). Yuklab olinmaydi (Lighthouse), har platformada oʻ, gʻ va kirill bor. O'lchamlar: 13 / 14 / **16** / 18 / 20 / 24 / 28–36 (h1, `clamp`) / 32–48 (hero). Input doim 16px (iOS zoom qilmasin). Qator balandligi: sarlavha 1.2, matn 1.55.
+**Oraliq:** 4px to'r: 4, 8, 12, **16** (telefonda chet), 20, 24, 32, 40, 48, 64. Kartalar orasi 16, bo'limlar orasi 32–48.
+**Radius:** 8 (til tugmasi), 10 (tugma, input), 14 (karta), 20 (hero), 999 (badge, chip).
+**Soya:** kartalar tekis (chegara bilan); `--shadow-md` hover va yopishqoq header, `--shadow-lg` popover, xaritadagi karta, telefondagi sidebar. Fokus: `--ring` (3px bronza).
+**Bosiladigan har narsa** kamida 44px balandlikda (`--tap-target`).
+
+### 8.2 Komponentlar
+| Komponent | Tuzilishi | Holatlar va qoidalar | Hozirgi klass |
+|---|---|---|---|
+| **Tugma** | Asosiy: accent fon + `--color-on-accent`. Ikkilamchi: secondary fon. Chegarali (outline): surface + `--color-border-strong`. Matnli (link-button) | Balandlik 44, padding 0 20, radius 10, shrift 16/600. Hover: `--color-accent-hover`; fokus: `--ring`; disabled: 50% shaffof, `cursor: not-allowed`. Bir ekranda bitta asosiy tugma | `.button`, `.link-button` |
+| **Input / select** | Yorliq tepada (14/600, muted), maydon, xato matni pastda (danger + belgi) | Balandlik 44, fon `--color-surface-raised`, chegara `--color-border-strong`, radius 10, matn 16. Fokus: chegara accent + `--ring`. Placeholder yorliq o'rnini bosmaydi | `.field` |
+| **Do'kon kartasi** | Chapda 64px rasm yoki bosh harf; nom (18 serif), tovar turlari (muted), meta: qavat · kategoriya (accent 14); pastda "📍 Xaritada" | Karta butunligicha havola; hover: chegara accent. Bo'sh maydon ko'rsatilmaydi. Holat bo'lsa: badge (pill, `-bg` fon + matn + belgi) | `.store-card`, `.store-item` |
+| **Aksiya kartasi** | Banner 16:9 (lazy), sarlavha, shart (2 qator), muddat badge ("… gacha"), do'kon havolasi | Faqat faol aksiya; 3 kundan kam qolsa muddat badge warning. Bannersiz ham chiroyli (sunken fon + sarlavha) | `.promo-card` |
+| **Tadbir kartasi** (keyingi bosqich, TZ: "tadbirlar taqvimi") | Chapda 56px sana bloki (kun katta, oy kichik; secondary), o'ngda nom, vaqt, joy (qavat), "Xaritada" | O'tgan tadbir ko'rinmaydi (aksiya qoidasi kabi). Sana `<time datetime>` bilan | — (hali yo'q) |
+| **Sidebar** | Kompyuterda 280px chap panel (xarita: qavatlar va do'konlar ro'yxati; katalog: filtrlar). Telefonda pastdan chiquvchi panel yoki filtr bloki | Surface fon, chegara o'ngda; telefonda `--shadow-lg`, `--z-overlay`, Esc va "Yopish" tugmasi, fokus ichida qoladi | `.map-layout` (qisman) |
+| **Header** | Chapda brend (serif) + "Savdo markazi", o'ngda UZ/RU; ostida menyu | Balandlik 64, surface fon, pastki chegara; joriy sahifa `aria-current` + tagi chizilgan. Telefonda menyu 2 qatorga o'raladi, skroll yo'q | `.site-header`, `.header-nav`, `.lang-switch` |

@@ -165,3 +165,11 @@
 - **Muqobil:** django-axes kutubxonasi (kuchliroq, lekin yangi jadval va bog'liqlik); faqat 60 soniyalik ISR (oddiy, lekin admin "o'zgarmadi" deb o'ylaydi).
 - **Tekshiruv savoli:** Nega IP ni `X-Forwarded-For` sarlavhasidan to'g'ridan-to'g'ri olmaymiz? Hujumchi nima qila oladi?
 - **Holat:** needs review
+
+## 2026-12-16 — Dizayn tokenlari: primitiv → semantik → komponent
+- **Faza / stage:** 4 / dizayn tizimi
+- **Qaror / vaziyat:** Ranglar va o'lchamlar `tokens.css` da 3 qatlamda: palitra (`--bronze-600`), vazifa (`--color-accent`), komponent (`--button-height`). Komponentlar faqat vazifa nomini ishlatadi.
+- **Nega:** Qorong'i rejimda faqat semantik qatlam almashadi, komponentlarga tegilmaydi. Mijoz rangni o'zgartirsa, bitta qator o'zgaradi. Kontrast (WCAG) har juftlik uchun bir marta hisoblanadi.
+- **Muqobil:** har komponentda hex rang (tez yoziladi, lekin o'zgartirish va qorong'i rejim qiyin); Tailwind (tayyor shkala, lekin ishlayotgan sahifalarni qayta yozish kerak).
+- **Tekshiruv savoli:** Nega tugma CSS ida `--bronze-600` emas, `--color-accent` yozamiz? Qorong'i rejimda nima bo'ladi?
+- **Holat:** understood (2026-12-16: "Tugma CSS'ida hech narsa o'zgarmaydi, faqat --color-accent boshqa palitra rangiga ishora qiladi" — to'g'ri)

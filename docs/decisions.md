@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Design system as layered CSS tokens in frontend/app/tokens.css; dark mode opt-in only
+Source: developer, 2026-12-16 (design system request: colours, fonts, scales, components, as CSS tokens + guide).
+Why: one file of tokens (primitive → semantic → component) lets the client's colour feedback change one line. Old names (--bg, --accent, ...) are kept as aliases, so the live UI did not change (checked in the browser: same computed colours, 375 px no scroll). Every text pair meets WCAG AA (light ≥ 4.85, dark ≥ 6.9); control borders ≥ 3:1. Dark mode is ready but switched on only by `data-theme="dark"`, because globals.css still hard-codes #fff in inputs and buttons. System fonts stay: no download, Uzbek Latin and Cyrillic everywhere.
+Rejected: a CSS framework (Tailwind) or a component library (a rewrite of working pages); turning dark mode on for prefers-color-scheme now (white inputs on a dark page); web fonts now (extra download before Lighthouse is measured).
+Revisit when: globals.css uses only tokens (then enable dark mode by system setting), or the client gives brand colours or fonts.
+
 ## 2026-12-16 — Local backend host port is 8011 (supersedes the 8010 default of 2026-12-15)
 Source: developer, 2026-12-16 ("beckent uchun 8011 portini o'zim to'irladim qolganlarini ham shunga moslar").
 Why: the developer changed docker-compose to 8011 on their machine; README and comments now say the same. Only the host side changes; containers still talk to backend:8000.
