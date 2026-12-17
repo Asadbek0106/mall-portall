@@ -4,14 +4,15 @@
 // in the 3D scene (loaded only on this page, only in the browser) and as plain lists and cards that always work.
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BUILDINGS, getBuilding, getShop, shopsIn, shopsOn } from "../../lib/demo3d/data";
+import { otherTime, type TimeOfDay } from "../../lib/demo3d/daynight";
 import { fromSearch, levelOf, normalize, selectShop, step, toSearch, trail, up, type Selection } from "../../lib/demo3d/navigation";
 import { launchedFromTelegram, loadTelegramScript } from "../../lib/demo3d/telegram";
 import { fill } from "../../lib/i18n";
 import { tr, type Locale } from "../../lib/locale";
-import { ShopCard, ShopDetail, type T3 } from "./ShopParts";
+import { ShopCard, ShopDetail, StatusIcon, type T3 } from "./ShopParts";
 
 // three.js + React Three Fiber are ~250 KB gzipped: a separate chunk, fetched only when this page decides on 3D.
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
@@ -41,12 +42,16 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
   }
 }
 
-export default function Explorer({ lang, t }: { lang: Locale; t: T3 }) {
+export default function Explorer({ lang, t, siteName }: { lang: Locale; t: T3; siteName: string }) {
   const params = useSearchParams();
   const [sel, setSel] = useState<Selection>(() => fromSearch(params));
   const [mode, setMode] = useState<Mode>({ kind: "checking" });
   const [now, setNow] = useState<Date | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
+  const root = useRef<HTMLElement>(null);
   // Read once from the first render: the URL effect below rewrites the address bar later.
   const [wantList] = useState(() => params.get("view") === "list");
 
@@ -75,6 +80,19 @@ export default function Explorer({ lang, t }: { lang: Locale; t: T3 }) {
     window.history.replaceState(null, "", `${window.location.pathname}${q ? `?${q}` : ""}${window.location.hash}`);
   }, [sel, mode]);
 
+  // Fullscreen takes the whole section (toolbar, scene and lists), so Reset / Previous / Next stay at hand.
+  // Not offered where the browser cannot do it (iPhone Safari, some web views).
+  useEffect(() => {
+    setCanFullscreen(Boolean(document.fullscreenEnabled));
+    const onChange = () => setFullscreen(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void root.current?.requestFullscreen().catch(() => setCanFullscreen(false));
+  }, []);
+
   const go = useCallback((next: Selection) => setSel(normalize(next)), []);
   const onSlow = useCallback(() => setMode({ kind: "list", reason: "slow" }), []);
   const onError = useCallback(() => setMode({ kind: "list", reason: "error" }), []);
@@ -101,7 +119,7 @@ export default function Explorer({ lang, t }: { lang: Locale; t: T3 }) {
       : null;
 
   return (
-    <section className="d3" aria-labelledby="d3-title">
+    <section className="d3" aria-labelledby="d3-title" ref={root}>
       <div className="d3-head">
         <h1 id="d3-title" className="d3-title">
           {t.title}
@@ -165,15 +183,90 @@ export default function Explorer({ lang, t }: { lang: Locale; t: T3 }) {
         <div className="d3-stage">
           {mode.kind === "3d" ? (
             <SceneBoundary onError={onError}>
-              <Scene selection={sel} onSelect={go} onSlow={onSlow} onError={onError} resetKey={resetKey} lang={lang} t={t} />
+              <Scene
+                selection={sel}
+                onSelect={go}
+                onSlow={onSlow}
+                onError={onError}
+                resetKey={resetKey}
+                lang={lang}
+                t={t}
+                timeOfDay={timeOfDay}
+                now={now}
+                title={siteName}
+              />
             </SceneBoundary>
           ) : null}
+          {/* Floor picker inside the scene, as in apartment catalogues: open a floor or switch floors without leaving
+              the 3D view. Top floor first, like a lift panel; the last button shows the whole building again. */}
+          {mode.kind === "3d" && building && (
+            <div className="d3-floorpick" role="group" aria-label={t.floorPicker}>
+              {[...building.floors].reverse().map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className="d3-floorpick-btn"
+                  aria-pressed={sel.floor === f}
+                  aria-label={fill(t.floorN, { n: f })}
+                  onClick={() => go({ building: building.id, floor: f })}
+                >
+                  {f}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="d3-floorpick-btn"
+                aria-pressed={level === "building"}
+                aria-label={t.wholeBuilding}
+                title={t.wholeBuilding}
+                onClick={() => go({ building: building.id })}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="5" y="3" width="14" height="18" rx="1" />
+                  <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <div className="d3-stage-tools">
+            <button
+              type="button"
+              className="d3-btn d3-btn--small"
+              onClick={() => setTimeOfDay(otherTime)}
+              aria-pressed={timeOfDay === "night"}
+              aria-label={t.timeOfDay}
+            >
+              <span aria-hidden="true">{timeOfDay === "day" ? "☀" : "☾"}</span> {timeOfDay === "day" ? t.dayView : t.nightView}
+            </button>
+            {canFullscreen && (
+              <button type="button" className="d3-btn d3-btn--small" onClick={toggleFullscreen} aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}>
+                <span aria-hidden="true">{fullscreen ? "⤡" : "⤢"}</span>
+              </button>
+            )}
+          </div>
           <p className="d3-stage-loading" aria-hidden="true">
             {t.loading3d}
           </p>
           <span className="d3-badge d3-stage-badge">{t.demo}</span>
           <p className="d3-concept">{t.concept}</p>
         </div>
+      )}
+      {mode.kind === "3d" && (level === "floor" || level === "shop") && (
+        <p className="d3-legend">
+          <span>{t.legend}</span>
+          <span className="d3-status d3-status--open">
+            <StatusIcon status="open" />
+            {t.statusOpen}
+          </span>
+          <span className="d3-status d3-status--closed_now">
+            <StatusIcon status="closed_now" />
+            {t.statusClosedNow}
+          </span>
+          <span className="d3-status d3-status--temporarily_closed">
+            <StatusIcon status="temporarily_closed" />
+            {t.statusTemporarilyClosed}
+          </span>
+        </p>
       )}
       {mode.kind !== "list" && <p className="d3-hint">{t.hint}</p>}
       {mode.kind === "3d" && (
@@ -208,19 +301,32 @@ export default function Explorer({ lang, t }: { lang: Locale; t: T3 }) {
         </>
       )}
 
+      {/* A building opened by its name: every floor with the names of its sections, top floor first.
+          A section name opens that section; the floor name opens the floor plan. */}
       {level === "building" && building && (
         <>
-          <h2 className="d3-h2">{t.floors}</h2>
-          <ul className="d3-tiles">
-            {building.floors.map((f) => (
-              <li key={f}>
-                <button type="button" className="d3-tile" onClick={() => go({ building: building.id, floor: f })}>
-                  <span className="d3-tile-title">{fill(t.floorN, { n: f })}</span>
-                  <span className="d3-muted">{fill(t.shopsCount, { count: shopsOn(building.id, f).length })}</span>
-                </button>
-              </li>
+          <h2 className="d3-h2">{fill(t.sectionsIn, { name: tr(building.name, lang) })}</h2>
+          <div className="d3-floor-sections">
+            {[...building.floors].reverse().map((f) => (
+              <section key={f} aria-labelledby={`d3-floor-${f}`}>
+                <h3 id={`d3-floor-${f}`} className="d3-floor-head">
+                  <button type="button" className="d3-link" onClick={() => go({ building: building.id, floor: f })}>
+                    {fill(t.floorN, { n: f })}
+                  </button>
+                  <span className="d3-muted d3-small">{fill(t.shopsCount, { count: shopsOn(building.id, f).length })}</span>
+                </h3>
+                <ul className="d3-section-chips">
+                  {shopsOn(building.id, f).map((s) => (
+                    <li key={s.id}>
+                      <button type="button" className="d3-chip" onClick={() => go(selectShop(s.id))}>
+                        {s.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         </>
       )}
 

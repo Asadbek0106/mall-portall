@@ -6,14 +6,22 @@
 import { Edges, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Vector3, type PerspectiveCamera } from "three";
+import { Vector3, type PerspectiveCamera, type Texture } from "three";
 
-import { BUILDING_D, BUILDING_W, BUILDINGS, FLOOR_H, shopsOn, type Building, type Shop } from "../../lib/demo3d/data";
+import { BUILDING_D, BUILDING_W, BUILDINGS, CATEGORIES, FLOOR_H, shopsOn, type Building, type Shop } from "../../lib/demo3d/data";
+import type { TimeOfDay } from "../../lib/demo3d/daynight";
+import { initialQuality, lowerQuality, qualitySettings, type Quality } from "../../lib/demo3d/quality";
+import { shopStatus, type ShopStatus } from "../../lib/demo3d/status";
+import Atmosphere from "./Atmosphere";
+import { EnvContext, makeTexture, type Env } from "./env";
+import Interior from "./Interior";
+import Life from "./Life";
 import { levelOf, normalize, selectShop, type Selection } from "../../lib/demo3d/navigation";
 import {
   buildingShellLook,
   cameraGoal,
   decorVisible,
+  floorAtHeight,
   floorBaseY,
   floorLook,
   SHOP_H,
@@ -25,9 +33,8 @@ import {
 import { Facade, Grounds } from "./Exterior";
 import { fill } from "../../lib/i18n";
 import { tr, type Locale } from "../../lib/locale";
-import type { T3 } from "./ShopParts";
+import { StatusIcon, type T3 } from "./ShopParts";
 
-const BG = "#1A212F";
 const ACCENT = "#BC7D6B";
 const TEXT = "#F7F2F0";
 const SHOP = "#56647F";
@@ -42,6 +49,9 @@ type Props = {
   resetKey: number;
   lang: Locale;
   t: T3;
+  timeOfDay: TimeOfDay;
+  now: Date | null;
+  title: string;
 };
 
 // Objects that must not catch taps (glass, faded floors) get an empty raycast, so taps reach what is behind them.
@@ -69,7 +79,18 @@ function hoverable(enabled: boolean) {
 
 function material(look: Look, color: string, extra: Record<string, unknown> = {}) {
   const glass = look.opacity < 1;
-  return <meshStandardMaterial color={color} transparent={glass} opacity={look.opacity} depthWrite={!glass} {...extra} />;
+  // `key`: a solid and a see-through version are two materials. three.js compiles "opaque" into the shader, so
+  // flipping `transparent` on a live material is ignored until it is rebuilt (docs/lessons.md, 2026-12-16).
+  return (
+    <meshStandardMaterial
+      key={glass ? "glass" : "solid"}
+      color={color}
+      transparent={glass}
+      opacity={look.opacity}
+      depthWrite={!glass}
+      {...extra}
+    />
+  );
 }
 
 /** Moves the camera smoothly to the goal for the selection. Dragging by the user cancels the move. */
@@ -120,10 +141,23 @@ function CameraRig({ selection, resetKey }: { selection: Selection; resetKey: nu
   return null;
 }
 
-type LabelSpec = { key: string; position: Vec3; text: string; strong?: boolean };
+type LabelSpec = {
+  key: string;
+  position: Vec3;
+  text: string;
+  /** Second, smaller line: the shop's category on an opened floor. */
+  sub?: string;
+  strong?: boolean;
+  status?: ShopStatus;
+  /** Where a tap on the label goes (the same place as a tap on the object under it). */
+  target: Selection;
+};
 
-/** Names shown over the scene for the current level (few at a time, so they never cover each other much). */
-function labelsFor(sel: Selection, lang: Locale, t: T3): LabelSpec[] {
+/**
+ * Names shown over the scene for the current level. An opened floor reads like a floor map: every shop shows its
+ * name and category, also while one shop is selected (the neighbours give context; the selected one is bold).
+ */
+function labelsFor(sel: Selection, lang: Locale, t: T3, now: Date | null): LabelSpec[] {
   const level = levelOf(sel);
   const b = BUILDINGS.find((x) => x.id === sel.building);
   if (level === "complex" || !b) {
@@ -132,6 +166,7 @@ function labelsFor(sel: Selection, lang: Locale, t: T3): LabelSpec[] {
       position: [x.center.x, x.floors.length * FLOOR_H + 2.5, x.center.z],
       text: tr(x.name, lang),
       strong: true,
+      target: { building: x.id },
     }));
   }
   if (level === "building") {
@@ -140,16 +175,18 @@ function labelsFor(sel: Selection, lang: Locale, t: T3): LabelSpec[] {
       // Front edge, centre: the camera looks from the south, so this side is always in view.
       position: [b.center.x, floorBaseY(f) + 1.6, b.center.z + BUILDING_D / 2 + 1],
       text: fill(t.floorN, { n: f }),
+      target: { building: b.id, floor: f },
     }));
   }
-  return shopsOn(b.id, sel.floor!)
-    .filter((s) => level === "floor" || s.id === sel.shop)
-    .map((s) => ({
-      key: s.id,
-      position: [b.center.x + s.rect.x, floorBaseY(s.floor) + SLAB_H + SHOP_H + 1.2, b.center.z + s.rect.z],
-      text: s.name,
-      strong: s.id === sel.shop,
-    }));
+  return shopsOn(b.id, sel.floor!).map((s) => ({
+    key: s.id,
+    position: [b.center.x + s.rect.x, floorBaseY(s.floor) + SLAB_H + SHOP_H + 1.2, b.center.z + s.rect.z],
+    text: s.name,
+    sub: tr(CATEGORIES[s.category].name, lang),
+    strong: s.id === sel.shop,
+    status: now ? shopStatus(s, now) : undefined,
+    target: selectShop(s.id),
+  }));
 }
 
 /**
@@ -180,8 +217,12 @@ function ShopBox({ shop, building, sel, onSelect }: { shop: Shop; building: Buil
   if (look === "hidden") return null;
   const interactive = look !== "muted";
   const selected = look === "selected";
+  const level = levelOf(sel);
+  // Inside an opened floor the shops are see-through rooms, so the furniture (Interior.tsx) shows; the selected one
+  // stays clearly coloured. On the building level they are solid blocks.
+  const inside = level === "floor" || level === "shop";
+  const opacity = look === "muted" ? 0.25 : inside ? (selected ? 0.45 : 0.16) : 1;
   const y = floorBaseY(shop.floor) + SLAB_H + SHOP_H / 2;
-  const opacity = look === "muted" ? 0.25 : 1;
   return (
     <mesh
       position={[building.center.x + shop.rect.x, y, building.center.z + shop.rect.z]}
@@ -194,20 +235,24 @@ function ShopBox({ shop, building, sel, onSelect }: { shop: Shop; building: Buil
       }
       {...hoverable(interactive)}
       userData={{ shopId: shop.id }}
+      castShadow={opacity === 1}
+      receiveShadow={opacity === 1}
     >
       <boxGeometry args={[shop.rect.w - 0.5, SHOP_H, shop.rect.d - 0.5]} />
       {/* Each shop has its own material: changing one colour can never repaint another shop. */}
-      {material({ visible: true, opacity, interactive }, selected ? ACCENT : SHOP, selected ? { emissive: ACCENT, emissiveIntensity: 0.45 } : {})}
-      {selected && <Edges color={TEXT} />}
+      {material({ visible: true, opacity, interactive }, selected ? ACCENT : SHOP, selected ? { emissive: ACCENT, emissiveIntensity: 0.5 } : {})}
+      {(selected || inside) && <Edges color={selected ? TEXT : "#8FA0C2"} />}
     </mesh>
   );
 }
 
-function FloorView({ building, floor, sel, onSelect }: { building: Building; floor: number; sel: Selection; onSelect: Props["onSelect"] }) {
+function FloorView({ building, floor, sel, onSelect, now }: { building: Building; floor: number; sel: Selection; onSelect: Props["onSelect"]; now: Date | null }) {
   const look = floorLook(building.id, floor, sel);
   if (!look.visible) return null;
   const base = floorBaseY(floor);
   const shops = shopsOn(building.id, floor);
+  const level = levelOf(sel);
+  const opened = (level === "floor" || level === "shop") && floor === sel.floor;
   return (
     <group>
       <mesh
@@ -215,11 +260,14 @@ function FloorView({ building, floor, sel, onSelect }: { building: Building; flo
         raycast={look.interactive ? undefined : noRaycast}
         onClick={look.interactive ? (e) => tap(e, () => onSelect({ building: building.id, floor })) : undefined}
         {...hoverable(look.interactive)}
+        castShadow={look.opacity === 1}
+        receiveShadow
       >
         <boxGeometry args={[BUILDING_W, SLAB_H, BUILDING_D]} />
         {material(look, SLAB)}
         {look.opacity === 1 && <Edges color="#46536E" />}
       </mesh>
+      {opened && <Interior building={building} floor={floor} now={now} />}
       {shops.map((s) => (
         <ShopBox key={s.id} shop={s} building={building} sel={sel} onSelect={onSelect} />
       ))}
@@ -227,84 +275,144 @@ function FloorView({ building, floor, sel, onSelect }: { building: Building; flo
   );
 }
 
-function BuildingView({ building, sel, onSelect }: { building: Building; sel: Selection; onSelect: Props["onSelect"] }) {
+function BuildingView({ building, sel, onSelect, now, shellMap }: { building: Building; sel: Selection; onSelect: Props["onSelect"]; now: Date | null; shellMap: Texture }) {
   const look = buildingShellLook(building.id, sel);
   const h = building.floors.length * FLOOR_H;
-  const level = levelOf(sel);
+  const opened = levelOf(sel) === "building" && building.id === sel.building;
   return (
     <group>
-      <mesh
-        position={[building.center.x, h / 2, building.center.z]}
-        raycast={look.interactive ? undefined : noRaycast}
-        onClick={look.interactive ? (e) => tap(e, () => onSelect({ building: building.id })) : undefined}
-        {...hoverable(look.interactive)}
-      >
-        <boxGeometry args={[BUILDING_W, h, BUILDING_D]} />
-        {/* Outside: light stone like the reference image. Inside a block: pale glass (cutaway). */}
-        {material(
-          look,
-          level === "complex" ? "#D3CABB" : building.id === sel.building ? "#9FB2D6" : "#4A5670",
-          level === "complex" ? { roughness: 0.85 } : {},
-        )}
-        {level !== "complex" && <Edges color="#7F92B5" transparent opacity={look.opacity < 0.1 ? 0.25 : 0.7} />}
-      </mesh>
+      {/* Complex and building level: the block as a real building (stone walls; windows and signs come from the
+          Facade). Once a floor is opened the walls disappear and only that floor stays (see floorLook). */}
+      {look.visible && (
+        <mesh
+          position={[building.center.x, h / 2, building.center.z]}
+          onClick={(e) =>
+            tap(e, () =>
+              // On the opened building, a tap on the walls opens the floor at that height (like the floor picker).
+              onSelect(opened ? { building: building.id, floor: floorAtHeight(e.point.y, building.floors) } : { building: building.id }),
+            )
+          }
+          {...hoverable(true)}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[BUILDING_W, h, BUILDING_D]} />
+          <meshStandardMaterial color="#E6DED0" roughness={0.85} map={shellMap} />
+          {/* The opened block gets a thin accent outline, so it is clear which of the four touching blocks it is. */}
+          {opened && <Edges color={ACCENT} />}
+        </mesh>
+      )}
       {building.floors.map((f) => (
-        <FloorView key={f} building={building} floor={f} sel={sel} onSelect={onSelect} />
+        <FloorView key={f} building={building} floor={f} sel={sel} onSelect={onSelect} now={now} />
       ))}
     </group>
   );
 }
 
-export default function Scene({ selection, onSelect, onSlow, onError, resetKey, lang, t }: Props) {
+/** Turns the compass needle so "N" always points north (-z) on screen, whatever way the visitor orbits. */
+function CompassUpdater({ needle }: { needle: RefObject<HTMLSpanElement | null> }) {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as { target: Vector3 } | null;
+  const last = useRef(NaN);
+  useFrame(() => {
+    if (!needle.current) return;
+    const tx = controls?.target.x ?? 0;
+    const tz = controls?.target.z ?? 0;
+    const deg = Math.round((Math.atan2(camera.position.x - tx, camera.position.z - tz) * 180) / Math.PI);
+    if (deg === last.current) return;
+    last.current = deg;
+    needle.current.style.transform = `rotate(${deg}deg)`;
+  });
+  return null;
+}
+
+function readHints() {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return {
+    deviceMemory: nav.deviceMemory,
+    cores: nav.hardwareConcurrency,
+    coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+    width: window.innerWidth,
+  };
+}
+
+export default function Scene({ selection, onSelect, onSlow, onError, resetKey, lang, t, timeOfDay, now, title }: Props) {
   const sel = normalize(selection);
-  const [dpr, setDpr] = useState(1.5);
-  const declines = useRef(0);
+  // Decided once in the browser; the PerformanceMonitor only ever steps it down.
+  const [quality, setQuality] = useState<Quality>(() => (typeof window === "undefined" ? "medium" : initialQuality(readHints())));
+  const [shadowsAtStart, setShadowsAtStart] = useState(() => qualitySettings(quality).shadows);
+  // After a lost WebGL context the scene gets one more try at the lowest tier (new canvas); a second loss shows the list.
+  const [attempt, setAttempt] = useState(0);
+  const [dpr, setDpr] = useState(1);
+  const q = qualitySettings(quality);
   const start = cameraGoal(sel, FOV, 0.6);
-  const labels = useMemo(() => labelsFor(sel, lang, t), [sel, lang, t]);
+  const labels = useMemo(() => labelsFor(sel, lang, t, now), [sel, lang, t, now]);
   const labelEls = useRef(new Map<string, HTMLSpanElement>());
+  const env = useRef<Env>({ night: timeOfDay === "night" ? 1 : 0 });
+  const needle = useRef<HTMLSpanElement>(null);
+  const shellMap = useMemo(() => makeTexture("stone", 3, 2), []);
+
+  useEffect(() => () => shellMap.dispose(), [shellMap]);
 
   useEffect(() => {
-    setDpr(Math.min(window.devicePixelRatio || 1, 1.75));
+    setDpr(Math.min(window.devicePixelRatio || 1, q.maxDpr));
+  }, [q.maxDpr]);
+
+  useEffect(() => {
     return () => {
       document.body.style.cursor = "";
     };
   }, []);
 
   return (
-    <div className="d3-canvas">
+    // data-quality: which tier is running (handy when testing on a real phone; not shown to visitors).
+    <div className="d3-canvas" data-quality={quality}>
       <Canvas
+        key={attempt}
         dpr={dpr}
-        camera={{ fov: FOV, near: 0.5, far: 800, position: start.position }}
+        // Shadows are switched on once; a lower tier turns the sun's shadow off instead (no shader rebuild mid-way).
+        shadows={shadowsAtStart ? "percentage" : false}
+        camera={{ fov: FOV, near: 0.5, far: 900, position: start.position }}
         gl={{ antialias: true, powerPreference: "default" }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, scene }) => {
+          // Development only: lets a developer inspect the scene from the browser console.
+          if (process.env.NODE_ENV !== "production") (window as unknown as { __d3?: unknown }).__d3 = { gl, scene };
           gl.domElement.addEventListener("webglcontextlost", (e) => {
             e.preventDefault();
-            console.warn("[3d] WebGL context lost: switching to the list view");
-            onError();
+            // R3F forces a context loss itself when the canvas unmounts (e.g. after switching to the list): not an error.
+            if (!gl.domElement.isConnected) return;
+            if (attempt === 0 && quality !== "low") {
+              console.warn("[3d] WebGL context lost: retrying at the lowest quality");
+              setQuality("low");
+              setShadowsAtStart(false);
+              setAttempt(1);
+            } else {
+              console.warn("[3d] WebGL context lost again: switching to the list view");
+              onError();
+            }
           });
         }}
       >
-        {/* First slow phase: lower the resolution. Still slow after that: switch to the list. */}
+        {/* Slow: one quality tier down (fewer shadows, people and cars). Still slow at the lowest tier: the list.
+            No `flipflops`/`onFallback`: drei counts every judgement, good ones too, so a fast 60 fps device used to
+            hit the fallback after ~12 s and lose the 3D (docs/lessons.md, 2026-12-16). */}
         <PerformanceMonitor
           bounds={() => [28, 55]}
-          flipflops={3}
           onDecline={() => {
-            declines.current += 1;
-            if (declines.current === 1) setDpr(1);
+            const next = lowerQuality(quality);
+            if (next) setQuality(next);
             else onSlow();
           }}
-          onFallback={onSlow}
         />
-        <color attach="background" args={[BG]} />
-        {/* Dusk light: cool sky, warm low sun from the front-left, lit shop windows do the rest. */}
-        <hemisphereLight args={["#B4C6E6", "#3A3F4A", 1.7]} />
-        <directionalLight position={[-60, 45, 70]} intensity={2.6} color="#FFE6C8" />
-        <directionalLight position={[50, 30, -60]} intensity={0.6} color="#9DB3D9" />
-        <Grounds />
-        {decorVisible(sel) && <Facade />}
-        {BUILDINGS.map((b) => (
-          <BuildingView key={b.id} building={b} sel={sel} onSelect={onSelect} />
-        ))}
+        <EnvContext.Provider value={env}>
+          <Atmosphere mode={timeOfDay} quality={quality} envRef={env} />
+          <Grounds quality={quality} />
+          {decorVisible(sel) && <Facade title={title} />}
+          <Life walkers={q.walkers} cars={q.cars} />
+          {BUILDINGS.map((b) => (
+            <BuildingView key={b.id} building={b} sel={sel} onSelect={onSelect} now={now} shellMap={shellMap} />
+          ))}
+        </EnvContext.Provider>
         <OrbitControls
           makeDefault
           target={start.target}
@@ -315,21 +423,35 @@ export default function Scene({ selection, onSelect, onSlow, onError, resetKey, 
         />
         <CameraRig selection={sel} resetKey={resetKey} />
         <LabelProjector labels={labels} elements={labelEls} />
+        <CompassUpdater needle={needle} />
       </Canvas>
       <div className="d3-labels" aria-hidden="true">
         {labels.map((l) => (
           <span
             key={l.key}
-            className={l.strong ? "d3-label d3-label--strong" : "d3-label"}
+            className={[l.strong ? "d3-label d3-label--strong" : "d3-label", l.status ? `d3-label--${l.status}` : "", l.sub ? "d3-label--card" : ""].join(" ")}
             style={{ visibility: "hidden" }}
+            // A tap on a name opens it, like a tap on the object under it. Not focusable: the same choices are buttons
+            // in the lists under the scene (this layer is aria-hidden).
+            onClick={() => onSelect(l.target)}
             ref={(el) => {
               if (el) labelEls.current.set(l.key, el);
               else labelEls.current.delete(l.key);
             }}
           >
-            {l.text}
+            <span className="d3-label-name">
+              {l.status && <StatusIcon status={l.status} />}
+              {l.text}
+            </span>
+            {l.sub && <span className="d3-label-sub">{l.sub}</span>}
           </span>
         ))}
+      </div>
+      <div className="d3-compass" role="img" aria-label={t.compass}>
+        <span ref={needle} className="d3-compass-needle" aria-hidden="true">
+          <span className="d3-compass-n">N</span>
+          <span className="d3-compass-arrow" />
+        </span>
       </div>
     </div>
   );

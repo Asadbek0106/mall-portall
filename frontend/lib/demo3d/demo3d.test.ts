@@ -11,6 +11,7 @@ import {
   cameraGoal,
   decorVisible,
   fitBoxDistance,
+  floorAtHeight,
   floorLook,
   focusOf,
   shopLook,
@@ -251,10 +252,10 @@ describe("camera and cutaway", () => {
     expect(fitBoxDistance(box, dir, 45, 0.5)).toBeGreaterThan(fitBoxDistance(box, dir, 45, 1.6));
   });
 
-  it("keeps every building that crosses the camera's line of sight see-through", () => {
+  it("hides every building that crosses the camera's line of sight once a floor is opened", () => {
     // Our own camera looks down steeply, so we also try where a user can orbit to: low (8°) from 8 directions.
     let crossings = 0;
-    for (const sel of selections) {
+    for (const sel of selections.filter((s) => s.floor !== undefined || s.shop !== undefined)) {
       const { box } = focusOf(sel);
       const center = boxCenter(box);
       const cameras: Vec3[] = [cameraGoal(sel, 45, 0.5).position];
@@ -269,7 +270,7 @@ describe("camera and cutaway", () => {
           const bb = buildingBox(b.id);
           if (segmentHitsBox(position, center, bb.min, bb.max)) {
             crossings += 1;
-            expect(buildingShellLook(b.id, sel).opacity).toBeLessThanOrEqual(0.25);
+            expect(buildingShellLook(b.id, sel).visible).toBe(false);
           }
         }
     }
@@ -277,19 +278,60 @@ describe("camera and cutaway", () => {
     expect(crossings).toBeGreaterThan(50);
   });
 
-  it("removes the façade decoration (windows, signs, entrance tower) as soon as you go inside", () => {
-    expect(decorVisible({})).toBe(true);
-    for (const sel of selections) expect(decorVisible(sel)).toBe(false);
+  it("from our own camera, the opened building is never behind a neighbour", () => {
+    for (const b of BUILDINGS) {
+      const sel = { building: b.id };
+      const { box } = focusOf(sel);
+      const center = boxCenter(box);
+      const camera = cameraGoal(sel, 45, 0.5).position;
+      for (const other of BUILDINGS) {
+        if (other.id === b.id) continue;
+        const bb = buildingBox(other.id);
+        expect(segmentHitsBox(camera, center, bb.min, bb.max), `${other.id} blocks ${b.id}`).toBe(false);
+      }
+    }
   });
 
-  it("cuts away the floors above the selected floor and turns the building shell to glass", () => {
+  it("keeps the real façade on the building level and removes it once a floor is opened", () => {
+    expect(decorVisible({})).toBe(true);
+    for (const b of BUILDINGS) expect(decorVisible({ building: b.id })).toBe(true);
+    for (const sel of selections.filter((s) => s.floor !== undefined)) expect(decorVisible(sel)).toBe(false);
+  });
+
+  it("an opened building stays a building, not a glass box", () => {
+    for (const id of ["A", "B", "C", "D"]) expect(buildingShellLook(id, { building: "B" })).toMatchObject({ visible: true, opacity: 1, interactive: true });
+  });
+
+  it("an opened floor is shown alone: no other floor, no walls, no other building", () => {
     const sel = { building: "B", floor: 2 };
-    expect(floorLook("B", 3, sel).visible).toBe(false);
     expect(floorLook("B", 2, sel)).toMatchObject({ visible: true, opacity: 1, interactive: true });
-    expect(floorLook("B", 1, sel)).toMatchObject({ visible: true, interactive: false });
-    expect(buildingShellLook("B", sel).opacity).toBeLessThanOrEqual(0.1);
-    expect(buildingShellLook("B", sel).interactive).toBe(false);
-    // Other buildings neither block nor catch taps meant for the selected floor.
-    for (const id of ["A", "C", "D"]) expect(buildingShellLook(id, sel).interactive).toBe(false);
+    expect(floorLook("B", 1, sel).visible).toBe(false);
+    expect(floorLook("B", 3, sel).visible).toBe(false);
+    for (const id of ["A", "C", "D"]) expect(floorLook(id, 2, sel).visible).toBe(false);
+    for (const id of ["A", "B", "C", "D"]) expect(buildingShellLook(id, sel).visible).toBe(false);
+    // The same with a shop selected on that floor.
+    const shop = shopsOn("B", 2)[0];
+    expect(floorLook("B", 1, selectShop(shop.id)).visible).toBe(false);
+    expect(shopsOn("B", 1).every((s) => shopLook(s, selectShop(shop.id)) === "hidden")).toBe(true);
+  });
+
+  it("a tap on the walls opens the floor at that height", () => {
+    expect(floorAtHeight(0.5, [1, 2, 3])).toBe(1);
+    expect(floorAtHeight(4.2, [1, 2, 3])).toBe(2);
+    expect(floorAtHeight(11.9, [1, 2, 3])).toBe(3);
+    // The roof edge and a tap at the very bottom still give a real floor.
+    expect(floorAtHeight(12, [1, 2, 3])).toBe(3);
+    expect(floorAtHeight(-0.1, [1, 2, 3])).toBe(1);
+  });
+});
+
+describe("building names", () => {
+  // Developer, 2026-12-17: the 3D labels must show names, not the letters A-D.
+  it("every building has its own invented name in both languages, never a bare letter", () => {
+    for (const lang of ["uz", "ru"] as const) {
+      const names = BUILDINGS.map((b) => b.name[lang]);
+      expect(new Set(names).size).toBe(BUILDINGS.length);
+      for (const n of names) expect(n).not.toMatch(/^[A-D]$|\b[A-D]\b/);
+    }
   });
 });

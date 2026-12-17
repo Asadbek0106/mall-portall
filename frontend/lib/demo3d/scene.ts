@@ -18,26 +18,31 @@ export function floorBaseY(floor: number): number {
   return (floor - 1) * FLOOR_H;
 }
 
-/** Outer shell (walls) of a building. Inside a building it turns to glass so the floors are visible (cutaway). */
-export function buildingShellLook(buildingId: string, sel: Selection): Look {
-  const s = normalize(sel);
-  const level = levelOf(s);
-  if (level === "complex") return SOLID;
-  if (buildingId === s.building) return { visible: true, opacity: 0.08, interactive: false };
-  // Other blocks touch the selected one (one row), so they must be faint: still tappable on the building level,
-  // almost invisible deeper so they never block the view.
-  return level === "building" ? { visible: true, opacity: 0.12, interactive: true } : { visible: true, opacity: 0.05, interactive: false };
+/**
+ * Outer shell (walls) of a building. On the complex and building levels every block looks like a real building
+ * (stone, windows, signs): an opened building is not turned into a glass box. Once a floor is opened, all shells
+ * go away and only that floor is left (a floor "cut", like a plan).
+ */
+export function buildingShellLook(_buildingId: string, sel: Selection): Look {
+  const level = levelOf(normalize(sel));
+  return level === "complex" || level === "building" ? SOLID : HIDDEN;
 }
 
-/** A floor slab with its shops. Floors above the selected one are cut away; floors below are faded. */
+/**
+ * A floor slab with its shops. Only the opened floor of the selected building is drawn; every other floor is
+ * hidden (not faded), so nothing stands between the visitor and the shops. On the building level the floors stay
+ * inside the walls: a tap on the façade opens the floor at that height (floorAtHeight).
+ */
 export function floorLook(buildingId: string, floor: number, sel: Selection): Look {
   const s = normalize(sel);
-  const level = levelOf(s);
-  if (level === "complex" || buildingId !== s.building) return HIDDEN;
-  if (level === "building") return SOLID;
-  if (floor === s.floor) return SOLID;
-  if (floor < s.floor!) return { visible: true, opacity: 0.25, interactive: false };
-  return HIDDEN;
+  if (levelOf(s) === "complex" || levelOf(s) === "building" || buildingId !== s.building) return HIDDEN;
+  return floor === s.floor ? SOLID : HIDDEN;
+}
+
+/** Which floor a tap at height y (metres) on a building's walls points at; clamped to the floors that exist. */
+export function floorAtHeight(y: number, floors: number[]): number {
+  const f = Math.floor(y / FLOOR_H) + 1;
+  return Math.min(Math.max(f, floors[0]), floors[floors.length - 1]);
 }
 
 /** Only the shop whose full id equals the selected id is "selected"; equal names or numbers elsewhere do not count. */
@@ -76,7 +81,8 @@ export function boxCorners(b: Box): Vec3[] {
 
 /** Façade decoration (shop windows, sign boards, entrance tower): only on the complex level, a cutaway removes it. */
 export function decorVisible(sel: Selection): boolean {
-  return levelOf(normalize(sel)) === "complex";
+  const level = levelOf(normalize(sel));
+  return level === "complex" || level === "building";
 }
 
 /** The box the camera must keep fully in view for a selection, and how steep to look down. */
@@ -104,7 +110,8 @@ export function focusOf(sel: Selection): Focus {
   }
   if (s.floor !== undefined) {
     const base = floorBaseY(s.floor);
-    return { box: box(x - hw, base, z - hd, x + hw, base + SLAB_H + SHOP_H + 2, z + hd + 1.5), elevationDeg: 58 };
+    // Steep, almost from above: an opened floor reads like a floor map with the shop names on it.
+    return { box: box(x - hw, base, z - hd, x + hw, base + SLAB_H + SHOP_H + 2, z + hd + 1.5), elevationDeg: 70 };
   }
   return { box: box(x - hw, 0, z - hd, x + hw, top + 1, z + hd + 1.5), elevationDeg: 28 };
 }

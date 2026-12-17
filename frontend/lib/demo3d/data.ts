@@ -57,11 +57,13 @@ const NAME_PREFIX = ["Bahor", "Lola", "Oqtosh", "Samo", "Ipak", "Zamon", "Durdon
 // Layout follows the developer's reference image (2026-12-16): one long 3-storey building made of 4 blocks in a row,
 // shop windows on the front (south, +z), the main entrance between B and C, parking at both ends.
 export const ENTRANCE_W = 6;
+// Block names are invented for the demo (developer, 2026-12-17: "binolar nomini demo uchun o'ylab topishing mumkin");
+// the 3D labels and lists show these names instead of the letters A-D. The ids stay A-D (URLs, tests).
 export const BUILDINGS: Building[] = [
-  { id: "A", name: { uz: "A bino", ru: "Корпус A" }, center: { x: -(ENTRANCE_W / 2 + BUILDING_W * 1.5), z: 0 }, floors: FLOORS },
-  { id: "B", name: { uz: "B bino", ru: "Корпус B" }, center: { x: -(ENTRANCE_W / 2 + BUILDING_W / 2), z: 0 }, floors: FLOORS },
-  { id: "C", name: { uz: "C bino", ru: "Корпус C" }, center: { x: ENTRANCE_W / 2 + BUILDING_W / 2, z: 0 }, floors: FLOORS },
-  { id: "D", name: { uz: "D bino", ru: "Корпус D" }, center: { x: ENTRANCE_W / 2 + BUILDING_W * 1.5, z: 0 }, floors: FLOORS },
+  { id: "A", name: { uz: "Navroʻz", ru: "Навруз" }, center: { x: -(ENTRANCE_W / 2 + BUILDING_W * 1.5), z: 0 }, floors: FLOORS },
+  { id: "B", name: { uz: "Chinor", ru: "Чинор" }, center: { x: -(ENTRANCE_W / 2 + BUILDING_W / 2), z: 0 }, floors: FLOORS },
+  { id: "C", name: { uz: "Zarafshon", ru: "Зарафшан" }, center: { x: ENTRANCE_W / 2 + BUILDING_W / 2, z: 0 }, floors: FLOORS },
+  { id: "D", name: { uz: "Gulshan", ru: "Гулшан" }, center: { x: ENTRANCE_W / 2 + BUILDING_W * 1.5, z: 0 }, floors: FLOORS },
 ];
 /** Half of the whole row's length (east-west), in metres. */
 export const ROW_HALF = ENTRANCE_W / 2 + BUILDING_W * 2;

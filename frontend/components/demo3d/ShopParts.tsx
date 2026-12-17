@@ -19,7 +19,7 @@ const STATUS_TEXT: Record<ShopStatus, keyof T3> = {
 };
 
 // WCAG 1.4.1: colour is never the only signal; every status also has its own icon shape and its text.
-function StatusIcon({ status }: { status: ShopStatus }) {
+export function StatusIcon({ status }: { status: ShopStatus }) {
   const common = { width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": true, focusable: false } as const;
   if (status === "open")
     return (

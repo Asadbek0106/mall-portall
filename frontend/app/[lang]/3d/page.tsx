@@ -13,10 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Demo3DPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) return null;
-  const t = getDictionary(lang).demo3d;
+  const dict = getDictionary(lang);
+  const t = dict.demo3d;
   return (
     <Suspense fallback={<p className="notice">{t.loading3d}</p>}>
-      <Explorer lang={lang} t={t} />
+      <Explorer lang={lang} t={t} siteName={dict.siteName} />
     </Suspense>
   );
 }
