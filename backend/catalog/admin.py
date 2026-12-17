@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from modeltranslation.admin import TabbedTranslationAdmin
 
-from .models import Category, Floor, Store, Zone
+from .models import Building, Category, Floor, Store, Zone
 
 
 class ZoneInline(admin.TabularInline):
@@ -17,9 +17,15 @@ class ZoneInline(admin.TabularInline):
         return store.name if store else "bo'sh"
 
 
+@admin.register(Building)
+class BuildingAdmin(TabbedTranslationAdmin):
+    list_display = ("name", "code", "sort_order")
+
+
 @admin.register(Floor)
 class FloorAdmin(TabbedTranslationAdmin):
-    list_display = ("number", "name", "svg_file")
+    list_display = ("building", "number", "name", "svg_file")
+    list_filter = ("building",)
     inlines = [ZoneInline]
 
 

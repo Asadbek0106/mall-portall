@@ -10,118 +10,113 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from catalog.models import Category, Floor, Store, Zone
+import json
+from pathlib import Path
+
+from catalog.models import Building, Category, Floor, Store, Zone
 from mallinfo.models import MallInfo
 from promotions.models import Promotion
 
-FLOORS = [
-    (1, "1-qavat", "1-й этаж"),
-    (2, "2-qavat", "2-й этаж"),
-    (3, "3-qavat", "3-й этаж"),
-]
-ZONES_PER_FLOOR = 8
-
-CATEGORIES = [
-    ("poyabzal", "Poyabzal", "Обувь"),
-    ("kosmetika", "Kosmetika", "Косметика"),
-    ("bolalar", "Bolalar kiyimi", "Детская одежда"),
-    ("ayollar", "Ayollar kiyimi", "Женская одежда"),
-    ("erkaklar", "Erkaklar kiyimi", "Мужская одежда"),
-]
-
-# (slug, name, floor, zone number, categories, product types uz, product types ru)
-STORES = [
-    ("nur-poyabzal", "Nur Poyabzal", 1, 1, ["poyabzal"], "Erkaklar va ayollar poyabzali", "Мужская и женская обувь"),
-    ("zarif-kosmetika", "Zarif Kosmetika", 1, 2, ["kosmetika"], "Parfyumeriya, teri parvarishi", "Парфюмерия, уход за кожей"),
-    ("bolajon", "Bolajon", 1, 3, ["bolalar"], "0–12 yosh bolalar kiyimi", "Одежда для детей 0–12 лет"),
-    ("mehr", "Mehr Ayollar kiyimi", 1, 4, ["ayollar"], "Koʻylak, kostyum, sumka", "Платья, костюмы, сумки"),
-    ("sado", "Sado Erkaklar kiyimi", 1, 5, ["erkaklar"], "Kostyum, koʻylak, galstuk", "Костюмы, рубашки, галстуки"),
-    ("oq-qadam", "Oq Qadam", 1, 6, ["poyabzal", "bolalar"], "Sport va bolalar poyabzali", "Спортивная и детская обувь"),
-    ("gulchehra-kosmetika", "Gulchehra Kosmetika", 1, 8, ["kosmetika"], "Dekorativ kosmetika", "Декоративная косметика"),
-    ("yulduz", "Yulduz Ayollar kiyimi", 2, 1, ["ayollar"], "Kundalik va kechki kiyim", "Повседневная и вечерняя одежда"),
-    ("kichik-dunyo", "Kichik Dunyo", 2, 2, ["bolalar"], "Bolalar kiyimi va oʻyinchoqlar", "Детская одежда и игрушки"),
-    ("safo-poyabzal", "Safo Poyabzal", 2, 3, ["poyabzal"], "Klassik poyabzal", "Классическая обувь"),
-    ("bahor-kosmetika", "Bahor Kosmetika", 2, 4, ["kosmetika"], "Tabiiy kosmetika", "Натуральная косметика"),
-    ("qalam", "Qalam Erkaklar kiyimi", 2, 5, ["erkaklar"], "Jinsi, kurtka", "Джинсы, куртки"),
-    ("nilufar", "Nilufar Ayollar kiyimi", 2, 6, ["ayollar"], "Milliy liboslar", "Национальная одежда"),
-    ("mitti-bolalar", "Mitti Bolalar", 2, 7, ["bolalar"], "Chaqaloqlar uchun", "Для малышей"),
-    ("sharq", "Sharq Erkaklar kiyimi", 3, 1, ["erkaklar"], "Klassik kostyumlar", "Классические костюмы"),
-    ("lola-kosmetika", "Lola Kosmetika", 3, 2, ["kosmetika"], "Soch parvarishi", "Уход за волосами"),
-    ("tong-poyabzal", "Tong Poyabzal", 3, 3, ["poyabzal"], "Qishki poyabzal", "Зимняя обувь"),
-    ("oltin", "Oltin Ayollar kiyimi", 3, 4, ["ayollar"], "Palto va kurtka", "Пальто и куртки"),
-    ("chaqqon-bolalar", "Chaqqon Bolalar", 3, 6, ["bolalar"], "Bolalar sport kiyimi", "Детская спортивная одежда"),
-    ("ziyo-poyabzal", "Ziyo Poyabzal", 3, 7, ["poyabzal"], "Sport poyabzali", "Спортивная обувь"),
-    ("hilol", "Hilol Erkaklar kiyimi", 3, 8, ["erkaklar"], "Koʻylak va shim", "Рубашки и брюки"),
-]
+# The demo mall is the mall of the 3D demo (developer, 2026-12-17: "Sayt = 3D"): 4 blocks x 3 floors, 60 shops.
+# The JSON is exported from frontend/lib/demo3d/data.ts by frontend/scripts/export-demo-mall.mts; never edit it by hand.
+DEMO_MALL = Path(__file__).resolve().parents[2] / "demo_mall.json"
 
 
-def zone_code(floor, number):
-    return f"zone-{floor}-{number:02d}"
+def load_demo_mall():
+    return json.loads(DEMO_MALL.read_text(encoding="utf-8"))
 
 
-def demo_phone(floor, number):
-    return f"+998 71 000-{floor:02d}-{number:02d}"
+def hours_text(open_, close, lang):
+    return f"Har kuni {open_}–{close}" if lang == "uz" else f"Ежедневно {open_}–{close}"
 
 
 class Command(BaseCommand):
-    help = "Create or refresh invented demo data (3 floors, 21 stores, promotions, mall info)."
+    help = "Create or refresh invented demo data (4 blocks, 12 floors, 60 stores, promotions, mall info)."
 
     @transaction.atomic
     def handle(self, *args, **options):
-        floors = {}
-        for number, name_uz, name_ru in FLOORS:
-            floor, _ = Floor.objects.update_or_create(
-                number=number,
-                defaults={"name_uz": name_uz, "name_ru": name_ru, "svg_file": f"floor-{number}.svg"},
+        mall = load_demo_mall()
+        shops = mall["shops"]
+
+        buildings = {}
+        for b in mall["buildings"]:
+            buildings[b["code"]], _ = Building.objects.update_or_create(
+                code=b["code"],
+                defaults={"name_uz": b["name"]["uz"], "name_ru": b["name"]["ru"], "sort_order": b["sort_order"]},
             )
-            floors[number] = floor
-            for z in range(1, ZONES_PER_FLOOR + 1):
-                Zone.objects.update_or_create(code=zone_code(number, z), defaults={"floor": floor})
 
         categories = {}
-        for order, (slug, name_uz, name_ru) in enumerate(CATEGORIES):
-            categories[slug], _ = Category.objects.update_or_create(
-                slug=slug, defaults={"name_uz": name_uz, "name_ru": name_ru, "sort_order": order}
+        for c in mall["categories"]:
+            categories[c["slug"]], _ = Category.objects.update_or_create(
+                slug=c["slug"],
+                defaults={"name_uz": c["name"]["uz"], "name_ru": c["name"]["ru"], "sort_order": c["sort_order"]},
             )
 
+        floors = {}
+        for code, building in buildings.items():
+            for number in sorted({s["floor"] for s in shops if s["building"] == code}):
+                floors[(code, number)], _ = Floor.objects.update_or_create(
+                    building=building,
+                    number=number,
+                    defaults={
+                        "name_uz": f"{number}-qavat",
+                        "name_ru": f"{number}-й этаж",
+                        "svg_file": f"{code}-{number}.svg",
+                    },
+                )
+
+        # Demo data only: whatever is not part of the 3D mall goes (the old 3-floor demo with 21 stores).
+        Store.objects.exclude(slug__in=[s["slug"] for s in shops]).delete()
+        Zone.objects.exclude(code__in=[s["zone"] for s in shops]).delete()
+        Floor.objects.exclude(pk__in=[f.pk for f in floors.values()]).delete()
+        Category.objects.exclude(slug__in=categories).delete()
+
         stores = {}
-        for slug, name, floor, zone_no, cats, types_uz, types_ru in STORES:
+        for s in shops:
+            floor = floors[(s["building"], s["floor"])]
+            zone, _ = Zone.objects.update_or_create(code=s["zone"], defaults={"floor": floor})
+            category = categories[s["category"]]
+            building_uz = buildings[s["building"]].name_uz
+            building_ru = buildings[s["building"]].name_ru
             store, _ = Store.objects.update_or_create(
-                slug=slug,
+                slug=s["slug"],
                 defaults={
-                    "name": name,
-                    "zone": Zone.objects.get(code=zone_code(floor, zone_no)),
-                    "description_uz": f"{name} — {floor}-qavatdagi demo doʻkon. Maʼlumot oʻylab topilgan.",
-                    "description_ru": f"{name} — демо-магазин на {floor}-м этаже. Данные вымышлены.",
-                    "product_types_uz": types_uz,
-                    "product_types_ru": types_ru,
-                    "working_hours_uz": "Har kuni 10:00–22:00",
-                    "working_hours_ru": "Ежедневно 10:00–22:00",
-                    "phone": demo_phone(floor, zone_no),
-                    "telegram": "",
+                    "name": s["name"],
+                    "zone": zone,
+                    "description_uz": f"{s['name']} — {building_uz} binosi, {s['floor']}-qavatdagi demo doʻkon "
+                    f"({s['area_m2']} m²). Maʼlumot oʻylab topilgan.",
+                    "description_ru": f"{s['name']} — демо-магазин в корпусе {building_ru}, {s['floor']}-й этаж "
+                    f"({s['area_m2']} м²). Данные вымышлены.",
+                    "product_types_uz": category.name_uz,
+                    "product_types_ru": category.name_ru,
+                    "working_hours_uz": hours_text(s["open"], s["close"], "uz"),
+                    "working_hours_ru": hours_text(s["open"], s["close"], "ru"),
+                    "phone": s["phone"],
+                    "telegram": s["telegram"],
                     "is_published": True,
                 },
             )
-            store.categories.set([categories[c] for c in cats])
-            stores[slug] = store
+            store.categories.set([category])
+            stores[s["slug"]] = store
 
         now = timezone.now()
         promotions = [
             # (title uz, title ru, conditions uz, conditions ru, start offset, end offset, store slug)
             ("Yangi yil chegirmalari", "Новогодние скидки",
              "Butun markazda 50% gacha chegirma.", "Скидки до 50% во всём центре.", -3, 20, None),
-            ("Nur Poyabzal: -30%", "Nur Poyabzal: -30%",
-             "Qishki poyabzalga 30% chegirma.", "Скидка 30% на зимнюю обувь.", -1, 10, "nur-poyabzal"),
-            ("Zarif: ikkinchisi sovgʻa", "Zarif: второй в подарок",
+            ("Lola Qadam: -30%", "Lola Qadam: -30%",
+             "Qishki poyabzalga 30% chegirma.", "Скидка 30% на зимнюю обувь.", -1, 10, "lola-qadam"),
+            ("Oqtosh Beauty: ikkinchisi sovgʻa", "Oqtosh Beauty: второй в подарок",
              "Ikkita mahsulot olsangiz, arzonrogʻi sovgʻa.", "При покупке двух товаров более дешёвый в подарок.",
-             -2, 5, "zarif-kosmetika"),
-            ("Bolalar haftaligi", "Детская неделя",
-             "Bolalar kiyimiga 20% chegirma (hali boshlanmagan).", "Скидка 20% на детскую одежду (ещё не началась).",
-             10, 17, "kichik-dunyo"),
+             -2, 5, "oqtosh-beauty"),
+            ("Elektronika haftaligi", "Неделя электроники",
+             "Elektronikaga 20% chegirma (hali boshlanmagan).", "Скидка 20% на электронику (ещё не началась).",
+             10, 17, "samo-tech"),
             ("Kuzgi savdo", "Осенняя распродажа",
              "Tugagan aksiya: saytda koʻrinmasligi kerak.", "Завершённая акция: не должна быть видна на сайте.",
-             -30, -5, "safo-poyabzal"),
+             -30, -5, "bahor-moda"),
         ]
+        Promotion.objects.exclude(title_uz__in=[p[0] for p in promotions]).delete()  # promotions of the old demo
         for title_uz, title_ru, cond_uz, cond_ru, start, end, store_slug in promotions:
             Promotion.objects.update_or_create(
                 title_uz=title_uz,
@@ -131,7 +126,7 @@ class Command(BaseCommand):
                     "conditions_ru": cond_ru,
                     "starts_at": now + timedelta(days=start),
                     "ends_at": now + timedelta(days=end),
-                    "store": stores.get(store_slug) if store_slug else None,
+                    "store": stores[store_slug] if store_slug else None,
                     "is_published": True,
                 },
             )

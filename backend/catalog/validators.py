@@ -13,6 +13,6 @@ phone_number = RegexValidator(
 )
 
 zone_code = RegexValidator(
-    r"^zone-[0-9]+-[0-9]{2}$",
-    "Zona kodi SVG dagi id bilan bir xil bo'lishi kerak: zone-<qavat>-<raqam>, masalan zone-2-07.",
+    r"^([A-Z]|zone)-[0-9]+-[0-9]{2}$",
+    "Zona kodi SVG dagi id bilan bir xil bo'lishi kerak: <bino>-<qavat>-<raqam>, masalan B-2-03.",
 )

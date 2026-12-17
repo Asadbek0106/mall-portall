@@ -1,6 +1,11 @@
 from modeltranslation.translator import TranslationOptions, register
 
-from .models import Category, Floor, Store
+from .models import Building, Category, Floor, Store
+
+
+@register(Building)
+class BuildingTranslation(TranslationOptions):
+    fields = ("name",)
 
 
 @register(Floor)

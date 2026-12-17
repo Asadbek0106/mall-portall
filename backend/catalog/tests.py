@@ -16,7 +16,8 @@ from django.utils import timezone
 from mallinfo.models import MallInfo
 from promotions.models import Promotion
 
-from .models import Category, Floor, Store, Zone
+from .management.commands.seed_demo import load_demo_mall
+from .models import Building, Category, Floor, Store, Zone
 
 
 def make_store(slug, zone=None, published=True):
@@ -37,9 +38,10 @@ class HealthTests(TestCase):
 
 class StoreVisibilityTests(TestCase):
     def setUp(self):
-        floor = Floor.objects.create(number=1, name_uz="1-qavat", name_ru="1-й этаж", svg_file="floor-1.svg")
-        self.zone_a = Zone.objects.create(floor=floor, code="zone-1-01")
-        self.zone_b = Zone.objects.create(floor=floor, code="zone-1-02")
+        building = Building.objects.create(code="B", name_uz="Chinor", name_ru="Чинор")
+        floor = Floor.objects.create(building=building, number=1, name_uz="1-qavat", name_ru="1-й этаж", svg_file="B-1.svg")
+        self.zone_a = Zone.objects.create(floor=floor, code="B-1-01")
+        self.zone_b = Zone.objects.create(floor=floor, code="B-1-02")
         self.visible = make_store("visible", zone=self.zone_a, published=True)
         self.hidden = make_store("hidden", zone=self.zone_b, published=False)
 
@@ -54,18 +56,24 @@ class StoreVisibilityTests(TestCase):
     def test_floor_map_does_not_reveal_unpublished_store(self):
         zones = self.client.get("/api/floors").json()[0]["zones"]
         by_code = {z["code"]: z["store"] for z in zones}
-        self.assertEqual(by_code["zone-1-01"], "visible")
-        self.assertIsNone(by_code["zone-1-02"])
+        self.assertEqual(by_code["B-1-01"], "visible")
+        self.assertIsNone(by_code["B-1-02"])
+
+    def test_floor_and_store_name_their_building(self):
+        floor = self.client.get("/api/floors").json()[0]
+        self.assertEqual(floor["building"], {"code": "B", "name": {"uz": "Chinor", "ru": "Чинор"}})
+        self.assertEqual(self.client.get("/api/stores/visible").json()["building"], "B")
 
     def test_texts_come_in_both_languages(self):
         data = self.client.get("/api/stores/visible").json()
         self.assertEqual(data["description"], {"uz": "tavsif", "ru": "описание"})
         self.assertEqual(data["floor"], 1)
-        self.assertEqual(data["zone"], "zone-1-01")
+        self.assertEqual(data["zone"], "B-1-01")
 
     def test_store_without_zone_is_listed_without_map_position(self):
         make_store("no-zone", zone=None)
         item = next(s for s in self.client.get("/api/stores").json() if s["slug"] == "no-zone")
+        self.assertIsNone(item["building"])
         self.assertIsNone(item["floor"])
         self.assertIsNone(item["zone"])
 
@@ -75,6 +83,15 @@ class ValidationTests(TestCase):
         floor = Floor.objects.create(number=1, name_uz="1", name_ru="1", svg_file="floor-1.svg")
         with self.assertRaises(ValidationError):
             Zone(floor=floor, code="A1").full_clean()
+        Zone(floor=floor, code="B-2-03").full_clean()  # <block>-<floor>-<nn>, as in the plan files
+
+    def test_floor_number_is_unique_per_building_only(self):
+        a = Building.objects.create(code="A", name="A")
+        b = Building.objects.create(code="B", name="B")
+        Floor.objects.create(building=a, number=1, name="1", svg_file="A-1.svg")
+        Floor.objects.create(building=b, number=1, name="1", svg_file="B-1.svg")  # same number, other block: fine
+        with self.assertRaises(Exception):
+            Floor.objects.create(building=a, number=1, name="1", svg_file="A-1.svg")
 
     def test_telegram_accepts_username_but_not_links(self):
         store = Store(slug="s", name="S", telegram="good_shop")
@@ -131,17 +148,35 @@ class PromotionTests(TestCase):
 
 
 class SeedDemoTests(TestCase):
-    def test_seed_creates_three_floors_and_puts_every_store_on_one_zone(self):
+    def test_seed_builds_the_3d_mall_and_puts_every_store_on_one_zone(self):
         call_command("seed_demo", verbosity=0)
         call_command("seed_demo", verbosity=0)  # running twice must not duplicate anything
-        self.assertEqual(Floor.objects.count(), 3)
-        self.assertEqual(Zone.objects.count(), 24)
-        self.assertEqual(Store.objects.count(), 21)
+        self.assertEqual(Building.objects.count(), 4)
+        self.assertEqual(Floor.objects.count(), 12)
+        self.assertEqual(Zone.objects.count(), 60)
+        self.assertEqual(Store.objects.count(), 60)
         self.assertEqual(Category.objects.count(), 5)
         self.assertEqual(Promotion.objects.count(), 5)
         self.assertFalse(Store.objects.filter(zone__isnull=True).exists())
-        self.assertEqual(Zone.objects.filter(store__isnull=True).count(), 3)  # one empty zone per floor
         self.assertTrue(all(s.categories.exists() for s in Store.objects.all()))
+
+    def test_seed_matches_the_3d_data_shop_by_shop(self):
+        """Sayt = 3D: the same shop is in the same block, floor and zone as in /3d (PRD M2: no wrong shop)."""
+        call_command("seed_demo", verbosity=0)
+        for shop in load_demo_mall()["shops"]:
+            store = Store.objects.select_related("zone__floor__building").get(slug=shop["slug"])
+            self.assertEqual(store.name, shop["name"])
+            self.assertEqual(store.zone.code, shop["zone"])
+            self.assertEqual(store.zone.floor.number, shop["floor"])
+            self.assertEqual(store.zone.floor.building.code, shop["building"])
+            self.assertEqual(store.zone.floor.svg_file, f"{shop['building']}-{shop['floor']}.svg")
+
+    def test_seed_removes_the_old_demo(self):
+        old_floor = Floor.objects.create(number=1, name="1", svg_file="floor-1.svg")
+        make_store("nur-poyabzal", zone=Zone.objects.create(floor=old_floor, code="zone-1-01"))
+        call_command("seed_demo", verbosity=0)
+        self.assertFalse(Store.objects.filter(slug="nur-poyabzal").exists())
+        self.assertFalse(Floor.objects.filter(building__isnull=True).exists())
 
     def test_seed_promotions_cover_active_upcoming_and_expired(self):
         call_command("seed_demo", verbosity=0)

@@ -9,14 +9,14 @@ from .serializers import CategorySerializer, FloorSerializer, StoreDetailSeriali
 
 
 def published_stores():
-    return Store.objects.published().select_related("zone__floor").prefetch_related("categories")
+    return Store.objects.published().select_related("zone__floor__building").prefetch_related("categories")
 
 
 @extend_schema_view(get=extend_schema(tags=["map"], summary="Floors with their map zones"))
 class FloorList(ListAPIView):
     serializer_class = FloorSerializer
     pagination_class = None
-    queryset = Floor.objects.prefetch_related("zones__store")
+    queryset = Floor.objects.select_related("building").prefetch_related("zones__store")
 
 
 @extend_schema_view(get=extend_schema(tags=["stores"], summary="Store categories"))

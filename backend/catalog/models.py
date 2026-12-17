@@ -3,20 +3,40 @@ from django.db import models
 from .validators import phone_number, telegram_username, zone_code
 
 
+class Building(models.Model):
+    """One block of the mall (Navroʻz, Chinor, ...). `code` is the letter used in zone codes and plan files: B-2-03, B-2.svg."""
+
+    code = models.CharField("Kod", max_length=4, unique=True, help_text="Lotin harfi, masalan B")
+    name = models.CharField("Nomi", max_length=60)  # translated
+    sort_order = models.PositiveSmallIntegerField("Tartib", default=0)
+
+    class Meta:
+        ordering = ["sort_order", "code"]
+        verbose_name = "Bino"
+        verbose_name_plural = "Binolar"
+
+    def __str__(self):
+        return self.name
+
+
 class Floor(models.Model):
-    number = models.PositiveSmallIntegerField("Qavat raqami", unique=True)
+    building = models.ForeignKey(
+        Building, on_delete=models.CASCADE, null=True, related_name="floors", verbose_name="Bino"
+    )
+    number = models.PositiveSmallIntegerField("Qavat raqami")
     name = models.CharField("Nomi", max_length=50)  # translated (uz/ru), see translation.py
     svg_file = models.CharField(
         "SVG fayl", max_length=100, help_text="frontend/public/maps/ ichidagi fayl nomi, masalan floor-1.svg"
     )
 
     class Meta:
-        ordering = ["number"]
+        ordering = ["building__sort_order", "number"]
+        constraints = [models.UniqueConstraint(fields=["building", "number"], name="unique_floor_per_building")]
         verbose_name = "Qavat"
         verbose_name_plural = "Qavatlar"
 
     def __str__(self):
-        return f"{self.number}-qavat"
+        return f"{self.building}, {self.number}-qavat" if self.building_id else f"{self.number}-qavat"
 
 
 class Zone(models.Model):
@@ -26,7 +46,7 @@ class Zone(models.Model):
     code = models.CharField("Kod", max_length=20, unique=True, validators=[zone_code])
 
     class Meta:
-        ordering = ["floor__number", "code"]
+        ordering = ["floor__building__sort_order", "floor__number", "code"]
         verbose_name = "Zona"
         verbose_name_plural = "Zonalar"
 

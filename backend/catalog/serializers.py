@@ -20,10 +20,17 @@ class TranslatedTextSerializer(serializers.Serializer):
     ru = serializers.CharField()
 
 
+class BuildingRefSerializer(serializers.Serializer):
+    """Schema-only: the block a floor belongs to."""
+
+    code = serializers.CharField(help_text="Block letter, e.g. B.")
+    name = TranslatedTextSerializer()
+
+
 class ZoneSerializer(serializers.Serializer):
     """Schema-only: one map zone and the published store in it (null if empty or hidden)."""
 
-    code = serializers.CharField(help_text="Equals the id of the shape in the floor SVG, e.g. zone-2-07.")
+    code = serializers.CharField(help_text="Equals the id of the shape in the floor SVG, e.g. B-2-03.")
     store = serializers.CharField(allow_null=True, help_text="Store slug, or null.")
 
 
@@ -47,12 +54,18 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class FloorSerializer(serializers.ModelSerializer):
+    building = serializers.SerializerMethodField()
     name = serializers.SerializerMethodField()
     zones = serializers.SerializerMethodField()
 
     class Meta:
         model = Floor
-        fields = ("number", "name", "svg_file", "zones")
+        fields = ("building", "number", "name", "svg_file", "zones")
+
+    @extend_schema_field(BuildingRefSerializer(allow_null=True))
+    def get_building(self, obj):
+        b = obj.building
+        return {"code": b.code, "name": translated(b, "name")} if b else None
 
     @extend_schema_field(TranslatedTextSerializer)
     def get_name(self, obj):
@@ -70,6 +83,7 @@ class FloorSerializer(serializers.ModelSerializer):
 
 class StoreListSerializer(serializers.ModelSerializer):
     categories = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
+    building = serializers.SerializerMethodField()
     floor = serializers.SerializerMethodField()
     zone = serializers.SerializerMethodField()
     product_types = serializers.SerializerMethodField()
@@ -78,9 +92,13 @@ class StoreListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Store
         fields = (
-            "slug", "name", "categories", "floor", "zone",
+            "slug", "name", "categories", "building", "floor", "zone",
             "product_types", "working_hours", "phone", "telegram", "photo_url",
         )
+
+    @extend_schema_field({"type": "string", "nullable": True, "description": "Block code (B), null if the store has no zone."})
+    def get_building(self, obj):
+        return obj.zone.floor.building.code if obj.zone and obj.zone.floor.building else None
 
     @extend_schema_field({"type": "integer", "nullable": True, "description": "Floor number, null if the store has no zone."})
     def get_floor(self, obj):
