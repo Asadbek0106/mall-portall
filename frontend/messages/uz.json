@@ -17,7 +17,7 @@
     "title": "Doʻkonlar",
     "intro": "Doʻkonni nomi, tovari yoki kategoriyasi boʻyicha toping.",
     "searchLabel": "Qidiruv",
-    "searchPlaceholder": "Masalan: poyabzal, kosmetika, Nur",
+    "searchPlaceholder": "Masalan: poyabzal, kosmetika, Bahor",
     "category": "Kategoriya",
     "allCategories": "Barcha kategoriyalar",
     "floor": "Qavat",
@@ -28,7 +28,14 @@
     "noFloor": "Qavat koʻrsatilmagan",
     "showOnMap": "Xaritada",
     "approximate": "Aynan shunday doʻkon topilmadi. Oʻxshashlari:",
-    "suggest": "Kategoriya boʻyicha qidiring:"
+    "suggest": "Kategoriya boʻyicha qidiring:",
+    "building": "Bino",
+    "allBuildings": "Barcha binolar",
+    "floorN": "{n}-qavat",
+    "buildingsTitle": "Binolar",
+    "storesCount": "{count} ta doʻkon",
+    "storesIn": "{name} binosi doʻkonlari",
+    "pickBuilding": "Binoni tanlang — undagi doʻkonlar chiqadi. Yoki yuqorida nomi yoki tovari boʻyicha qidiring."
   },
   "store": {
     "back": "Barcha doʻkonlar",
@@ -40,7 +47,8 @@
     "about": "Doʻkon haqida",
     "promotions": "Aksiyalar",
     "until": "{date} gacha",
-    "showOnMap": "Xaritada koʻrish"
+    "showOnMap": "Xaritada koʻrish",
+    "building": "Bino"
   },
   "error": {
     "title": "Maʼlumot yuklanmadi",
@@ -49,7 +57,7 @@
   "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan.",
   "map": {
     "title": "Qavatlar xaritasi",
-    "intro": "Qavatni tanlang, doʻkonni bosing — joyi qizil belgi bilan koʻrinadi.",
+    "intro": "Binoni va qavatni tanlang, doʻkonni bosing — joyi qizil belgi bilan koʻrinadi.",
     "floors": "Qavatlar",
     "zoomIn": "Kattalashtirish",
     "zoomOut": "Kichiklashtirish",
@@ -65,11 +73,22 @@
     "legendLift": "Lift",
     "legendEntrance": "Kirish",
     "legendEmpty": "Boʻsh joy",
-    "loading": "Xarita yuklanmoqda…"
+    "loading": "Xarita yuklanmoqda…",
+    "fullscreen": "Toʻliq ekran",
+    "exitFullscreen": "Toʻliq ekrandan chiqish",
+    "liftAction": "Lift: boshqa qavatga oʻtish",
+    "escalatorAction": "Eskalator: keyingi qavatga oʻtish",
+    "liftInfo": "Lift: qaysi qavatga borasiz?",
+    "escalatorInfo": "Eskalator: {from} → {to}.",
+    "escalatorNone": "Bu binoda boshqa qavat yoʻq.",
+    "entranceInfo": "Asosiy kirish shu yerda, 1-qavatda. Koridor boʻylab yurib, lift yoki eskalator bilan yuqori qavatlarga chiqasiz.",
+    "close": "Yopish",
+    "buildings": "Binolar",
+    "where": "{building} binosi, {floor}"
   },
   "home": {
     "heroTitle": "Asadbek savdo markazi",
-    "heroText": "Kiyim, poyabzal, kosmetika va bolalar mollari — hammasi bir joyda. Doʻkonni toping va xaritada joyini koʻring.",
+    "heroText": "Kiyim, poyabzal, kosmetika, elektronika va kafelar — 4 bino, bitta markaz. Doʻkonni toping va xaritada joyini koʻring.",
     "searchButton": "Qidirish",
     "categories": "Kategoriyalar",
     "currentPromotions": "Joriy aksiyalar",
@@ -80,7 +99,7 @@
     "examples": [
       "Poyabzal",
       "Kosmetika",
-      "Nur"
+      "Bahor"
     ],
     "examplesLabel": "Masalan:",
     "allStores": "Barchasi",
@@ -99,7 +118,7 @@
   },
   "about": {
     "title": "Biz haqimizda",
-    "intro": "Asadbek — kiyim, poyabzal, kosmetika va bolalar mollari doʻkonlari joylashgan savdo markazi. Uch qavat, qulay navigatsiya va doimiy aksiyalar.",
+    "intro": "Asadbek — 4 binodan (Navroʻz, Chinor, Zarafshon, Gulshan) iborat savdo markazi: kiyim, poyabzal, kosmetika, elektronika doʻkonlari va kafelar. Har binoda uch qavat, qulay navigatsiya va doimiy aksiyalar.",
     "address": "Manzil",
     "hours": "Ish vaqti",
     "phone": "Telefon",
@@ -130,10 +149,10 @@
     "fallbackError": "3D sahna ochilmadi. Oʻrniga roʻyxatni koʻrsatdik.",
     "fallbackUser": "Roʻyxat koʻrinishi tanlangan.",
     "hint": "Barmoq bilan aylantiring, ikki barmoq bilan yaqinlashtiring. Bino, qavat yoki doʻkonni bosing.",
-    "buildings": "Binolar",
+    "buildings": "Doʻkonlar (binolar)",
     "floors": "Qavatlar",
-    "shopsOnFloor": "Shu qavatdagi doʻkonlar",
-    "shopsCount": "{count} ta doʻkon",
+    "shopsOnFloor": "Shu qavatdagi boʻlimlar",
+    "shopsCount": "{count} ta boʻlim",
     "floorsCount": "{count} ta qavat",
     "selected": "Tanlandi: {name}",
     "details": "Doʻkon haqida",
@@ -152,7 +171,17 @@
     "statusClosedNow": "Hozir yopiq",
     "statusTemporarilyClosed": "Vaqtincha yopiq",
     "statusUnknown": "Holat tekshirilmoqda…",
-    "showOn3d": "Tanlash"
+    "showOn3d": "Tanlash",
+    "dayView": "Kunduz",
+    "nightView": "Tun",
+    "timeOfDay": "Kun yoki tun koʻrinishi",
+    "fullscreen": "Toʻliq ekran",
+    "exitFullscreen": "Toʻliq ekrandan chiqish",
+    "compass": "Kompas: N — shimol",
+    "floorPicker": "Qavatni tanlash",
+    "wholeBuilding": "Butun bino",
+    "legend": "Eshik oldidagi rang — doʻkon holati:",
+    "sectionsIn": "{name}: qavatlardagi boʻlimlar"
   },
   "skipToContent": "Asosiy mazmunga oʻtish"
 }

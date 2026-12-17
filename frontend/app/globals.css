@@ -489,6 +489,7 @@ button.chip:focus-visible {
   gap: 6px;
 }
 .floor-tabs button,
+.building-tabs button,
 .zoom-buttons button,
 .floor-store-list button {
   min-height: var(--tap-target);
@@ -508,6 +509,7 @@ button.chip:focus-visible {
   font-size: var(--text-lg);
 }
 .floor-tabs button[aria-pressed="true"],
+.building-tabs button[aria-pressed="true"],
 .floor-store-list button[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
@@ -808,12 +810,15 @@ button.chip:focus-visible {
 /* 3D shop picker (/[lang]/3d): its own dark palette from the brief — bg #1A212F, accent #BC7D6B, text #F7F2F0.
    Contrast: text on bg 15:1, accent on bg 4.8:1, bg-coloured text on an accent button 4.8:1 (WCAG AA). */
 .d3 {
-  --d3-bg: #1a212f;
-  --d3-card: #222b3d;
-  --d3-line: #36425a;
-  --d3-text: #f7f2f0;
-  --d3-muted: #c9c2bf;
-  --d3-accent: #bc7d6b;
+  /* The page around the scene uses the site's colours (developer, 2026-12-17: the page must not change colour on /3d).
+     Only the scene and the controls drawn over it stay dark: see .d3-stage. */
+  --d3-bg: var(--color-bg);
+  --d3-card: var(--color-surface);
+  --d3-line: var(--color-border);
+  --d3-text: var(--color-text);
+  --d3-muted: var(--color-text-muted);
+  --d3-accent: var(--color-accent);
+  --d3-on-accent: var(--color-on-accent);
   background: var(--d3-bg);
   color: var(--d3-text);
   border-radius: var(--radius);
@@ -916,7 +921,7 @@ button.chip:focus-visible {
 .d3-btn--accent {
   background: var(--d3-accent);
   border-color: var(--d3-accent);
-  color: var(--d3-bg);
+  color: var(--d3-on-accent);
   font-weight: 700;
 }
 .d3 button:focus-visible,
@@ -930,6 +935,15 @@ button.chip:focus-visible {
   }
 }
 .d3-stage {
+  /* Labels, compass, floor picker and badges sit on the 3D sky: dark chips with light text, as in the brief. */
+  --d3-bg: #1a212f;
+  --d3-card: #222b3d;
+  --d3-line: #36425a;
+  --d3-text: #f7f2f0;
+  --d3-muted: #c9c2bf;
+  --d3-accent: #bc7d6b;
+  --d3-on-accent: #1a212f;
+  color: var(--d3-text); /* re-set: the inherited colour is the page's dark text */
   position: relative;
   height: min(58svh, 520px);
   min-height: 300px;
@@ -1088,13 +1102,13 @@ button.chip:focus-visible {
   font-weight: 700;
 }
 .d3-status--open {
-  color: #8fd9a0;
+  color: var(--color-success);
 }
 .d3-status--closed_now {
-  color: #f2c46d;
+  color: var(--color-warning);
 }
 .d3-status--temporarily_closed {
-  color: #f59a9a;
+  color: var(--color-danger);
 }
 .d3-status--unknown {
   color: var(--d3-muted);
@@ -1171,6 +1185,22 @@ button.chip:focus-visible {
   position: absolute;
   top: 0;
   left: 0;
+  /* The layer lets drags through to the scene; the names themselves can be tapped. */
+  pointer-events: auto;
+  cursor: pointer;
+}
+.d3-label--card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 10px;
+  line-height: 1.25;
+  padding: 3px 8px 4px;
+}
+.d3-label-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--d3-muted);
 }
 
 /* ---------- Accessibility (WCAG 2.1 AA review, 2026-12-16) ---------- */
@@ -1324,3 +1354,350 @@ button.chip:focus-visible {
     padding: 0 var(--space-5);
   }
 }
+
+/* 3D enrichment (2026-12-16): stage tools, compass, status legend, label icons, fullscreen. */
+.d3-stage-tools {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+}
+.d3-btn--small {
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: 6px 10px;
+  background: rgba(26, 33, 47, 0.88);
+}
+.d3-compass {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(26, 33, 47, 0.88);
+  border: 1px solid var(--d3-line);
+  pointer-events: none;
+}
+.d3-compass-needle {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.d3-compass-n {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--d3-accent);
+}
+.d3-compass-arrow {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 0;
+  height: 0;
+  margin-left: -5px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 12px solid var(--d3-text);
+}
+.d3-label svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.d3-label--open svg {
+  color: #8fd9a0;
+}
+.d3-label--closed_now svg {
+  color: #f2c46d;
+}
+.d3-label--temporarily_closed svg {
+  color: #f59a9a;
+}
+.d3-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--d3-muted);
+}
+.d3:fullscreen {
+  overflow-y: auto;
+  padding: 12px;
+}
+.d3:fullscreen .d3-stage {
+  height: 78svh;
+}
+
+/* Floor picker inside the 3D stage (left edge, under the concept banner): one button per floor, top floor first. */
+.d3-floorpick {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(26, 33, 47, 0.88);
+  border: 1px solid var(--d3-line);
+  border-radius: 12px;
+}
+.d3-floorpick-btn {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--d3-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.d3-floorpick-btn:hover {
+  background: rgba(247, 242, 240, 0.1);
+}
+.d3-floorpick-btn[aria-pressed="true"] {
+  background: var(--d3-accent);
+  color: #1a212f;
+}
+.d3-floorpick-btn:focus-visible {
+  outline: 2px solid var(--d3-text);
+  outline-offset: 1px;
+}
+
+/* ---------- Map: lift, escalator, entrance, full screen (2026-12-17) ---------- */
+.floor-plan .decor-icon {
+  cursor: pointer;
+}
+.floor-plan .decor-icon .hit {
+  fill: transparent;
+  stroke: none;
+}
+.floor-plan .decor-icon:hover rect:not(.hit) {
+  stroke: var(--color-accent);
+}
+.floor-plan .decor-icon:focus-visible {
+  outline: none;
+}
+.floor-plan .decor-icon:focus-visible rect {
+  stroke: var(--color-accent);
+  stroke-width: 4;
+}
+.map-current {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+.map-current .link-button {
+  min-height: var(--tap-target);
+}
+.map-info {
+  position: relative;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-3) var(--space-12) var(--space-3) var(--space-4);
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.map-info p {
+  margin: 0;
+}
+.map-info-floors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.map-info-floors button,
+.map-info-close {
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.map-info-floors button[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.map-info-close {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+/* Full screen: the map fills the window (also where the Fullscreen API is missing, e.g. iPhone). */
+.map-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  background: var(--color-bg);
+  overflow: auto;
+}
+.map-expanded .floor-map {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+.map-expanded .floor-map svg {
+  max-height: 100%;
+}
+
+/* ---------- 3D: a building's sections by floor (2026-12-17) ---------- */
+.d3-floor-sections {
+  display: grid;
+  gap: var(--space-3);
+}
+.d3-floor-sections section {
+  padding: var(--space-3) var(--space-4);
+  background: var(--d3-card);
+  border: 1px solid var(--d3-line);
+  border-radius: var(--radius-lg);
+}
+.d3-floor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+}
+.d3-section-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d3-chip {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.d3-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+/* Invisible hit areas make the icons ~40 px to tap on a phone; the floor tabs above do the same job. */
+.floor-plan .decor-icon:hover rect.hit,
+.floor-plan .decor-icon:focus-visible rect.hit {
+  stroke: none;
+}
+.map-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+}
+
+/* ---------- Map: blocks (2026-12-17) ---------- */
+.building-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.building-tabs button {
+  padding: 0 var(--space-4);
+  font-weight: var(--weight-semibold);
+}
+.map-where {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+/* ---------- Store list: blocks first (2026-12-17) ---------- */
+.building-picker h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+.building-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .building-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.building-cards button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 80px;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.building-cards button:hover {
+  border-color: var(--color-accent);
+}
+.building-cards button[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.building-card-name {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+.building-card-count {
+  font-size: var(--text-sm);
+  opacity: 0.85;
+}
+.building-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+.building-head h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.building-head .link-button {
+  min-height: var(--tap-target);
+}
+
