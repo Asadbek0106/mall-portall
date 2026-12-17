@@ -28,7 +28,7 @@ export default async function MapPage({ params }: { params: Promise<{ lang: stri
   const floors: MapFloor[] = [];
   for (const floor of catalog.floors) {
     const svg = await readFloorPlan(floor.svg_file);
-    if (svg) floors.push({ number: floor.number, name: floor.name, svg, zones: floor.zones });
+    if (svg && floor.building) floors.push({ building: floor.building, number: floor.number, name: floor.name, svg, zones: floor.zones });
   }
 
   return (
@@ -40,7 +40,7 @@ export default async function MapPage({ params }: { params: Promise<{ lang: stri
           lang={lang}
           t={t.map}
           floors={floors}
-          stores={catalog.stores.map((s) => ({ slug: s.slug, name: s.name, floor: s.floor, zone: s.zone }))}
+          stores={catalog.stores.map((s) => ({ slug: s.slug, name: s.name, building: s.building, floor: s.floor, zone: s.zone }))}
         />
       </Suspense>
     </>

@@ -5,6 +5,7 @@ import StoreBrowser from "../../../components/StoreBrowser";
 import { ApiError, getCatalog } from "../../../lib/api";
 import { getDictionary } from "../../../lib/i18n";
 import { isLocale } from "../../../lib/locale";
+import { buildingsOf } from "../../../lib/place";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -35,7 +36,11 @@ export default async function StoresPage({ params }: { params: Promise<{ lang: s
           t={t.stores}
           stores={catalog.stores}
           categories={catalog.categories}
-          floors={catalog.floors.map((f) => ({ number: f.number, name: f.name }))}
+          // One option per floor number: "2-qavat" means the 2nd floor of any block (the block has its own filter).
+          floors={[...new Map(catalog.floors.map((f) => [f.number, { number: f.number, name: f.name }])).values()].sort(
+            (a, b) => a.number - b.number,
+          )}
+          buildings={buildingsOf(catalog.floors)}
         />
       </Suspense>
     </>

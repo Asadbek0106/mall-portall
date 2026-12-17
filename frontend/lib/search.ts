@@ -16,7 +16,7 @@ export function normalize(text: string): string {
     .trim();
 }
 
-export type StoreFilters = { q: string; category: string; floor: string };
+export type StoreFilters = { q: string; category: string; floor: string; building?: string };
 
 // Uzbek Cyrillic -> Uzbek Latin (normalized form, apostrophes already dropped), so "пойабзал" finds "poyabzal".
 const CYR: Record<string, string> = {
@@ -71,13 +71,14 @@ export type SearchResult = { stores: StoreSummary[]; approximate: boolean };
 export function searchStores(
   stores: StoreSummary[],
   categories: Category[],
-  { q, category, floor }: StoreFilters,
+  { q, category, floor, building = "" }: StoreFilters,
 ): SearchResult {
   const words = normalize(q).split(" ").filter(Boolean);
   const categoryNames = new Map(categories.map((c) => [c.slug, `${c.name.uz} ${c.name.ru}`]));
 
   const candidates = stores
     .filter((store) => !category || store.categories.includes(category))
+    .filter((store) => !building || store.building === building)
     .filter((store) => !floor || String(store.floor) === floor)
     .map((store) => {
       const text = normalize(

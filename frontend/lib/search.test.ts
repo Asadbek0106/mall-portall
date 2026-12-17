@@ -5,7 +5,7 @@ import { cyrillicToLatin, editDistance, filterStores, normalize, searchStores } 
 
 function store(slug: string, name: string, categories: string[], floor: number | null, uz = "", ru = ""): StoreSummary {
   return {
-    slug, name, categories, floor, zone: null,
+    slug, name, categories, building: null, floor, zone: null,
     product_types: { uz, ru }, working_hours: { uz: "", ru: "" },
     phone: "", telegram: "", photo_url: "",
   };
@@ -108,3 +108,13 @@ describe("typos and Cyrillic", () => {
     expect(slugs(filterStores(stores, categories, { q: "poyabzl", category: "", floor: "2" }))).toEqual([]);
   });
 });
+
+describe("building filter", () => {
+  it("keeps only the stores of the chosen block", () => {
+    const inB = { ...store("lola", "Lola Beauty", ["kosmetika"], 2), building: "B" };
+    const inC = { ...store("samo", "Samo Tech", ["elektronika"], 2), building: "C" };
+    expect(slugs(filterStores([inB, inC], categories, { ...all, building: "C" }))).toEqual(["samo"]);
+    expect(slugs(filterStores([inB, inC], categories, { ...all, building: "B", floor: "2" }))).toEqual(["lola"]);
+  });
+});
+

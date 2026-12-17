@@ -1,13 +1,15 @@
 // Server-side only: API_URL is a private variable (no NEXT_PUBLIC_ prefix), the browser never calls Django.
 import type { Translated } from "./locale";
+import type { BuildingRef } from "./place";
 
 export type Category = { slug: string; name: Translated };
 export type Zone = { code: string; store: string | null };
-export type Floor = { number: number; name: Translated; svg_file: string; zones: Zone[] };
+export type Floor = { building: BuildingRef | null; number: number; name: Translated; svg_file: string; zones: Zone[] };
 export type StoreSummary = {
   slug: string;
   name: string;
   categories: string[];
+  building: string | null; // block code, e.g. "B"
   floor: number | null;
   zone: string | null;
   product_types: Translated;

@@ -6,6 +6,7 @@ import StorePhoto from "../../../../components/StorePhoto";
 import { ApiError, getCategories, getFloors, getStore, telegramHref, telHref } from "../../../../lib/api";
 import { fill, getDictionary } from "../../../../lib/i18n";
 import { isLocale, tr } from "../../../../lib/locale";
+import { mapHref } from "../../../../lib/place";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
@@ -39,11 +40,12 @@ export default async function StorePage({ params }: Props) {
     .map((slug) => categories.find((c) => c.slug === slug))
     .filter((c) => c !== undefined)
     .map((c) => tr(c.name, lang));
-  const floor = floors.find((f) => f.number === store.floor);
+  const floor = floors.find((f) => f.number === store.floor && f.building?.code === store.building);
   const dateFormat = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "uz-UZ", { day: "numeric", month: "long" });
 
   // Empty fields are not shown at all (PRD: no blank labels).
   const facts = [
+    { label: t.store.building, value: floor?.building ? tr(floor.building.name, lang) : "" },
     { label: t.store.floor, value: floor ? tr(floor.name, lang) : "" },
     { label: t.store.productTypes, value: tr(store.product_types, lang) },
     { label: t.store.hours, value: tr(store.working_hours, lang) },
@@ -75,7 +77,7 @@ export default async function StorePage({ params }: Props) {
 
       {store.zone && (
         <p>
-          <Link href={`/${lang}/map?floor=${store.floor}&store=${store.slug}`} className="button">
+          <Link href={mapHref(lang, store)} className="button">
             {t.store.showOnMap}
           </Link>
         </p>
