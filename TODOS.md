@@ -1,9 +1,10 @@
 ## Now
-Phase 4: all stages built locally and pushed; design tokens, WCAG 2.1 AA fixes and the normalize/adapt/polish pass done (2026-12-16). Backend and 61 frontend tests pass, 0 a11y issues at 360/768/1280 px.
-Next step: deploy (developer opens Neon, Railway, Vercel accounts), then Lighthouse on the live URL.
+Phase 4: site MVP done per the developer (4 blocks, 60 shops, map, 3D; committed locally 2026-12-17, not pushed, VERSION still 0.0.0).
+Next: Telegram bot + Mini App + tenant cabinet (TZ sections 3–5); waiting for the developer to confirm the stage plan before any code.
 
 ## Open
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
+- [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
 - [ ] Developer: confirm the 4 buildings are 4 blocks of one building as in the reference image (OPEN_QUESTIONS #31)
 - [ ] Stakeholder: real photos, drone video and real floor plans (OPEN_QUESTIONS #26, #27)

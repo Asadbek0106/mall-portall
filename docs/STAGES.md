@@ -107,7 +107,12 @@ Maqsad: sintetik 4 bino × 3 qavat majmuada majmua → bino → qavat → do'kon
 - [x] F4 detail: nom, kategoriya, qavat, maydon, ish vaqti, holat (rang + matn + belgi), foto, 2D planirovka, interyer, telefon va Telegram; ijara narxi yo'q
 - [x] Tashqi ko'rinish dasturchi bergan rasm asosida: 4 blok bitta qatorda, vitrina, peshtaxtada demo do'kon nomi, o'rtada yog'och kirish, tomda bloklar, parkovka, mashina, daraxtlar (faqat majmua darajasida)
 - [x] Kamera tanlangan qutini to'liq kadrga sig'diradi; telefonda majmua yon tomondan ko'rsatiladi
-- [ ] Lighthouse mobil (deploydan keyin), haqiqiy Telegram Mini App ichida sinash
+- [x] Boyitish (dasturchi talabi, crmdev.uz darajasi ilhom sifatida, hech narsa olinmagan): osmon shaderi va quyosh soyasi, kod bilan yasalgan teksturalar, favvora, fonarlar, gulzorlar, skameykalar, qatlamli daraxtlar, yuruvchi odamlar va mashinalar, kun/tun tugmasi, kompas, to'liq ekran
+- [x] Qavat ochilganda do'kon ichi: kategoriya bo'yicha javon, peshtaxta, stol, kiyim ilgichi; koridor skameykasi; eshik oldida holat chizig'i, yorliqda belgi, izoh (legend) + 16 test
+- [x] Avtomatik sifat: high / medium / low, sekinlikda pog'onama-pog'ona pasayadi, keyin ro'yxat; `PerformanceMonitor` fallback xatosi tuzatildi (tez qurilmada 12 s dan keyin ro'yxatga o'tib ketardi)
+- [x] Dasturchi tekshiruvidan keyin: bino ochilganda tosh kub qolib ketish xatosi tuzatildi; qavat xarita kabi (har do'konda nom + kategoriya + holat), yozuvlar bosiladi; tugmalar haqiqiy bosish bilan sinaldi
+- [x] crmdev.uz tartibi bo'yicha navigatsiya: bino darajasida haqiqiy bino (shisha quti emas), devor bosilsa shu qavat ochiladi, qavat yolg'iz ko'rsatiladi, sahna ichida qavat tanlagich (3/2/1/butun bino) + 5 test
+- [ ] Lighthouse mobil (deploydan keyin), haqiqiy Telegram Mini App ichida sinash; boyitilgan sahnani haqiqiy telefonda fps bilan o'lchash
 **Tayyor:** 360 px da 3D rejimda (A-3-04, yangi binoda B-3-04) va ro'yxat rejimida (C-2-02) do'kon topilib, aloqa tugmasi bosildi; gorizontal skroll yo'q; 45 frontend test o'tadi.
 
 ## MVP dan keyin (rejalashtirilmagan, buyurtmachi tasdig'i kerak)

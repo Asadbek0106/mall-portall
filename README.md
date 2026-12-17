@@ -54,7 +54,7 @@ docker compose up --build
 
 - Backend: http://localhost:8011/health (port 8011 so it does not clash with other projects; change with `BACKEND_PORT`)
 - Admin: http://localhost:8011/admin/ (create a user with `docker compose exec backend python manage.py createsuperuser`)
-- Frontend: http://localhost:3000 (opens /uz or /ru by browser language): home, store list with search and filters, store pages, floor map (3 floors, red pin, zoom), 3D shop picker demo at /uz/3d (synthetic: one long 3-storey building of 4 blocks with shop fronts and sign boards, list fallback without WebGL), promotions, about
+- Frontend: http://localhost:3000 (opens /uz or /ru by browser language): home, store list with search and filters, store pages, floor map (3 floors, red pin, zoom), 3D shop picker demo at /uz/3d (synthetic: one long 3-storey building of 4 blocks with shop fronts and sign boards; day/night, shadows, a living plaza, furnished shop interiors when a floor is opened; quality adapts to the device; list fallback without WebGL), promotions, about
 - Frontend tests: `docker compose exec frontend npm test`; backend tests: `docker compose exec backend python manage.py test`
 - API docs (Swagger UI): http://localhost:8011/api/docs/ (open to everyone only in local development; in production only staff after logging in at `/admin/`).
 - Demo data: `docker compose exec backend python manage.py seed_demo`

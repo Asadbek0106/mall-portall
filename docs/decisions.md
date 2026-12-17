@@ -11,6 +11,68 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-17 — After the site MVP, the next work is the Telegram bot, the Mini App and the tenant cabinet
+Why: the developer said the site is ready for the MVP and there is time before the hand-in date. The stakeholder's TZ asks for all three: the Telegram bot is in the MVP table (section 3, "one database with the site"), the bot and Mini App in section 4, the tenant cabinet in sections 2 and 5, and voice message 2 says each shop could post its products and prices through a bot. Our PRD had them as "Later" (F17, F18) only to fit the time (OPEN_QUESTIONS #8).
+Rejected: deploying and polishing the site only (the TZ MVP is not complete without the bot).
+Revisit when: the stage plan is confirmed by the developer; the order and scope of the three parts are not decided yet.
+
+
+## 2026-12-17 — The store list opens with the 4 blocks; a block shows its own stores
+Why: the developer asked that "Do'konlar" first shows the 4 block names and, on a tap, the stores of that block. The block is kept in the URL (`/uz/stores?building=B`), so the choice can be shared and the back button works; each block card shows its store count (15). The block select in the filter form was removed, because the cards do the same job.
+Rejected: a separate page per block (`/stores/b/<code>`: more routes for the same list); hiding the search until a block is chosen (searching by name or product across the whole mall would get harder, PRD M1). ASSUMPTION: a search or a category/floor filter without a block still lists stores from all 4 blocks; the developer did not say otherwise.
+Revisit when: the developer wants the search limited to the chosen block, or the real mall has a different number of blocks.
+
+
+## 2026-12-17 — The whole site shows the 3D mall: 4 blocks x 3 floors, 60 shops, a Building model in the backend
+Why: the developer asked that a store shows its block and that the map can switch blocks, then chose "Sayt = 3D (60 do'kon)" over keeping the 21 old stores. One source: `frontend/lib/demo3d/data.ts`; `scripts/export-demo-mall.mts` writes `demo_mall.json` for `seed_demo` and the 12 SVG plans from the same shop rectangles, and tests fail if the export is stale, so a shop is always in the same block, floor and zone on /3d, the store list and the map (PRD M2). Backend: new `Building` (code, translated name, order), `Floor.building` with floor numbers unique per block, zone codes `B-2-03`. The seed deletes the old demo stores, including names the developer had edited in the admin (agreed in the question). Supersedes the "3 floors, ~24 stores" demo decision (PRD F7) and lifts the Stage 2 "do not touch backend models" constraint for this change.
+Rejected: keeping 21 stores and assigning blocks (the assignment would be invented); a Python copy of the 3D generator (two implementations drift); a /api/buildings endpoint (the floors already carry their block).
+Revisit when: the stakeholder sends the real blocks and shops (OPEN_QUESTIONS #30): then the JSON comes from the admin data instead of data.ts.
+
+
+## 2026-12-17 — 3D demo: the page uses the site colours; only the scene overlays stay dark
+Why: the developer saw the whole page turn dark navy on /3d and asked that the site colour does not change. The `.d3` block now maps its `--d3-*` variables to the site tokens; `.d3-stage` re-defines them dark for the labels, compass and floor picker drawn over the 3D sky, where light chips would not read. Status colours in lists use `--color-success/warning/danger`. Supersedes the "own dark palette" part of the 2026-12-16 3D demo decision.
+Rejected: keeping the dark page (the developer's complaint); light overlays on the scene (text over a bright sky fails contrast).
+Revisit when: the 3D demo gets its own full-screen app shell (Telegram Mini App), where a dark theme could return as a whole.
+
+## 2026-12-17 — 3D demo: blocks have invented names and open as a list of sections by floor
+Why: the developer asked for names instead of A–D ("binolar nomini demo uchun o'ylab topishing mumkin") and, when a block is pressed, its floors with their sections ("bo'limlar"). Names: Navroʻz, Chinor, Zarafshon, Gulshan (ru: Навруз, Чинор, Зарафшан, Гулшан); generic words, no real brand. Ids stay A–D so URLs and tests do not change. Inside a block the shops are called "boʻlim / отдел".
+Rejected: naming each block after its largest shop (the sign board already shows that, two names per block would confuse).
+Revisit when: the mall sends real block or wing names.
+
+## 2026-12-17 — Floor map: lift, escalator and entrance are buttons; full screen is its own button
+Why: the developer pressed them and "nothing worked": they were drawings, and ⤢ only reset the zoom. Now: lift opens a floor chooser, escalator goes one floor up (down from the top), entrance explains where it is, ⤢ opens full screen (Fullscreen API plus a fixed layer for iPhone), ⟲ resets the zoom. The chosen shop is also written right above the plan, and a choice in the list below scrolls the map back into view.
+Rejected: removing the icons (they are useful landmarks); a route from the entrance to the shop (needs a walkway graph, out of MVP scope).
+Revisit when: wayfinding (routes) is requested.
+
+
+## 2026-12-16 — 3D navigation like apartment catalogues: real building on the building level, an opened floor shown alone, a floor picker inside the scene
+Source: developer, 2026-12-16 ("bino qavati ustiga bosganda o'sha qavatning o'zi chiqsin va o'sha joyning o'zida qavatlarni almashtirish imkoni bo'lsin"; "crmdev.uz saytidagi 3D ni tahlil qil, shunga o'xshash bo'lsin").
+Why: on crmdev.uz (looked at in the browser, nothing copied) a tap on a building zooms to it and keeps its real façade, a vertical floor picker appears on the left of the scene, and a chosen floor is shown alone (a floor "cut"); the picker stays to switch floors in place. Our old flow turned the opened building into a glass box with faded lower floors, which the developer read as "a rectangle appears". Now: building level = stone walls + façade (windows, signs) and an accent outline; a tap on the walls opens the floor at that height (`floorAtHeight`, tested); floor level = only that floor, no walls, no other floors or buildings; the picker (3, 2, 1, whole building; `aria-pressed`, 40 px buttons) works on building, floor and shop levels. This supersedes the "cutaway" part of the 3D entries below (glass shell, faded lower floors, façade removed on the building level).
+Rejected: keeping the glass cutaway (the developer found it confusing); a picker only in the list under the scene (the developer wants to switch floors without leaving the 3D view); fading other floors instead of hiding them (they still covered shops when orbiting).
+Revisit when: a real mall model with real façades arrives, or user tests show people do not notice the picker on phones.
+
+## 2026-12-16 — An opened floor in 3D reads like a floor map: every shop shows name + category, names can be tapped
+Source: developer, 2026-12-16 ("bino etaji ustiga bosganda harita, do'kon nomi va kategoriyasi chiqsin").
+Why: after a floor is opened the visitor is looking for a shop, so every shop on that floor carries a label with its name, category and status icon, also while one shop is selected (bold). The camera looks almost straight down (70°) so the floor reads like a plan. Labels are tappable (building → floor → shop), because people tap the words they read; they stay out of the tab order since the same choices are buttons in the lists under the scene.
+Rejected: labels only on the selected shop (the floor looked like empty boxes); a separate 2D plan inside the 3D page (the /map page already does that); 3D text (a font download, blurry on phones).
+Revisit when: floors get more than ~8 shops (labels start to overlap on a 360 px phone; then show categories only when zoomed in).
+
+## 2026-12-16 — Richer 3D scene made entirely in code, with automatic quality tiers and a day/night toggle
+Source: developer, 2026-12-16 ("crmdev.uz darajasini ilhom sifatida ol, lekin kodi, modeli, teksturasidan foydalanma"); scope picked by the developer: lighting and shadows, materials and detail, day/night with status colours, cutaway interiors, automatic quality.
+Why: crmdev.uz was looked at only for the level of detail (labels over buildings, trees, roads, a living plaza). Nothing was downloaded: every shape is a primitive, every texture (asphalt, paving, grass, stone, tiles) is generated by a seeded function (lib/demo3d/texture-data.ts), the sky is a 10-line shader. No model or image files, so no licence question and no extra download. Quality tiers (high / medium / low, lib/demo3d/quality.ts) start from deviceMemory, cores and pointer type; PerformanceMonitor steps down one tier at a time (shadows → people and cars → list), so weak phones keep the old behaviour. Furniture layout per category is pure data with tests (inside the shop, doorway free).
+Rejected: glTF models or photo textures from a marketplace (licence checks, 1–5 MB per model, slower on 3G); drei Environment/Sky presets (HDR files fetched from a CDN at runtime); baked lightmaps (need Blender and a build step); real point lights per street lamp (one light per lamp is too slow on phones; an additive light patch on the ground looks close enough).
+Revisit when: a real mall model exists (then load the client's glTF and keep the tiers), or measurements on real phones show the "medium" tier under 30 fps.
+
+## 2026-12-16 — Shop status shown in 3D as a coloured strip at the door plus icon + text in the label and a legend
+Why: WCAG 1.4.1 (colour is never the only signal) and the "no other shop highlighted by mistake" rule: the selected shop keeps the accent colour; status uses a different place (the door strip) and the same icons as the list (✓, clock, ⊘), so colour-blind visitors read it from the label and the legend.
+Rejected: colouring whole shop boxes by status (clashes with the selection highlight and fails 1.4.1); 3D text (a font download, blurry on phones).
+Revisit when: the client names the statuses (OPEN_QUESTIONS #28–30) or asks for more states.
+
+## 2026-12-16 — 3D quality steps down only on measured slowness; no PerformanceMonitor fallback; one retry after a real context loss
+Why: drei's PerformanceMonitor counts every judgement (good fps too) towards `flipflops`, so with `flipflops={3}` a fast device at 60 fps reached `onFallback` after ~12 s and the page switched to the list saying "3D is slow" (seen in the desktop app's browser; present since the first 3D version). Now only `onDecline` acts: high → medium → low → list. R3F also forces a context loss when the canvas unmounts; that event is ignored now (it used to replace the "slow" notice with "3D failed"). A real context loss (common on phones when the GPU is busy) gets one retry at the lowest tier on a new canvas; a second loss shows the list.
+Rejected: keeping `onFallback` with a larger `flipflops` (it still fires on fast devices, only later); retrying forever after context loss (a broken GPU would flicker).
+Revisit when: measurements on real phones or in Telegram show the tiers switching too often or too late.
+
 ## 2026-12-16 — Phone menu: one scrollable row, not a hamburger or a bottom bar
 Why: the five links wrapped to two rows and the header took ~150 px at 360 px; one row with a fade on the right keeps every link one tap away and costs ~60 px, with no JavaScript.
 Rejected: hamburger menu (hides the main sections behind an extra tap, needs JS and focus handling); bottom tab bar (better for an app, but overlaps the Telegram Mini App's own bar and the 3D toolbar).

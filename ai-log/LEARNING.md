@@ -189,3 +189,43 @@
 - **Muqobil:** hamburger menyu (bir bosish ko'proq, JS kerak); pastki tab-bar (Telegram Mini App paneliga to'qnashadi).
 - **Tekshiruv savoli:** Nega hero ranglari `--color-*` emas, alohida `--hero-*` tokenlarida turibdi?
 - **Holat:** needs review
+
+## 2026-12-16 — 3D sifati: soyalar, procedural teksturalar va sifat darajalari
+- **Faza / stage:** 4 / 3D demo boyitish
+- **Qaror / vaziyat:** Sahnaga osmon shaderi, quyosh soyasi, kod bilan yasalgan teksturalar (asfalt, plitka, maysa, tosh, kafel), favvora, fonarlar, gulzorlar, yuruvchi odamlar va mashinalar, kun/tun, qavat ochilganda do'kon ichidagi jihozlar qo'shildi. Hammasi kodda: rasm yoki model fayli yo'q. Sifat avtomatik: kuchli qurilmada hammasi, o'rtachada kamroq odam va kichik soya xaritasi, sustida soyasiz va harakatsiz.
+- **Nega:** Rasm yoki model fayllari litsenziya va yuklanish hajmi muammosini keltiradi (bitta glTF 1–5 MB). Seeded funksiya har safar bir xil piksel beradi, shuning uchun test qilinadi. Soya eng qimmat qism, shuning uchun birinchi bo'lib o'chiriladi.
+- **Muqobil:** tayyor glTF model va foto teksturalar (chiroyliroq, lekin og'ir va litsenziya kerak); Blender'da "bake" qilingan yorug'lik (sifatli, lekin qo'shimcha vosita va build bosqichi).
+- **Tekshiruv savoli:** Nega sifat pasayganda birinchi bo'lib soyalar o'chiriladi va bu sahnani har kadrda qanchalik yengillashtiradi?
+- **Holat:** needs review
+
+## 2026-12-16 — Xatoni topish: tasodifiy moslik va kutubxona hisoblagichi
+- **Faza / stage:** 4 / 3D demo boyitish
+- **Qaror / vaziyat:** 3D sahna yuklangandan ~12 soniya keyin ro'yxatga o'tib ketardi. Avval tun tugmasi, keyin yulduzlar aybdor deb o'yladim, chunki vaqt tasodifan mos kelgan edi. Har bir holat o'zgarishiga vaqt belgisi qo'yib, drei kodini o'qib, haqiqiy sabab topildi: `PerformanceMonitor` yaxshi fps natijasini ham "flipflop" deb sanaydi, `flipflops={3}` bo'lganda 4-o'lchovda (~12 s) `onFallback` ishlaydi. Bu xato birinchi 3D versiyadan beri bor edi. Tuzatildi: faqat `onDecline` sifatni pasaytiradi, canvas o'chirilayotgandagi "kontekst yo'qoldi" hodisasi e'tiborsiz qoldiriladi.
+- **Nega:** Har safar bir xil vaqtda (10–13 s) takrorlanadigan xato odatda taymer yoki hisoblagich bo'ladi, GPU nosozligi emas. Kutubxona hujjati qisqa bo'lsa, manba kodi aniq javob beradi.
+- **Muqobil:** sahnani soddalashtirish (sababni bilmay turib sifatni yo'qotish va xato baribir qolardi).
+- **Tekshiruv savoli:** Nega "har safar 12 soniyada" degan belgi bizni GPU'dan ko'ra taymer yoki hisoblagichga qarashga undashi kerak?
+- **Holat:** needs review
+
+## 2026-12-16 — Raqobatchini tahlil qilish: ko'rinishni emas, o'zaro ta'sirni (interaction) olish
+- **Faza / stage:** 4 / 3D demo
+- **Qaror / vaziyat:** crmdev.uz dagi 3D katalog brauzerda bosib ko'rildi: bino bosilganda u o'z ko'rinishida qoladi, chapda qavat tanlagich (7…1, "Barcha qavatlar") chiqadi, qavat tanlansa faqat o'sha qavat kesimi qoladi. Biz shu **tartibni** o'z kodimiz bilan qildik: bino darajasida tosh devor va fasad, devorni bossang shu balandlikdagi qavat ochiladi, qavatda faqat o'sha qavat, sahna ichida 3/2/1/bino tugmalari. Ularning kodi, modeli yoki rasmi olinmadi.
+- **Nega:** Foydalanuvchilar boshqa saytlarda o'rgangan usulni kutadi (Jakob qonuni). Tanish tartib tushuntirishsiz tushuniladi. O'zaro ta'sirni (qaysi bosish nimaga olib keladi) nusxalash qonuniy va foydali; dizayn fayllari, kod va rasmlar esa birovning mulki.
+- **Muqobil:** o'zimizcha shisha "cutaway" (bizga tushunarli edi, lekin dasturchi uni "to'rtburchak chiqyapti" deb o'qidi).
+- **Tekshiruv savoli:** Raqobatchi saytidan nimani olish mumkin va nimani olish mumkin emas? Bittadan misol keltiring.
+- **Holat:** needs review
+
+## 2026-12-17 — CSS oʻzgaruvchilari merosi va "bosiladigan koʻrinish"
+- **Faza / stage:** 4 / Stage 5 (sifat)
+- **Qaror / vaziyat:** /3d sahifasi sayt ranglariga oʻtdi, lekin sahna ustidagi yorliqlar qorongʻi qoldi: `.d3-stage` ichida `--d3-*` qayta berildi. "Konseptual vizualizatsiya" yozuvi baribir qorongʻi matn bilan chiqdi (kontrast 1.08): `color` ota elementda allaqachon hisoblangan edi. Xaritadagi lift/eskalator/kirish tugmaga aylantirildi.
+- **Nega:** CSS oʻzgaruvchisi meros boʻladi, lekin undan hisoblangan `color` qiymati ham meros boʻladi — bola ichida oʻzgaruvchini almashtirish oʻz-oʻzidan rangni oʻzgartirmaydi. Tugmaga oʻxshagan, lekin ishlamaydigan narsa foydalanuvchi uchun "buzilgan".
+- **Muqobil:** har overlay klassiga alohida rang yozish (koʻp takror); belgilarni olib tashlash (foydali moʻljallar yoʻqoladi).
+- **Tekshiruv savoli:** `.d3-stage { --d3-text: #fff }` yozsak, nega undagi oddiy `<p>` matni oq boʻlmaydi va qanday tuzatamiz?
+- **Holat:** needs review
+
+## 2026-12-17 — Yagona manba (single source of truth), migration va bino modeli
+- **Faza / stage:** 4 / Stage 5
+- **Qaror / vaziyat:** Backendga `Building` modeli qo'shildi (migration `0002_buildings`): `Floor.building`, qavat raqami endi bino ichida noyob (`UniqueConstraint(building, number)`). 3D dagi ma'lumot (`data.ts`) yagona manba: skript undan backend seed uchun JSON va 12 ta SVG reja yasaydi; testlar nusxa eskirsa yiqiladi.
+- **Nega:** Bir xil ma'lumotning ikki nusxasi (TS va Python) albatta ajralib ketadi — sayt va 3D turli do'konlarni ko'rsatardi. Migration esa bazadagi jadvalni xavfsiz o'zgartiradi: avval `null=True` bilan qo'shiladi, keyin seed to'ldiradi.
+- **Muqobil:** generatorni Pythonda qayta yozish (ikki kod, ikki xato manbai); faqat frontendda bino (backend API bino bilmasdi, admin bino tanlay olmasdi).
+- **Tekshiruv savoli:** Nega `Floor.number` dagi `unique=True` ni olib tashlab, o'rniga `UniqueConstraint(fields=["building", "number"])` qo'ydik?
+- **Holat:** needs review

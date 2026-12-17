@@ -33,6 +33,7 @@ Har matn maydoni `_uz` va `_ru` qiymat saqlaydi (modeltranslation). Faqat ommavi
 
 ```mermaid
 erDiagram
+  BUILDING ||--o{ FLOOR : has
   FLOOR ||--o{ ZONE : has
   ZONE |o--o| STORE : "bir do'kon"
   STORE }o--o{ CATEGORY : in
@@ -43,8 +44,13 @@ erDiagram
     string phone
     string telegram
   }
+  BUILDING {
+    string code "A-D, zona kodi va reja fayli boshida"
+    string name
+    int sort_order
+  }
   FLOOR {
-    int number
+    int number "bino ichida noyob"
     string name
     string svg_file
   }
@@ -76,7 +82,8 @@ erDiagram
   }
 ```
 Qoidalar:
-- `Zone.code` frontenddagi SVG elementining `id` iga teng (`zone-2-07` kabi). Zonasi yo'q do'kon xaritada belgilanmaydi, ro'yxatda ko'rinadi (PRD 10.5).
+- `Zone.code` frontenddagi SVG elementining `id` iga teng (`B-2-03` = Chinor binosi, 2-qavat, 3-joy). Zonasi yo'q do'kon xaritada belgilanmaydi, ro'yxatda ko'rinadi (PRD 10.5).
+- Bino (2026-12-17, dasturchi qarori "Sayt = 3D"): markaz 4 bino (Navroʻz, Chinor, Zarafshon, Gulshan) × 3 qavat. Demo ma'lumotning yagona manbai — `frontend/lib/demo3d/data.ts`; `scripts/export-demo-mall.mts` undan `demo_mall.json` (backend seed uchun) va 12 ta reja (`public/maps/<bino>-<qavat>.svg`) yasaydi. Shu sabab `/3d`, do'konlar ro'yxati va 2D xarita bir xil do'konlarni bir xil joyda ko'rsatadi; testlar buni tekshiradi.
 - Aksiya faol: `is_published` va `starts_at ≤ hozir < ends_at`. Bu shart **API da** tekshiriladi, frontend ga ishonilmaydi (PRD M3).
 - Do'kon `is_published=False` bo'lsa, API uni qaytarmaydi (tasdiqlanmagan ma'lumot ommaga chiqmaydi, PRD 10.4).
 - `MALL_INFO` bitta yozuv (markaz ish vaqti, manzil, aloqa).
@@ -127,7 +134,7 @@ mall-portall/
     app/api/revalidate/     kesh yangilash (maxfiy sarlavha)
     components/             StoreCard, MapView, FloorSwitcher, ...
     lib/api.ts              backend bilan serverdan muloqot
-    public/maps/            floor-1.svg, floor-2.svg, floor-3.svg
+    public/maps/            A-1.svg … D-3.svg (generated from lib/demo3d/data.ts)
     public/demo/            demo rasmlar
     messages/               uz.json, ru.json (interfeys matnlari)
   docs/  ai-log/  scripts/  guide/
