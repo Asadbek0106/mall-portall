@@ -232,7 +232,8 @@
     "photoDeleteText": "Rasm doʻkondan oʻchadi. Buni qaytarib boʻlmaydi.",
     "photoDelete": "Rasmni oʻchirish",
     "photoDeleted": "Rasm oʻchirildi.",
-    "notFound": "Doʻkon topilmadi. U oʻchirilgan boʻlishi mumkin."
+    "notFound": "Doʻkon topilmadi. U oʻchirilgan boʻlishi mumkin.",
+    "import": "Fayldan import"
   },
   "moderation": {
     "title": "Moderatsiya",
@@ -758,5 +759,66 @@
     "colOrder": "Tartib",
     "emptyTitle": "Kategoriya yoʻq",
     "emptyText": "Birinchi kategoriyani yuqoridagi formada qoʻshing."
+  },
+  "storeImport": {
+    "title": "Doʻkonlarni fayldan import qilish",
+    "back": "Doʻkonlar roʻyxatiga",
+    "rulesTitle": "Fayl qanday boʻlishi kerak",
+    "rules": [
+      "CSV (UTF-8) yoki Excel (.xlsx) fayl; Excelda faqat birinchi varaq oʻqiladi.",
+      "Birinchi qatorda ustun nomlari boʻladi (pastdagi roʻyxatdan, tartibi ixtiyoriy). slug ustuni majburiy.",
+      "slug mavjud doʻkonni topadi va yangilaydi; yangi slug yangi doʻkon qoʻshadi (unda name va categories majburiy).",
+      "Boʻsh katak maydonni oʻzgartirmaydi: faylda faqat oʻzgaradigan ustunlar boʻlishi mumkin.",
+      "categories: kategoriya sluglari «,» yoki «;» bilan. zone: zona kodi, masalan B-2-03.",
+      "is_published: ha/yoʻq, 1/0. Koʻrsatilmasa, yangi doʻkon saytda yashirin turadi.",
+      "Avval tekshiriladi, hech narsa saqlanmaydi. Bitta qatorda xato boʻlsa, hech qaysi qator saqlanmaydi."
+    ],
+    "columns": "Ustunlar",
+    "template": "Boʻsh shablonni yuklab olish (CSV)",
+    "step1": "1. Faylni tanlang va tekshiring",
+    "file": "Fayl",
+    "fileHint": "CSV yoki .xlsx, 2 MB gacha, 1000 qatorgacha.",
+    "check": "Tekshirish",
+    "checking": "Tekshirilmoqda…",
+    "step2": "2. Natijani koʻrib chiqing va saqlang",
+    "doneTitle": "Saqlandi",
+    "sumCreate": "Yangi: {n}",
+    "sumUpdate": "Yangilanadi: {n}",
+    "sumUnchanged": "Oʻzgarishsiz: {n}",
+    "sumInvalid": "Xato: {n}",
+    "fixFirst": "Xatolarni faylda tuzating va qayta tekshiring. Hozircha hech narsa saqlanmadi.",
+    "nothing": "Faylda oʻzgarish yoʻq.",
+    "ready": "Xato yoʻq. Saqlash tugmasini bossangiz, barcha oʻzgarishlar birdaniga saqlanadi va auditga yoziladi.",
+    "apply": "{n} ta oʻzgarishni saqlash",
+    "applied": "Saqlandi: {create} ta yangi, {update} ta yangilangan doʻkon.",
+    "caption": "Fayl qatorlari boʻyicha natija",
+    "colRow": "Qator",
+    "colName": "Nomi",
+    "colAction": "Natija",
+    "colDetails": "Oʻzgaradigan maydonlar yoki xato",
+    "actions": {
+      "create": "Yangi",
+      "update": "Yangilanadi",
+      "unchanged": "Oʻzgarishsiz",
+      "invalid": "Xato"
+    },
+    "fileErrors": {
+      "file_required": "Faylni tanlang.",
+      "too_large": "Fayl juda katta (2 MB gacha boʻlsin).",
+      "bad_type": "Faqat .csv yoki .xlsx fayl qabul qilinadi.",
+      "empty": "Fayl boʻsh.",
+      "unknown_columns": "Notanish ustunlar: {list}. Ustun nomlarini roʻyxatdagidek yozing.",
+      "slug_column_required": "slug ustuni yoʻq: u doʻkonni topish uchun kerak.",
+      "duplicate_columns": "Bir ustun nomi ikki marta yozilgan.",
+      "too_many_rows": "Qator juda koʻp (1000 tagacha). Faylni boʻlib yuklang.",
+      "not_utf8": "CSV UTF-8 kodlashda emas. Excelda «CSV UTF-8» sifatida saqlang.",
+      "bad_excel": "Excel faylni oʻqib boʻlmadi. .xlsx sifatida qayta saqlab koʻring."
+    },
+    "cellErrors": {
+      "required": "toʻldirilishi kerak",
+      "repeated": "{row}-qatorda ham bor",
+      "unknown": "topilmadi: {list}",
+      "bad_flag": "ha/yoʻq yoki 1/0 boʻlsin"
+    }
   }
 }

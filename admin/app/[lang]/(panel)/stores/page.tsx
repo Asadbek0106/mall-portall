@@ -81,11 +81,18 @@ function StoreList() {
     <>
       <div className="page-head">
         <h1>{s.title}</h1>
-        {can("catalog.add_store") && (
-          <Link className="btn btn--primary" href={`/${lang}/stores/new`}>
-            {s.add}
-          </Link>
-        )}
+        <div className="page-head__actions">
+          {can("catalog.add_store") && can("catalog.change_store") && (
+            <Link className="btn btn--ghost" href={`/${lang}/stores/import`}>
+              {s.import}
+            </Link>
+          )}
+          {can("catalog.add_store") && (
+            <Link className="btn btn--primary" href={`/${lang}/stores/new`}>
+              {s.add}
+            </Link>
+          )}
+        </div>
       </div>
       <FilterBar
         label={s.search}

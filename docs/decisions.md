@@ -11,6 +11,17 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-19 — Store import reads .xlsx with the standard library (zipfile + defusedxml), not openpyxl
+Why: an .xlsx is a zip of XML files and the import needs only the text of the first sheet; defusedxml is already a dependency (SVG upload) and refuses XML bombs and external entities; the unzipped size is capped at 20 MB against zip bombs. On 2026-12-19 PyPI and Docker Hub were unreachable from this machine, so openpyxl 3.1.5 could not be installed or tested.
+Rejected: openpyxl (the usual library, but a new dependency for ~60 lines of reading); asking staff to save CSV only (Excel in uz/ru locales saves CSV with ";" and often not UTF-8, which is why the CSV reader also accepts ";").
+Revisit when: the import must read dates, formulas, several sheets or styled cells; then switch to openpyxl.
+
+## 2026-12-19 — Store import is check-then-save, all rows or none
+Why: gap review #6 asked for validate → preview → save; saving only the good rows would leave a half-imported list on the public site with no easy way to see which rows were missing. Each saved row goes through the same StoreSerializer as the form and writes one audit entry.
+Rejected: saving good rows and reporting bad ones; a background job (1000 rows max, saves in well under a second).
+Revisit when: files grow past 1000 rows or the stakeholder asks for partial imports.
+
+
 ## 2026-12-19 — Django /admin/: superadmin with a two-factor code, tenant with a password until the Mini App, others refused
 Why: the gap review found that a content manager created in the panel could open /admin/ with a password alone (live check: login 302, store list 200), skipping the panel's two-factor check (TZ 7). This carries out the developer's decision of 2026-12-18: `accounts/admin_site.py` replaces the default admin site; superadmins pass django-otp's login (password, then pick the device and enter the code), an old password-only session no longer opens /admin/; content manager and analyst get a message that they work in the staff panel. The tenant keeps the password-only cabinet because its new place (Mini App) is not built yet.
 Rejected: plain `OTPAdminSite` for everyone (locks tenants out: they have no devices and no setup page); trying every device of the user (django-otp removed it on purpose: it throttles devices that were not used).

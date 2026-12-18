@@ -34,6 +34,7 @@ from mallinfo.models import HomeBanner, MallInfo
 from promotions.models import Promotion
 
 from . import serializers as s
+from . import store_import
 from .auth import PanelView
 from .permissions import ModelPerms, PanelUser, SuperadminOnly, needs
 from .uploads import clean_image, clean_svg, zone_shapes
@@ -117,7 +118,11 @@ class CategoryViewSet(AuditedViewSet):
 class StoreViewSet(AuditedViewSet):
     serializer_class = s.StoreSerializer
     queryset = Store.objects.all()
-    action_permissions = {"add_photo": ["catalog.change_store"], "delete_photo": ["catalog.change_store"]}
+    action_permissions = {
+        "add_photo": ["catalog.change_store"],
+        "delete_photo": ["catalog.change_store"],
+        "import_file": ["catalog.add_store", "catalog.change_store"],
+    }
 
     def get_queryset(self):
         qs = Store.objects.select_related("zone__floor__building").prefetch_related("categories", "photos")
@@ -145,6 +150,35 @@ class StoreViewSet(AuditedViewSet):
         photo = StorePhoto.objects.create(store=store, image=image, sort_order=store.photos.count())
         record(request.user, AuditEntry.UPLOAD, store, changes={"photos": [None, photo.image.name]})
         return Response(s.StorePhotoSerializer(photo, context={"request": request}).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(request={"multipart/form-data": store_import.ImportIn}, responses={200: OpenApiTypes.OBJECT})
+    @action(detail=False, methods=["post"], url_path="import", parser_classes=[MultiPartParser, FormParser])
+    def import_file(self, request):
+        """CSV/Excel import: apply=false only checks and returns a row-by-row preview; apply=true saves all or nothing."""
+        data = store_import.ImportIn(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            rows = store_import.read_rows(data.validated_data["file"])
+        except store_import.FileProblem as exc:
+            return Response({"file_error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        results = store_import.check(rows)
+        invalid = sum(1 for r in results if r["errors"])
+        answer = {
+            "rows": [{k: v for k, v in r.items() if k != "serializer"} for r in results],
+            "summary": {
+                "create": sum(1 for r in results if r["action"] == "create" and not r["errors"]),
+                "update": sum(1 for r in results if r["action"] == "update" and not r["errors"]),
+                "unchanged": sum(1 for r in results if r["action"] == "unchanged" and not r["errors"]),
+                "invalid": invalid,
+            },
+            "applied": False,
+        }
+        if data.validated_data["apply"]:
+            if invalid or not results:
+                return Response(answer, status=status.HTTP_400_BAD_REQUEST)
+            store_import.apply(results, request.user)
+            answer["applied"] = True
+        return Response(answer)
 
     @extend_schema(request=None, responses={204: None})
     @action(detail=True, methods=["delete"], url_path=r"photos/(?P<photo_id>\d+)")
