@@ -2,12 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import ErrorNotice from "../../../../components/ErrorNotice";
+import JsonLd from "../../../../components/JsonLd";
 import StorePhoto from "../../../../components/StorePhoto";
 import { TrackView } from "../../../../components/Track";
-import { ApiError, getCategories, getFloors, getStore, telegramHref, telHref } from "../../../../lib/api";
+import { ApiError, getCategories, getFloors, getMallInfo, getStore, telegramHref, telHref } from "../../../../lib/api";
 import { fill, getDictionary } from "../../../../lib/i18n";
+import { storeJsonLd } from "../../../../lib/jsonLd";
 import { isLocale, tr } from "../../../../lib/locale";
 import { mapHref } from "../../../../lib/place";
+import { siteUrl } from "../../../../lib/sitemap";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
@@ -29,12 +32,12 @@ export default async function StorePage({ params }: Props) {
 
   let data;
   try {
-    data = await Promise.all([getStore(slug), getCategories(), getFloors()]);
+    data = await Promise.all([getStore(slug), getCategories(), getFloors(), getMallInfo()]);
   } catch (err) {
     if (err instanceof ApiError) return <ErrorNotice t={t} />;
     throw err;
   }
-  const [store, categories, floors] = data;
+  const [store, categories, floors, mall] = data;
   if (!store) notFound(); // unknown or unpublished store
 
   const categoryNames = store.categories
@@ -55,6 +58,7 @@ export default async function StorePage({ params }: Props) {
 
   return (
     <article className="store-page">
+      <JsonLd data={storeJsonLd(store, mall, lang, siteUrl(process.env.SITE_URL))} />
       <p>
         <Link href={`/${lang}/stores`} className="back-link">
           ← {t.store.back}

@@ -24,6 +24,7 @@ Source: docs/STAGES.md Stage 13; the developer, 2026-12-19 ("aytilgan 9 kamchili
 - Staff panel pages: login with 2FA setup and recovery codes, dashboard, stores, moderation (old vs new, approve, reject with a reason), promotions, floors and map, analytics with charts and table views, content, tenants, users, audit log.
 
 - Page views from the site and the Mini App (TZ 3 "site visits"): counted without any id, shown on the dashboard, in the analytics page with its own chart and in the CSV; labelled as pages, not people.
+- Structured data for search engines (schema.org JSON-LD): ShoppingCenter on the home page, Store on each store page, built only from saved data (no opening hours: they are free text).
 - Store import from CSV or Excel (.xlsx) in the staff panel: the file is checked first and every row shows what would happen; then all rows are saved at once or none, each in the audit log.
 - Categories page in the staff panel: add, rename and reorder categories (no delete: stores point to them).
 

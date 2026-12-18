@@ -1,10 +1,13 @@
 import Link from "next/link";
 
 import ErrorNotice from "../../components/ErrorNotice";
+import JsonLd from "../../components/JsonLd";
 import PromotionCard from "../../components/PromotionCard";
 import { ApiError, getBanners, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
 import { fill, getDictionary } from "../../lib/i18n";
+import { mallJsonLd } from "../../lib/jsonLd";
 import { isLocale, tr } from "../../lib/locale";
+import { siteUrl } from "../../lib/sitemap";
 
 // Home: everything a visitor needs is one tap away (PRD F1: search, hours, address, contacts, promotions).
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
@@ -26,6 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
+      {mall && <JsonLd data={mallJsonLd(mall, lang, siteUrl(process.env.SITE_URL))} />}
       <section className="hero">
         {/* Placeholder art until the mall sends real photos and the drone video (OPEN_QUESTIONS). */}
         <div className="hero-art" aria-hidden="true" />
