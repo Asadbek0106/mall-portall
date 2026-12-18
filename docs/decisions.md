@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-19 — Django /admin/: superadmin with a two-factor code, tenant with a password until the Mini App, others refused
+Why: the gap review found that a content manager created in the panel could open /admin/ with a password alone (live check: login 302, store list 200), skipping the panel's two-factor check (TZ 7). This carries out the developer's decision of 2026-12-18: `accounts/admin_site.py` replaces the default admin site; superadmins pass django-otp's login (password, then pick the device and enter the code), an old password-only session no longer opens /admin/; content manager and analyst get a message that they work in the staff panel. The tenant keeps the password-only cabinet because its new place (Mini App) is not built yet.
+Rejected: plain `OTPAdminSite` for everyone (locks tenants out: they have no devices and no setup page); trying every device of the user (django-otp removed it on purpose: it throttles devices that were not used).
+Revisit when: the tenant cabinet moves to the Mini App — then /admin/ becomes superadmin-only.
+
 ## 2026-12-18 — Admin charts are hand-built SVG components, not a chart library
 Why: the panel needs three kinds of figure only (column chart per measure, ranked bar list, one meter), all single-series; ~250 lines in `admin/components/Charts.tsx` give a hover and keyboard tooltip, a table view for each chart and the brand tokens in light and dark, with no new dependency in the bundle. Day buckets are zero-filled in Tashkent time (`lib/series.ts`, tested), so a quiet day shows as 0, not as a missing bar.
 Rejected: Recharts / Chart.js (another dependency and its own styling to override for tokens and dark mode; canvas charts need extra work for keyboard and screen readers); a dual-axis "searches + views" chart (two scales mislead; one chart per measure instead).

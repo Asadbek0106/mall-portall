@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.testing import login_verified
 from catalog.models import Store
 
 from .models import Event
@@ -96,7 +97,7 @@ class ReportTests(TestCase):
 
     def test_report_page_renders_for_a_superadmin(self):
         self.add("search", query="kafe", results=12)
-        self.client.force_login(User.objects.create_superuser("boss", password="test-only-Pass-123"))
+        login_verified(self.client, User.objects.create_superuser("boss", password="test-only-Pass-123"))
         for period in ("day", "week", "month", "nonsense"):
             page = self.client.get(f"/admin/analytics/report/?period={period}&channel=site")
             self.assertEqual(page.status_code, 200)

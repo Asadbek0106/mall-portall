@@ -28,7 +28,7 @@ API_DOCS_PUBLIC = env_bool("API_DOCS_PUBLIC", DEBUG)
 INSTALLED_APPS = [
     # modeltranslation must come before django.contrib.admin (its admin classes patch the admin).
     "modeltranslation",
-    "django.contrib.admin",
+    "accounts.admin_apps.StaffAdminConfig",  # django.contrib.admin with the rules in accounts/admin_site.py
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",

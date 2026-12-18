@@ -14,6 +14,7 @@ from catalog.models import Product, Store
 from promotions.models import Promotion
 
 from .models import TenantAccount
+from .testing import login_verified
 from .roles import ANALYST, CONTENT_MANAGER, ROLES, TENANT, sync_roles, tenant_store
 
 PASSWORD = "test-only-Pass-123"  # test value for throwaway users in the test database
@@ -42,6 +43,8 @@ class RoleTestCase(TestCase):
         cls.theirs = Product.objects.create(store=cls.other, name="Begona", price=5000, is_published=True)
 
     def as_user(self, user):
+        if user.is_superuser:  # /admin/ opens for a superadmin only after the two-factor code
+            return login_verified(self.client, user)
         self.client.force_login(user)
         return self.client
 
@@ -74,7 +77,8 @@ class RoleSetupTests(RoleTestCase):
         self.tenant.tenant.delete()
         self.tenant.refresh_from_db()
         self.assertIsNone(tenant_store(self.tenant))
-        self.assertEqual(self.status(self.tenant, "/admin/accounts/myproduct/"), 403)
+        # Without the tenant group the account has no place in /admin/ at all.
+        self.assertEqual(self.status(self.tenant, "/admin/accounts/myproduct/"), 302)
 
 
 class AccessTests(RoleTestCase):
@@ -83,21 +87,13 @@ class AccessTests(RoleTestCase):
         self.assertEqual(self.status(self.admin, "/admin/auth/group/"), 200)
         self.assertEqual(self.status(self.admin, "/admin/analytics/report/"), 200)
 
-    def test_content_manager_edits_stores_promotions_and_approvals_but_not_users(self):
-        for url in ("/admin/catalog/store/", "/admin/promotions/promotion/", "/admin/bot/submission/",
-                    f"/admin/catalog/store/{self.other.pk}/change/"):
-            self.assertEqual(self.status(self.manager, url), 200, url)
-        for url in ("/admin/auth/user/", "/admin/auth/group/", "/admin/auth/user/add/", "/admin/analytics/report/"):
-            self.assertEqual(self.status(self.manager, url), 403, url)
-
-    def test_analyst_only_reads_reports(self):
-        self.assertEqual(self.status(self.analyst, "/admin/analytics/report/"), 200)
-        for url in ("/admin/catalog/store/", "/admin/promotions/promotion/", "/admin/bot/submission/",
-                    "/admin/auth/user/", "/admin/accounts/myproduct/"):
-            self.assertEqual(self.status(self.analyst, url), 403, url)
-        index = self.as_user(self.analyst).get("/admin/").content.decode()
-        self.assertIn("Hisobotlar", index)
-        self.assertNotIn("Doʻkonlar", index)
+    def test_content_manager_and_analyst_cannot_open_django_admin(self):
+        # Their place is the staff panel (adminapi tests check their permissions there).
+        for user in (self.manager, self.analyst):
+            for url in ("/admin/", "/admin/catalog/store/", "/admin/analytics/report/"):
+                response = self.as_user(user).get(url)
+                self.assertEqual(response.status_code, 302, url)
+                self.assertTrue(response["Location"].startswith("/admin/login/"), url)
 
     def test_tenant_sees_only_the_cabinet(self):
         for url in ("/admin/catalog/store/", "/admin/catalog/product/", "/admin/bot/submission/",
@@ -197,3 +193,42 @@ class CabinetTests(RoleTestCase):
         self.assertNotIn("Boshqa", page)
         mine = Submission.objects.get(payload__name="Meniki")
         self.assertEqual(self.client.post(f"/admin/accounts/myrequest/{mine.pk}/delete/").status_code, 403)
+
+
+class DjangoAdminLoginTests(RoleTestCase):
+    """Developer's decision 2026-12-18: /admin/ is for the superadmin with 2FA; the tenant keeps the cabinet
+    until the Mini App replaces it; the content manager and analyst use the staff panel only."""
+
+    def login(self, username, token="", device=""):
+        return self.client.post("/admin/login/?next=/admin/", {
+            "username": username, "password": PASSWORD, "otp_device": device, "otp_token": token, "next": "/admin/"})
+
+    def test_superadmin_password_alone_is_refused(self):
+        response = self.login("boss")
+        self.assertEqual(response.status_code, 200)  # the form again, with an error
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+    def test_superadmin_with_a_code_gets_in(self):
+        from django_otp.oath import TOTP
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+
+        device = TOTPDevice.objects.create(user=self.admin, name="phone", confirmed=True)
+        token = str(TOTP(device.bin_key, device.step, device.t0, device.digits, device.drift).token()).zfill(6)
+        # django-otp asks to pick the device (the login page lists them after the password is checked).
+        response = self.login("boss", token, device.persistent_id)
+        self.assertEqual(response.status_code, 302, response.context and response.context["form"].errors)
+        self.assertEqual(self.client.get("/admin/auth/user/").status_code, 200)
+
+    def test_an_old_password_only_session_of_a_superadmin_does_not_open_admin(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+    def test_content_manager_and_analyst_are_sent_to_the_panel(self):
+        for user in ("manager", "analyst"):
+            response = self.login(user)
+            self.assertContains(response, "alohida boshqaruv panelida")
+            self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_tenant_still_logs_in_with_a_password(self):
+        self.assertEqual(self.login("tenant").status_code, 302)
+        self.assertEqual(self.client.get("/admin/").status_code, 200)

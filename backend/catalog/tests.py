@@ -13,6 +13,7 @@ from django.core.management import CommandError, call_command
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.testing import login_verified
 from mallinfo.models import MallInfo
 from promotions.models import Promotion
 
@@ -264,7 +265,7 @@ class ChangeLogAdminTests(TestCase):
             user=admin_user, content_type=ContentType.objects.get_for_model(Store), object_id=str(store.pk),
             object_repr="Nur", action_flag=ADDITION, change_message="added",
         )
-        self.client.force_login(admin_user)
+        login_verified(self.client, admin_user)
         self.assertContains(self.client.get("/admin/admin/logentry/"), "Nur")
         self.assertEqual(self.client.get("/admin/admin/logentry/add/").status_code, 403)
         self.assertEqual(self.client.post(f"/admin/admin/logentry/{entry.pk}/delete/").status_code, 403)
