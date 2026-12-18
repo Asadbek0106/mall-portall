@@ -34,10 +34,11 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 | Rol | Kim | Asosiy ehtiyoj | MVP da |
 |---|---|---|---|
 | Xaridor | Markazga kelgan yoki kelmoqchi, asosan telefonda, ro'yxatdan o'tmaydi | Do'kon, qavat, aksiyani tez topish; do'kon bilan bog'lanish | Ha |
-| Admin / kontent-menejer | Markaz marketing xodimi | Do'kon, aksiya, kontentni kiritish va boshqarish; do'kon yuborganini tasdiqlash | Ha (bitta rol) |
-| Do'kon (ijarachi) | Do'kon egasi yoki menejeri | O'z tovari, narxi, aksiyasini o'zi yangilash | Yo'q (keyingi bosqich; MVP da admin kiritadi) |
+| Superadmin | Markaz IT/rahbar xodimi | Hamma narsa, rollar, foydalanuvchilar (dasturchi jadvali 2026-12-18) | Ha (1.3.0) |
+| Kontent-menejer | Markaz marketing xodimi | Do'kon, aksiya, kontentni kiritish; ijarachi o'zgarishlarini tasdiqlash; rollarsiz | Ha (1.3.0) |
+| Do'kon (ijarachi) | Do'kon egasi yoki menejeri | Faqat o'z do'koni: kontakt, tovar, narx, aksiya (admin kabineti va bot) | Ha (1.3.0) |
 | Rahbariyat | Direktor | Zamonaviy ko'rinish; keyin hisobotlar | Faqat natijani ko'radi |
-| Analitik | Hisobot ko'ruvchi | Kun/hafta/oy hisobotlari (TZ) | Yo'q |
+| Analitik | Hisobot ko'ruvchi | Faqat hisobotlarni ko'radi: kun/hafta/oy (TZ) | Ha (1.4.0) |
 
 ## 4. Foydalanish ssenariylari va qabul mezonlari
 | ID | Ssenariy (men ... sifatida ... chunki ...) | Qabul mezoni |
@@ -72,9 +73,9 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 | F14 | SEO asoslari: meta-teglar, sitemap, alohida URL har do'kon uchun | Should | TZ | — |
 | F15 | Foto galereya va dron video bo'limi | Could | O2, TZ | (Q2) |
 | F16 | Tovarlar katalogi: tovar, narx; narxni do'kon o'zi belgilaydi, yangi tovarni admin tasdiqlaydi | Later | O1, O2, DEV | U8, U9 |
-| F17 | Ijarachi kabineti (do'kon faqat o'z ma'lumotini o'zgartiradi) | Later | O2, TZ | U9 |
-| F18 | Telegram bot (qidiruv, aksiya, xarita, aloqa, til) va Mini App | Later | O2, TZ | — |
-| F19 | Analitika va KPI hisobotlari | Later | TZ | — |
+| F17 | Ijarachi kabineti (do'kon faqat o'z ma'lumotini o'zgartiradi) — admin panel ichida, rollar bilan | Must (dasturchi 2026-12-18) | O2, TZ 5 | U9 |
+| F18 | Telegram bot (qidiruv, aksiya, xarita, aloqa, til) va Mini App | Must (bot va Mini App xaridor qismi, 2026-12-17 dasturchi qarori; TZ 3, 4, 6) | O2, TZ | U8, U9 |
+| F19 | Analitika va KPI hisobotlari (qidiruv, kartochka, aloqa, aksiya; kun/hafta/oy) | Must (dasturchi 2026-12-18) | TZ 3, 8 | — |
 | F20 | 3D do'kon tanlash konsepti (sintetik demo, `/3d`): majmua → bino → qavat → do'kon, ro'yxat fallback bilan. **Taklif**, buyurtmachi talabi emas | Could | DEV | U3, U4 |
 
 ## 6. Nofunksional talablar
@@ -119,7 +120,8 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 | Do'kon | nom, kategoriyalar, zona, tavsif, tovar turlari, telefon, Telegram, ish vaqti, foto, holat | Bitta do'kon bir nechta kategoriyada bo'lishi mumkin (ASSUMPTION) |
 | Aksiya | sarlavha, shart, boshlanish va tugash sanasi, do'kon yoki markaz, banner | Holat sanadan hisoblanadi |
 | Tovar (Later) | nom, narx, do'kon, holat | Narxni do'kon belgilaydi |
-| Admin foydalanuvchi | login, rol | MVP: bitta rol |
+| Admin foydalanuvchi | login, rol (Superadmin, Kontent-menejer, Analitik, Ijarachi), ijarachi uchun do'kon | 1.3.0 |
+| Hodisa (analitika) | turi, kanal, til, do'kon, qidiruv so'zi, natijalar soni, aloqa turi, vaqt | Shaxsiy ma'lumot yo'q |
 | Jurnal yozuvi | kim, qachon, nima o'zgardi | O'chirilmaydi |
 
 ## 10. Biznes qoidalar
@@ -164,3 +166,45 @@ Batafsil: `ARCHITECTURE.md`, `decisions.md`. Dasturchi Python backend dasturchi 
 - **Aksiya:** markaz yoki do'kon e'lon qilgan muddatli chegirma yoki taklif.
 - **Ijarachi / do'kon:** markazda joy ijaraga olgan biznes.
 - **Demo ma'lumot:** o'ylab topilgan, haqiqiy bo'lmagan ma'lumot.
+
+## 16. Xodimlar admin paneli (`admin/`, reja 2026-12-18)
+
+Manba: dasturchi topshirig'i 2026-12-18 (modullar 1–10, rollar, xavfsizlik), TZ 3, 5, 6, 7, 8, dasturchi rollar jadvali 2026-12-18. Haqiqiy xodimlar bilan intervyu o'tkazilmagan: quyidagi vazifalar hujjatlardan olingan, qolgani **ASSUMPTION**.
+
+### 16.1 Rollar bo'yicha vazifalar (jobs-to-be-done)
+
+| Rol | Vaziyat → vazifa → natija | Manba |
+|---|---|---|
+| Superadmin | Yangi xodim kelganda → unga akkaunt va rol beraman → u faqat o'z ishini ko'radi | Rollar jadvali ("rollar, foydalanuvchilar"); TZ 5 |
+| Superadmin | Xodim ketganda yoki telefoni yo'qolganda → akkauntni o'chiraman, 2FA ni qayta o'rnataman → eski kirish ishlamaydi | TZ 7 (2FA); A8 |
+| Superadmin | Xato ma'lumot chiqqanda → kim, qachon, nimani o'zgartirganini ko'raman → sababini topaman | Topshiriq 10-modul; TZ 7 (audit) |
+| Kontent-menejer | Do'kon ochilganda yoki o'zgarganda → kartochkani to'ldiraman va xaritadagi zonaga bog'layman → xaridor to'g'ri joyni topadi | TZ 3 (kartochka admin tahrirlaydi), TZ 6 (zona ↔ store_id); KPI: kontenti to'liq do'konlar |
+| Kontent-menejer | Yangi qavat rejasi kelganda → SVG ni yuklayman va zonalarni do'konlarga bog'layman → xarita yangilanadi | Topshiriq 3-modul; TZ 6 |
+| Kontent-menejer | Aksiya boshlanganda → muddat, shart, do'kon, banner kiritaman → muddati o'tgach o'zi o'chadi | TZ 3 (aksiyalar: muddat, avtomatik yakunlash) |
+| Kontent-menejer | Ijarachi Telegramdan o'zgarish yuborganda → eski va yangi qiymatni solishtiraman, tasdiqlayman yoki sabab bilan rad etaman → tasdiqlanmagan narsa chiqmaydi | TZ 5; topshiriq 5-modul |
+| Kontent-menejer | Yangi ijarachi kelganda → do'konga bir martalik taklif havolasini beraman; ketganda bog'lanishni uzaman | Topshiriq 7-modul; TZ 5 |
+| Kontent-menejer | Markaz ma'lumoti, banner yoki video o'zgarganda → kontent sahifasida yangilayman | Topshiriq 6-modul; TZ 1 (dron video) |
+| Analitik | Har hafta marketingga, har oy direktorga → davr bo'yicha grafik va CSV olaman → hisobot tayyorlayman | TZ 8 (haftalik, oylik hisobot); topshiriq 9-modul |
+| Analitik | Qidiruv natija bermasa → topilmagan so'zlarni ko'raman → kontent-menejerga aytaman | TZ 8 (muvaffaqiyatli qidiruv ulushi) |
+| Ijarachi (panelga kirmaydi) | Narx, tovar, aksiya o'zgarganda → Telegram botdan yuboraman → tasdiqdan keyin chiqadi | Topshiriq; TZ 5 |
+
+Har kuni ishlatiladi (topshiriq: "kun bo'yi"): eng ko'p takrorlanadigan ishlar — moderatsiya, do'kon va aksiyani tahrirlash. Ular menyuda birinchi turadi va dashboardda kutayotganlar soni ko'rinadi.
+
+### 16.2 Qabul mezonlari (qisqa)
+- Har rol faqat 16.1 dagi ruxsatli bo'limlarni ko'radi; ruxsatsiz API so'rov 403 qaytaradi (menyu yashirilgani yetarli emas — test bilan tekshiriladi).
+- Parol to'g'ri, lekin TOTP kodi yo'q bo'lsa — hech qaysi `/api/admin/` ma'lumoti berilmaydi.
+- Har yozish amalidan keyin audit jurnalida eski → yangi qiymat bor.
+- Hamma matn o'zbek va rus tilida; 360 px telefonda gorizontal skroll yo'q; WCAG 2.1 AA.
+
+### 16.3 ASSUMPTION (javob kelguncha shunday qilinadi)
+| # | Taxmin | Nega |
+|---|---|---|
+| A1 | 2FA panelga kiradigan hamma xodim uchun majburiy (OPEN_QUESTIONS #47) | TZ 7 "adminlar uchun 2FA"; rollar ichida ajratilmagan |
+| A2 | Ijarachi panelga kira olmaydi. **Hal qilindi 2026-12-18 (dasturchi, #44/#45):** ijarachi Telegram Mini App'ga o'tadi; Django admin'dagi kabineti Mini App tayyor bo'lguncha qoladi; Django `/admin/` oxirida faqat superadmin uchun (2FA bilan) | Dasturchi javobi |
+| A3 | Dashboard kartalari rolga qarab: analitik — ko'rsatkichlar; kontent-menejer — moderatsiya kutayotganlar va faol aksiyalar (qidiruv/bosish raqamlarisiz) | Rollar jadvali: kontent-menejer hisobot ko'rmaydi |
+| A4 | Audit jurnalini superadmin va kontent-menejer ko'radi (kontent-menejerda bugun `view_logentry` bor); analitik ko'rmaydi (#42) | Rollar jadvali |
+| A5 | Auditda IP manzil saqlanmaydi | Shaxsiy ma'lumotni kam saqlash; buyurtmachi xohlasa qo'shiladi (OPEN_QUESTIONS #50) |
+| A6 | Til URL prefiksi bilan (`/uz`, `/ru`) — ommaviy sayt kabi | Mavjud kod va testlardan qayta foydalanish |
+| A7 | Sessiya 8 soat harakatsizlikdan keyin tugaydi | "Kun bo'yi ishlatiladi"; OPEN_QUESTIONS #50 |
+| A8 | Foydalanuvchi o'chirilmaydi, faqat nofaol qilinadi (audit va tarix saqlanadi) | TZ 5: tarix saqlanadi |
+| A9 | Demo ma'lumot mavjud `seed_demo` dan; admin ekranlarida "DEMO" belgisi | Topshiriq: "soxta ma'lumotni aniq belgila" |

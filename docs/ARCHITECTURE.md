@@ -24,7 +24,7 @@ Asosiy g'oya: **xaridorning brauzeri backend ga murojaat qilmaydi.** Next.js sah
 | Database | PostgreSQL (Neon) | 2026-12-15 Next.js + Vercel/Railway/Neon |
 | Xarita | Inline SVG + svg-pan-zoom | Stage 3 da qaror |
 | Hosting | Vercel (frontend), Railway (backend), Neon (baza) | 2026-12-15 Next.js + Vercel/Railway/Neon |
-| Auth | Django admin: login + parol (2FA keyingi bosqich) | 2026-12-15 Admin auth |
+| Auth | Django admin: login + parol; rollar Django guruhlari (`accounts/roles.py`, 2026-12-18); 2FA keyingi bosqich | 2026-12-15 Admin auth; 2026-12-18 Roles |
 | Rendering | Server render + ISR (qayta tekshirish va tegishli o'zgarishda yangilash) | 2026-12-15 ISR |
 | Dizayn | Yo'nalish A (premium issiq), to'qlashtirilgan palitra, 8-bo'lim | 2026-12-15 Design direction A |
 
@@ -89,6 +89,143 @@ Qoidalar:
 - `MALL_INFO` bitta yozuv (markaz ish vaqti, manzil, aloqa).
 - Jurnal: avval Django admin ning o'z `LogEntry` si (kim, qachon, nima). Kerak bo'lsa `django-simple-history` (TEKSHIRILADI, Stage 5).
 - Keyingi bosqich (hozir yo'q): `Product`, ijarachi foydalanuvchi va rollar (PRD F16, F17).
+
+### 3.1 Rollar, ijarachi kabineti, analitika (1.3.0–1.4.0)
+
+| Rol | Qanday | Ko'radi / o'zgartiradi |
+|---|---|---|
+| Superadmin | `User.is_superuser` | Hammasi, foydalanuvchilar, rollar |
+| Kontent-menejer | guruh | catalog, promotions, mallinfo, tasdiqlash (`bot.Submission`), ijarachi kodlari, jurnal (faqat ko'rish) |
+| Analitik | guruh | `analytics.Report` (Hisobotlar sahifasi) |
+| Ijarachi | guruh + `accounts.TenantAccount(user, store)` | proxy modellar `MyStore`, `MyProduct`, `MyPromotion`, `MyRequest`: faqat o'z do'koni |
+| Tashrif buyuruvchi | akkaunt yo'q | ochiq sayt va API |
+
+```mermaid
+flowchart LR
+  T[Ijarachi: admin kabineti yoki bot] -->|Submission pending| S[(bot.Submission)]
+  T -->|narx: darhol, APPLIED| P[(Product)]
+  S -->|Kontent-menejer: Tasdiqlash| R[review.approve]
+  R --> P & PR[(Promotion)] & ST[(Store kontaktlari)]
+  B[Brauzer] -->|/api/events| N[Next.js route, 60/min] -->|/api/events| D[(analytics.Event)]
+  BOT[Bot qidiruv/kartochka] --> D
+  D --> REP[Hisobotlar: kun/hafta/oy]
+```
+
+### 3.2 Xodimlar admin paneli `admin/` (reja, 2026-12-18; Stage 10–15)
+
+Manba: dasturchi topshirig'i 2026-12-18 ("ALOHIDA admin panel frontend'i"), TZ 3, 5, 6, 7, 8. Joylashuv qarori: `docs/decisions.md` (APPROVED, alohida ilova). Belgilar: **BOR** — kodda bor; **YO'Q** — qo'shiladi; **ASSUMPTION** — `docs/PRD.md` §16 va `OPEN_QUESTIONS` da.
+
+**Komponentlar**
+
+```mermaid
+flowchart LR
+  U[Xodim brauzeri<br/>superadmin, kontent-menejer, analitik] -->|HTML, /api/admin/*| A[admin/ Next.js<br/>port 3001]
+  A -->|rewrite /api/admin/* — o'sha origin, cookie o'tadi| D[Django + DRF<br/>backend/]
+  D --> DB[(PostgreSQL)]
+  D --> F[(Fayllar: lokal volume / S3-mos saqlash)]
+  T[Ijarachi: Telegram bot] -->|Submission| D
+  W[Ommaviy sayt frontend/] -->|GET /api/*| D
+  W -->|reja SVG, rasmlar URL| F
+```
+
+- Brauzer faqat `admin/` manzilini ko'radi. Next.js `rewrites` `/api/admin/*` ni Django ga uzatadi, shuning uchun Django ning `sessionid` (httpOnly) va `csrftoken` cookie'lari birinchi tomon cookie'si; CORS va localStorage'dagi token yo'q (topshiriq talabi).
+- Ruxsat faqat Django da tekshiriladi (topshiriq). `admin/` `GET /api/admin/me` dagi ruxsatlar bo'yicha faqat menyu va tugmalarni yashiradi.
+- Ijarachi panelga kirmaydi (topshiriq): API `is_staff` va Ijarachi guruhida emasligini talab qiladi. Django admin'dagi ijarachi kabineti taqdiri — OPEN_QUESTIONS #44.
+
+**Kirish oqimi (login + parol + TOTP)**
+
+```mermaid
+sequenceDiagram
+  participant B as Brauzer (admin/)
+  participant D as Django
+  B->>D: GET /api/admin/auth/csrf (csrftoken cookie)
+  B->>D: POST /auth/login {username, password} + X-CSRFToken
+  D-->>B: 200 {otp: "required" | "setup"} — sessiya bor, lekin tasdiqlanmagan
+  alt 2FA hali ulanmagan
+    B->>D: GET /auth/otp/setup → QR (otpauth:// URI)
+    B->>D: POST /auth/otp/confirm {code} → 10 ta tiklash kodi (bir marta ko'rsatiladi)
+  else ulangan
+    B->>D: POST /auth/otp/verify {code yoki tiklash kodi}
+  end
+  D-->>B: 200, sessiya OTP bilan tasdiqlangan (django-otp: request.user.is_verified())
+  B->>D: boshqa /api/admin/* — IsStaffVerified + rol ruxsati
+```
+
+- Kutubxona: `django-otp` 1.8.1 (TOTP va tiklash kodlari uchun `StaticDevice`), QR uchun `qrcode` 8.3.1 (`docs/RESEARCH.md` §10).
+- Login va OTP so'rovlari mavjud cheklov bilan (10 urinish / 15 daqiqa / IP, `config/ratelimit.py` kengaytiriladi). Login CSRF bilan himoyalanadi (DRF hujjati).
+- Cookie: `HttpOnly` (sessiya), `Secure` (production'da allaqachon yoqilgan), `SameSite=Lax` (Django standarti). Sessiya muddati — ASSUMPTION A7.
+
+**Sahifalar xaritasi** (`admin/app/[lang]/...`, `uz` asosiy, `ru`; ASSUMPTION A6)
+
+| Yo'l | Modul (topshiriq) | Kim ko'radi |
+|---|---|---|
+| `/login`, `/login/otp`, `/login/setup` | Kirish, 2FA | hamma xodim |
+| `/` | 1. Dashboard | hamma; har kim faqat o'z kartalarini (A3) |
+| `/stores`, `/stores/new`, `/stores/[id]` | 2. Do'konlar | superadmin, kontent-menejer |
+| `/floors`, `/floors/[id]` | 3. Qavatlar va xarita (SVG yuklash, zona ↔ do'kon, ko'rish) | superadmin, kontent-menejer |
+| `/promotions`, `/promotions/new`, `/promotions/[id]` | 4. Aksiyalar | superadmin, kontent-menejer |
+| `/moderation`, `/moderation/[id]` | 5. Moderatsiya (eski ↔ yangi) | superadmin, kontent-menejer |
+| `/content` | 6. Kontent (biz haqimizda, manzil, ish vaqti, bannerlar, video) | superadmin, kontent-menejer |
+| `/tenants` | 7. Ijarachilar (taklif havolasi, bog'langanlar) | superadmin, kontent-menejer |
+| `/users`, `/users/[id]` | 8. Foydalanuvchilar va rollar | faqat superadmin |
+| `/analytics` | 9. Analitika (grafik, CSV) | superadmin, analitik |
+| `/audit` | 10. Audit jurnali | superadmin, kontent-menejer (A4) |
+| `/account` | Parol, 2FA, tiklash kodlari | hamma xodim |
+
+**API ro'yxati**
+
+BOR (o'zgarmaydi): `GET /health`, `GET /api/floors`, `/api/categories`, `/api/stores`, `/api/stores/<slug>`, `/api/promotions` (faqat faol), `/api/mall`; `POST /api/events`; `POST /api/telegram/webhook`, `/api/telegram/miniapp`; `/api/schema/`, `/api/docs/`. Logika: `bot/review.py` (approve/reject), `analytics/reports.py` (hisobot), `catalog/content.py` (to'liqlik), `accounts/roles.py` (rollar).
+
+BOR 2026-12-18 dan (Stage 12, kod: `backend/adminapi/`, `backend/audit/`; hammasi `/api/admin/`, sessiya + CSRF + OTP + rol). Farqlar quyida "Stage 12 natijasi" da:
+
+| Guruh | Endpoint'lar | Ruxsat |
+|---|---|---|
+| Auth | `GET auth/csrf`, `POST auth/login`, `POST auth/logout`, `GET auth/otp/setup`, `POST auth/otp/confirm`, `POST auth/otp/verify`, `POST auth/password`, `POST auth/recovery-codes` | login'dan oldin / o'zi |
+| Men | `GET me` (ism, rol, ruxsatlar ro'yxati) | xodim |
+| Dashboard | `GET dashboard?period=` | rolga qarab kartalar |
+| Do'konlar | `GET/POST stores` (filtr: qavat, kategoriya, holat, q; sahifalash), `GET/PATCH/DELETE stores/{id}`, `POST/DELETE stores/{id}/photos` | catalog.*_store |
+| Ma'lumotnomalar | `GET buildings`, `GET/POST/PATCH categories` | catalog |
+| Qavatlar | `GET/POST floors`, `PATCH floors/{id}`, `POST floors/{id}/plan` (SVG, tozalanadi), `GET floors/{id}/zones`, `POST zones`, `PATCH zones/{id}` (do'kon bog'lash) | catalog.*_floor, *_zone |
+| Aksiyalar | `GET/POST promotions` (holat: faol, boshlanmagan, tugagan, yashirin), `GET/PATCH/DELETE promotions/{id}`, `POST promotions/{id}/banner` | promotions.* |
+| Moderatsiya | `GET submissions?status=&kind=&store=`, `GET submissions/{id}` (eski va yangi), `POST submissions/{id}/approve`, `POST submissions/{id}/reject {reason}` | bot.change_submission |
+| Kontent | `GET/PATCH mall`, `GET/POST banners`, `PATCH/DELETE banners/{id}`, `POST banners/{id}/image` | mallinfo, yangi banner modeli |
+| Ijarachilar | `GET/POST invites` (javobda t.me havola), `DELETE invites/{id}`, `GET tenants` (bog'langan bot foydalanuvchilari), `POST tenants/{id}/unlink` | bot.*_tenantinvite, change_botuser |
+| Foydalanuvchilar | `GET/POST users`, `PATCH users/{id}` (rol, faol), `POST users/{id}/reset-2fa`, `POST users/{id}/logout-all` | faqat superadmin |
+| Analitika | `GET analytics?period=&channel=`, `GET analytics.csv?...` | analytics.view_report |
+| Audit | `GET audit?user=&from=&to=&object_type=&object_id=` | A4 |
+
+**Yangi yoki o'zgaradigan modellar** (mavjudlari buzilmaydi: faqat yangi jadval yoki `null=True`/`blank=True` maydon)
+
+| Model | Nima | Nega |
+|---|---|---|
+| `audit.AuditEntry` | kim, qachon, amal (create/update/delete/approve/reject/login...), obyekt turi va id, nomi, `changes` JSON `{maydon: [eski, yangi]}` | Topshiriq: "kim, qachon, nima, eski → yangi". Django `LogEntry` eski qiymatni saqlamaydi. IP saqlanadimi — A5 |
+| `bot.Submission.before` | yuborilgan paytdagi eski qiymatlar (JSON, null) | Moderatsiyada eski ↔ yangi; eski yozuvlar uchun joriy qiymat ko'rsatiladi |
+| `catalog.StorePhoto` | do'kon, fayl, tartib | Topshiriq: "rasmlar" (ko'plik); `Store.photo_url` saqlanadi |
+| `catalog.Floor.plan` | yuklangan SVG fayl (null) | Hozir `svg_file` — `frontend/public/maps` dagi fayl nomi; yuklangan reja bo'lsa sayt shuni oladi |
+| `promotions.Promotion.banner` | yuklangan rasm (null) | `banner_url` matn sifatida qoladi |
+| `mallinfo.MallInfo.about`, `video_url` | biz haqimizda (uz/ru), video havolasi | Topshiriq 6-modul; video fayl yoki havola — OPEN_QUESTIONS #48 |
+| `mallinfo.HomeBanner` | sarlavha uz/ru, rasm, havola, tartib, muddat, holat | Topshiriq 6-modul, TZ 3 "bosh sahifa: banner" |
+
+**Fayl yuklash xavfsizligi**: rasm — Pillow bilan ochib qayta saqlash (tur va o'lcham cheklovi); SVG — XML'ni tashqi entity'siz o'qish (`defusedxml`) va ruxsat etilgan element/atribut ro'yxati bo'yicha qayta qurish (`script`, `foreignObject`, `on*`, tashqi `href` olib tashlanadi). Saqlash joyi — OPEN_QUESTIONS #46, `docs/RESEARCH.md` §10.
+
+**Audit qanday yoziladi**: `/api/admin/` dagi har yozish amali bitta servis funksiyasi orqali (`audit.record(user, action, obj, before, after)`), ma'lumot o'zgarishi bilan bitta tranzaksiyada. Login, logout, 2FA o'zgarishi ham yoziladi. Jurnal faqat o'qiladi, o'chirilmaydi.
+
+**Stage 12 natijasi (2026-12-18)** — rejadan farqlari va aniqlashtirishlar:
+
+- Ilovalar: `adminapi` (view, serializer, ruxsat, fayl tozalash) va `audit` (`AuditEntry`, `services.record/snapshot/diff`). Ommaviy API o'zgarmadi.
+- Tarjima maydonlari admin API'da haqiqiy ustunlar bilan: `name_uz`, `name_ru` (ommaviy API'dagi `{"uz", "ru"}` emas): forma ikkala tilni tahrirlaydi. Bo'sh tarjima bazada `null`.
+- Qo'shimcha amallar o'z ruxsatini so'raydi (`action_permissions`): tasdiqlash/rad etish — `bot.change_submission`, ijarachini uzish — `bot.change_botuser`, rasm — `catalog.change_store`, reja — `catalog.change_floor`, zona ↔ do'kon — `catalog.change_zone` + `change_store`, banner — `promotions.change_promotion`. Bosh sahifa bannerlari — `mallinfo.*_mallinfo` (roles.py o'zgarmaydi). Audit — `admin.view_logentry` (A4).
+- Zona ↔ do'kon: `POST zones/{id}/store {"store": id | null}` (rejadagi `PATCH zones/{id}` o'rniga: bog'lash ikki obyektni o'zgartiradi, alohida amal aniqroq).
+- Ijarachi taklifi javobida `command: "/ijarachi KOD"` — bot bugun shuni qabul qiladi; t.me deep link — #49 ochiq.
+- Dashboard davri: `day` — bugun, `week` — bugun va oldingi 6 kun, `month` — bugun va oldingi 29 kun (Toshkent vaqti).
+- Fayl cheklovlari: rasm JPG/PNG/WebP, ≤ 5 MB, ≤ 25 mln piksel, Pillow bilan qayta saqlanadi (EXIF yo'q), nom tasodifiy; SVG ≤ 1 MB, DTD/entity rad etiladi, ruxsat ro'yxati: `uploads.py`. Javobda rejadagi zona shakllari va bazadagi zonalar farqi.
+- Kirish: parol bosqichidan keyin faqat `me`, `logout`, `otp/*` ochiq; 2FA ulangan bo'lsa `otp/setup` 409 (o'g'irlangan parol ikkinchi ilova qo'sha olmaydi; qayta ulash — superadmin `reset-2fa`). Noto'g'ri kodlarga django-otp o'zi kechikish qo'yadi.
+- Sessiya: `SESSION_COOKIE_AGE` 8 soat, har so'rovda uzayadi (A7) — Django `/admin/` ga ham tegishli.
+- Rol yoki faollik o'zgarsa yoki 2FA qayta o'rnatilsa — foydalanuvchining hamma sessiyalari o'chiriladi. Superadmin o'z rolini o'zgartira yoki o'zini o'chira olmaydi.
+- CSV: UTF-8 BOM (Excel uchun), formula bilan boshlanadigan katak `'` bilan.
+- Django `/admin/` bu bosqichda o'zgarmadi (dasturchi: har rolning kirishi yangi joyi tayyor bo'lgach yopiladi) — Stage 13 va Mini App bosqichi.
+
+**O'sish bilan qayta ko'riladi**: hodisalar jadvali juda o'ssa — kunlik yig'ma jadval; xodimlar ko'paysa — rollar UI orqali emas, kodda qoladi (`accounts/roles.py`).
 
 ## 4. Asosiy oqimlar
 **Xaridor do'kon qidiradi va xaritada ko'radi**
@@ -196,3 +333,29 @@ Do'kon holati: "Ochiq" = success, "Hozir yopiq" = warning, "Vaqtincha yopiq" = d
 | **Tadbir kartasi** (keyingi bosqich, TZ: "tadbirlar taqvimi") | Chapda 56px sana bloki (kun katta, oy kichik; secondary), o'ngda nom, vaqt, joy (qavat), "Xaritada" | O'tgan tadbir ko'rinmaydi (aksiya qoidasi kabi). Sana `<time datetime>` bilan | — (hali yo'q) |
 | **Sidebar** | Kompyuterda 280px chap panel (xarita: qavatlar va do'konlar ro'yxati; katalog: filtrlar). Telefonda pastdan chiquvchi panel yoki filtr bloki | Surface fon, chegara o'ngda; telefonda `--shadow-lg`, `--z-overlay`, Esc va "Yopish" tugmasi, fokus ichida qoladi | `.map-layout` (qisman) |
 | **Header** | Chapda brend (serif) + "Savdo markazi", o'ngda UZ/RU; ostida menyu | Balandlik 64, surface fon, pastki chegara; joriy sahifa `aria-current` + tagi chizilgan. Telefonda menyu 2 qatorga o'raladi, skroll yo'q | `.site-header`, `.header-nav`, `.lang-switch` |
+
+### 8.3 Admin dizayn tizimi (`admin/`, Stage 11, 2026-12-18)
+
+Namuna sahifasi: http://localhost:3001/uz/design-system (DEMO ma'lumot `seed_demo` dan, sahifada belgilangan).
+
+| Qatlam | Fayl | Qoida |
+|---|---|---|
+| Brend | `admin/app/brand-tokens.css` | `frontend/app/tokens.css` ning aynan nusxasi; `admin/lib/tokens.test.ts` farq bo'lsa yiqiladi |
+| Admin | `admin/app/admin.css` (`:root` boshi) | Zichlik: boshqaruv 36 px sichqoncha bilan, 44 px sensorli ekranda (`pointer: coarse`), matn 15 px; yangi ranglar faqat `color-mix()` bilan brend tokenlaridan (yangi hex yo'q) |
+| Mavzu | `lib/theme.ts` | Yorug' / qorong'i / tizim bo'yicha; tanlov `localStorage` da (sir emas), birinchi chizishdan oldin `<head>` skripti |
+| Holat | `lib/status.ts` | Har holatning rangi bitta joyda: kutilmoqda — warning, rad etilgan — danger, tasdiqsiz kuchga kirgan — info, aksiya holati sanadan (`promotions.active()` bilan bir xil) |
+
+| Komponent | Fayl | Holatlar va a11y |
+|---|---|---|
+| Button | `components/ui/Button.tsx` | primary, secondary, ghost, danger; sm; loading (spinner, ikkinchi bosish bloklanadi), disabled |
+| Badge | `ui/Badge.tsx` | 6 ton; nuqta + so'z (faqat rang emas, WCAG 1.4.1) |
+| TextField, SelectField, TextArea, Checkbox | `ui/Field.tsx` | label `for`, majburiy belgisi, hint va xato `aria-describedby`, `aria-invalid`, xato `role="alert"` |
+| FilterBar | `ui/FilterBar.tsx` | `<form role="search">`, Enter qidiradi, "Filtrni tozalash" faqat filtr bo'lsa |
+| DataTable | `ui/DataTable.tsx` | `<caption>`, `th scope="col"`, `aria-sort`, yuklanishda skeleton qatorlar, bo'sh holat, ≤640 px da qator kartaga aylanadi (`data-label`) |
+| Pagination | `ui/Pagination.tsx` | `nav` + `aria-current="page"`, "1–20 / 134" `aria-live` |
+| Modal | `ui/Modal.tsx` | native `<dialog>`: fokus ichida, Esc yopadi, fokus ochgan tugmaga qaytadi; tasdiqlashda fokus "Bekor qilish" da |
+| Toast | `ui/Toast.tsx` | muvaffaqiyat `role="status"` 5 s; xato `role="alert"`, o'zi yopilmaydi; ekranda ko'pi bilan 3 ta |
+| EmptyState, Loading, Skeleton | `ui/EmptyState.tsx`, `ui/Loading.tsx` | nima bo'ldi + nima qilish; `role="status"`; harakat kamaytirilsa animatsiya yo'q |
+
+Kontrast: `lib/tokens.test.ts` ikkala mavzuda 15 juft matn/fon (≥ 4.5:1) va input chegarasini (≥ 3:1) CSS qiymatlaridan hisoblaydi.
+

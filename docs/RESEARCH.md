@@ -111,3 +111,65 @@ Qo'shimcha faktlar:
 7. Xarajat/limit: Vercel Hobby shartlari (OPEN_QUESTIONS #19) va Railway bepul reja (#20) hali noaniq.
 
 **Tekshirilmagan (Faza 3 dan oldin):** Next.js va i18n kutubxonalari, Next.js ni Vercel da ishga tushirish limitlari, Railway da Python hosting tafsilotlari.
+
+
+## 9. Telegram bot (2026-12-17)
+
+**Faktlar (manba, tekshirilgan sana 2026-12-17):**
+- Bot API ning eng oxirgi topilgan versiyasi 10.3 (2026-08-24); botlar oddiy HTTPS so'rovlar bilan ishlaydi (`sendMessage`, `getUpdates`, `setWebhook` ...). Manba: [Bot API changelog](https://core.telegram.org/bots/api-changelog), [Bot API](https://core.telegram.org/bots/api).
+- `setWebhook` ga `secret_token` (1–256 belgi, `A-Z a-z 0-9 _ -`) berilsa, Telegram har so'rovda uni `X-Telegram-Bot-Api-Secret-Token` sarlavhasida yuboradi; tokensiz webhook manzilini topgan har kim so'rov yubora oladi. Manba: [Hookdeck: Telegram webhooks](https://hookdeck.com/webhooks/platforms/guide-to-telegram-webhooks-features-and-best-practices).
+- aiogram 3 va python-telegram-bot (v20+) to'liq asinxron (asyncio); pyTelegramBotAPI (telebot) sinxron rejimga ega, oxirgi topilgan reliz 4.29.1 (2025-09-03). Manba: [libhunt taqqoslash](https://www.libhunt.com/compare-aiogram-vs-python-telegram-bot), [lyz-code: Python Telegram](https://lyz-code.github.io/blue-book/python-telegram), [ecosyste.ms: pyTelegramBotAPI](https://packages.ecosyste.ms/api/v1/registries/pypi.org/packages/pytelegrambotapi).
+
+**Taqqoslash:**
+
+| Variant | Afzalligi | Kamchiligi |
+|---|---|---|
+| O'z kichik klientimiz (stdlib `urllib`) + Django view | Yangi paket yo'q; sinxron Django bilan bir xil; handlerlar oddiy funksiya, tokensiz test qilinadi; webhook Django ichida | Bot API ning faqat kerakli ~8 metodini o'zimiz yozamiz |
+| pyTelegramBotAPI | Sinxron, oson boshlash | Qo'shimcha paket; o'z holat (state) mexanizmi, Django bazasidagi holat bilan ikki joy |
+| aiogram 3 / python-telegram-bot | Katta imkoniyatlar, FSM | Asinxron: sinxron Django view va ORM bilan ko'prik kerak |
+
+**Mening tavsiyam (fikr):** o'z kichik klientimiz. Botga ~8 metod kerak, hammasi bir HTTPS so'rov; mantiq (qidiruv, kartochka, ijarachi tasdig'i) baribir Django modellari ustida. Bot katta bo'lsa (to'lov, guruhlar, ko'p holatli dialoglar) aiogram ga o'tish qayta ko'riladi.
+
+**Tekshirilmagan:** Docker ichidan `api.telegram.org` ga ulanish (Lighthouse uchun internet yo'q edi); real token bilan sinov dasturchi tokeni qo'ygandan keyin.
+
+### 9.1 Telegram Mini App (2026-12-17)
+**Faktlar** ([Mini Apps docs](https://core.telegram.org/bots/webapps), [Bot API: setChatMenuButton, WebAppInfo](https://core.telegram.org/bots/api#setchatmenubutton)):
+- SDK: `https://telegram.org/js/telegram-web-app.js`; `window.Telegram.WebApp` da `initData` (serverda tekshirish uchun), `initDataUnsafe` ("ishonmang"), `ready()`, `expand()`, `BackButton` (6.1+), `setHeaderColor`/`setBackgroundColor` (6.1+, istalgan rang 6.9+), `openLink`, `openTelegramLink`, `isVersionAtLeast`.
+- initData tekshiruvi: `secret_key = HMAC_SHA256(key="WebAppData", msg=bot_token)`; `hash` dan boshqa barcha maydonlar alifbo tartibida `key=value`, `\n` bilan; `hex(HMAC_SHA256(key=secret_key, msg=data_check_string)) == hash`; `auth_date` bilan eskirgan ma'lumotni rad etish tavsiya etiladi. Uchinchi tomon uchun alohida Ed25519 `signature` tekshiruvi bor (bizga kerak emas, bizda token bor).
+- Ishga tushirish: inline `web_app` tugmasi (faqat shaxsiy chat), menyu tugmasi (`setChatMenuButton` + `MenuButtonWebApp {type: "web_app", text, web_app: {url}}`), oddiy klaviatura tugmasi. `WebAppInfo.url` — HTTPS manzil.
+- 2026-07-20 dan Mini App metodlari asl Mini App domenidan boshqa domenlarda bloklanadi (BotFather da o'chirish mumkin). Bizda Mini App va sayt bitta domen.
+**Tekshirilmagan:** haqiqiy Telegram ilovasida (Android/iOS/Desktop) ochish — ochiq HTTPS manzil (deploy) kerak; `tel:` havolasi (OPEN_QUESTIONS #29).
+
+## 10. Xodimlar admin paneli (2026-12-18)
+
+Qanday qidirdim: har kutubxona versiyasini **PyPI/npm dan to'g'ridan-to'g'ri** (`pip index versions`, `npm view`) tekshirdim — qidiruv natijalaridagi versiyalar bir-biriga zid edi (masalan, pyotp uchun 2.9.0, 2.12.1, 2.12.2 — haqiqiysi 2.12.5). Rasmiy hujjatlarga (readthedocs, docs.railway.com, developers.cloudflare.com, django-rest-framework.org) ishondim, blog va forumlarni faqat qo'shimcha sifatida.
+
+### 10.1 Faktlar (tekshirilgan 2026-12-18)
+| Mavzu | Fakt | Manba |
+|---|---|---|
+| django-otp | Oxirgi versiya 1.8.1 (PyPI). Django 5.2 qo'llovi v1.6.0 dan (2025-04-02). 1.7.5 (2026-10-16): tasdiqlanmagan qurilma sessiyalarini bekor qilish | `pip index versions`; [changelog](https://django-otp-official.readthedocs.io/en/stable/changes.html), [CHANGES.rst](https://raw.githubusercontent.com/django-otp/django-otp/HEAD/CHANGES.rst) |
+| django-otp | `OTPMiddleware` auth middleware'dan keyin; `request.user.is_verified()` beradi; `StaticDevice` — bir martalik tiklash kodlari, ishlatilgach o'chadi | [middleware.py](https://github.com/django-otp/django-otp/blob/master/src/django_otp/middleware.py), [otp_static](https://django-otp-official.readthedocs.io/en/stable/_modules/django_otp/plugins/otp_static/models.html) |
+| pyotp | Oxirgi 2.12.5 (PyPI) — faqat TOTP hisoblash, model va sessiya yo'q | `pip index versions`; [PyPI](https://pypi.org/project/pyotp) |
+| qrcode | 8.3.1 (PyPI) — QR rasmini serverda yasash | `pip index versions` |
+| DRF + sessiya | SessionAuthentication bilan "xavfli" so'rovlarga CSRF token kerak; login view doim CSRF bilan; JS `csrftoken` cookie'ni o'qib `X-CSRFToken` sarlavhasida yuboradi | [AJAX, CSRF & CORS](https://www.django-rest-framework.org/topics/ajax-csrf-cors/), [Authentication](https://www.django-rest-framework.org/api-guide/authentication/), [Testing](https://www.django-rest-framework.org/api-guide/testing/) |
+| Django CSRF | Origin/Referer tekshiriladi; proxy boshqa origin ko'rsatsa `CSRF_TRUSTED_ORIGINS` | [Settings](https://docs.djangoproject.com/en/6.1/ref/settings/) |
+| Railway disk | Konteyner diski vaqtinchalik (har deploy toza obraz); Volume deploydan keyin saqlanadi; hajm Free/Trial 0.5 GB, Hobby 5 GB, Pro 50 GB; volume bilan deployda qisqa uzilish | [Volumes](https://docs.railway.com/volumes/reference), [Backups](https://docs.railway.com/volumes/backups) |
+| Cloudflare R2 | Bepul: 10 GB-oy Standard, 1 mln Class A, 10 mln Class B; chiqish (egress) bepul; keyin $0.015/GB-oy | [R2 pricing](https://developers.cloudflare.com/r2/pricing) |
+| django-storages | 1.14.6 (PyPI) — S3-mos saqlash (R2 ham S3 API) uchun Django backend | `pip index versions` |
+| SVG xavfi | SVG ichida `script`, `on*` hodisalar, `foreignObject`, tashqi resurs va entity bo'lishi mumkin; yo'llar: SVG qabul qilmaslik, PNG ga aylantirish, yoki ruxsat ro'yxati bilan tozalash + xavfsiz sarlavhalar; parserda tashqi entity va DTD o'chiq | [ASVS 5 V1.3.4 sharhi](https://www.safeguard.sh/resources/blog/asvs-5-v1-3-4-sanitize-svg-uploads), [svg-xss](https://techearl.com/svg-xss), [Salesforce SVG allowlist](https://developer.salesforce.com/docs/platform/lwc/guide/security-lwsec-sanitize-svg.html) |
+| defusedxml | 0.7.1 (PyPI) — XML'ni entity hujumlarisiz o'qish | `pip index versions` |
+| Grafiklar | recharts 3.11.3, chart.js 4.6.3 (npm). Bitta chiziqli grafik (gzip, React'siz): Recharts ~119 kB, react-chartjs-2 ~55 kB (2026-11-18 o'lchov) | `npm view`; [o'lchov va taqqoslash](https://blog.logrocket.com/top-5-react-chart-libraries/), [recharts](https://github.com/recharts/recharts) |
+| Next.js | 16.5.3 (npm) — `frontend/` bilan bir xil major | `npm view next version` |
+
+### 10.2 Taqqoslash va tavsiya (mening fikrim)
+| Savol | Variantlar | Tavsiya | Nega |
+|---|---|---|---|
+| 2FA | django-otp (model, middleware, tiklash kodlari tayyor) / pyotp (faqat algoritm, qolganini o'zimiz) | **django-otp 1.8.1** | Sessiyani "tasdiqlangan" deb belgilash va tiklash kodlari — xavfsizlik kodi; o'zimiz yozganimizdan sinalgani yaxshi |
+| Fayl saqlash | Railway Volume (oddiy, lekin bitta xizmatga bog'langan, deployda uzilish) / Cloudflare R2 + django-storages (bepul 10 GB, egress bepul, sayt ham URL bilan oladi) | **Lokalda Docker volume; deploy uchun R2** (#46 javobigacha) | Sayt (Vercel) va backend (Railway) alohida: fayl ikkalasiga ham URL orqali kerak |
+| SVG reja | Qabul qilmaslik / PNG ga aylantirish / ruxsat ro'yxati bilan tozalash | **Tozalash** (defusedxml + o'zimizning ruxsat ro'yxati) | TZ 6: zonalar SVG poligon bo'lishi shart — PNG bo'lsa zona bosilmaydi |
+| Grafiklar | Recharts / Chart.js / o'zimiz SVG bilan | **Stage 13 da dataviz skill bo'yicha hal qilinadi**; kichik ehtiyoj (chiziq, ustun) uchun o'zimiz SVG yoki Chart.js | Admin ichki ilova — hajm muhim emas, lekin qo'shimcha paket kamroq bo'lsa yaxshi |
+
+### 10.3 Hali tekshirilmagan
+- django-otp 1.8.x changelog'ining o'zi (1.7.5 gacha o'qildi) — Stage 12 boshida o'qiladi.
+- Impeccable va frontend-design skill'lari bu sessiyada o'rnatilmagan; o'rniga design-system, design-critique, accessibility-review, ux-copy, dataviz ishlatiladi.
+- Haqiqiy xodimlar bilan intervyu yo'q (PRD §16): birinchi demo'dan keyin 2–3 xodimga moderatsiya va do'kon tahririni sinatish tavsiya qilinadi.

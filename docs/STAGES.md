@@ -115,7 +115,78 @@ Maqsad: sintetik 4 bino × 3 qavat majmuada majmua → bino → qavat → do'kon
 - [ ] Lighthouse mobil (deploydan keyin), haqiqiy Telegram Mini App ichida sinash; boyitilgan sahnani haqiqiy telefonda fps bilan o'lchash
 **Tayyor:** 360 px da 3D rejimda (A-3-04, yangi binoda B-3-04) va ro'yxat rejimida (C-2-02) do'kon topilib, aloqa tugmasi bosildi; gorizontal skroll yo'q; 45 frontend test o'tadi.
 
+## Stage 6 — Telegram bot (TZ 3, 4, 5, 7-bo'limlar; dasturchi talabi 2026-12-17) · 1.1.0
+**Maqsad:** sayt bilan bir bazadagi bot: xaridor do'kon va aksiyani topadi, saytdagi xaritaga o'tadi; ijarachi o'z mahsuloti va aksiyasini yuboradi, admin tasdiqlagach chiqadi. Token oxirida dasturchi tomonidan `.env` ga qo'yiladi.
+- [x] Menyu (TZ 4): Do'kon topish, Qavatlar xaritasi, Aksiyalar, Biz haqimizda, Manzil/ish vaqti, Bog'lanish, Til
+- [x] Qidiruv: nom, tovar, kategoriya; lotin va kirill o'zbekcha, ruscha, xatoga chidamli (sayt qidiruvining Python nusxasi, bir xil testlar)
+- [x] Do'kon kartasi: nom, kategoriya, bino va qavat, tovar turlari, ish vaqti, telefon, Telegram, rasm; "Xaritada ko'rish" va "Saytda ochish" tugmalari (TZ 8: botdan saytga o'tish testi)
+- [x] Aksiyalar: faqat faol (API bilan bir xil qoida), qaysi do'konniki
+- [x] Til: uz/ru, tanlov saqlanadi (faqat Telegram id va til, TZ 7)
+- [x] Ijarachi rejimi (TZ 4, 5): admin bergan bir martalik kod bilan do'konga bog'lanish; yangi mahsulot va aksiya, aksiyani tahrirlash → admin tasdig'i; narx va mavjudlik tasdiqsiz (PRD U9); faqat o'z do'koni; tarix saqlanadi
+- [x] Webhook (secret_token tekshiruvi, rate limit) + lokal `run_bot_polling` + `set_bot_webhook`
+- [x] Testlar tokensiz (28 test); README va DEPLOY da ishga tushirish
+- [ ] Real token bilan Telegramda sinov (dasturchi tokenni qo'ygach)
+**Tayyor:** barcha testlar o'tadi; token qo'yilgach dasturchi real Telegramda menyuning 7 bandini va ijarachi oqimini sinab ko'radi.
+
+## Stage 7 — Telegram Mini App (TZ 4, 6; dasturchi talabi 2026-12-17, doira: xaridor qismi) · 1.2.0
+**Maqsad:** sayt xaritasi, do'konlar va aksiyalar Telegram ichida ilova kabi ochiladi; Telegram ma'lumoti serverda tekshiriladi.
+- [x] Botdagi "Xaritada ko'rish" va bino tugmalari `web_app` (Mini App) bo'lib ochiladi; xabar maydoni chapidagi menyu tugmasi "📱 Mini App" (dasturchi skrinshoti A2; HTTPS SITE_URL bo'lsa; lokalda Cloudflare tunnel)
+- [x] SDK faqat Telegram ichida yuklanadi; ready, expand, Orqaga tugmasi, sarlavha va fon sayt ranglarida, t.me havolalari Telegram ichida
+- [x] initData imzosi Django da tekshiriladi (HMAC, 24 soat), til botdagi tanlovdan; soxta ma'lumot 403
+- [x] Testlar: backend 9 ta (imzo, eskirish, soxta, view, menyu tugmasi), frontend 9 ta; brauzerda haqiqiy token bilan imzolangan ma'lumot: /uz/map → /ru/map, pin saqlandi
+- [ ] Haqiqiy Telegram ilovasida (Android, iOS, Desktop) sinash — deploydan keyin (HTTPS kerak)
+
+## Stage 8 — Rollar va ijarachi kabineti (TZ 5; dasturchi jadvali 2026-12-18) · 1.3.0
+**Maqsad:** admin panelda har rol faqat o'z qismini ko'radi; ijarachi o'z do'konini saytdagi admin kabinetida va botda boshqaradi, o'zgarishlar tasdiqdan keyin chiqadi.
+- [x] Rollar kodda (`accounts/roles.py`): Superadmin = `is_superuser`; guruhlar Kontent-menejer, Analitik, Ijarachi har `migrate` dan keyin jadvaldan qayta quriladi (`manage.py sync_roles`)
+- [x] Kontent-menejer: do'konlar, qavatlar, kategoriyalar, mahsulotlar, aksiyalar, markaz ma'lumoti, tasdiqlash, ijarachi kodlari, jurnalni ko'rish; foydalanuvchi va rollar yo'q
+- [x] Analitik: faqat "Hisobotlar" sahifasi
+- [x] Ijarachi kabineti admin ichida (dasturchi tanlovi): Mening do'konim (telefon, Telegram, ish vaqti), Mahsulotlarim, Aksiyalarim, So'rovlarim (tarix); faqat o'z do'koni; o'chirish yo'q
+- [x] Hammasi tasdiqqa tushadi (TZ 5: tasdiqlanmagan ma'lumot chiqmaydi); narx darhol — botdagi qoida bilan bir xil (PRD U9, OPEN_QUESTIONS #9)
+- [x] Superadmin foydalanuvchi sahifasida "Ijarachi do'koni" ni tanlaydi: staff va Ijarachi guruhi o'zi beriladi, olib tashlansa huquq yo'qoladi
+- [x] Testlar: 16 ta (har rolning kirishi, boshqa do'konga POST, tasdiq oqimi, noto'g'ri telefon va sana)
+- [ ] Admin uchun 2FA (TZ 7) — alohida bosqich (OPEN_QUESTIONS #40)
+
+## Stage 9 — Analitika (TZ 3, 8; dasturchi tanlovi 2026-12-18) · 1.4.0
+**Maqsad:** qidiruv, kartochka, aloqa bosishlari va aksiya ko'rishlari kun/hafta/oy bo'yicha hisobotda.
+- [x] `Event` modeli: shaxsiy ma'lumot yo'q (IP, cookie, id saqlanmaydi); kanal: sayt, Mini App, bot
+- [x] `POST /api/events` (Django, tekshiruv + cheklov) ← Next.js `/api/events` (har tashrifchiga 60/daqiqa)
+- [x] Sayt: qidiruv (yozish to'xtagach 1 s, bir xil so'z bir marta), do'kon kartochkasi, telefon va Telegram bosilishi, aksiyalar sahifasi; bot: qidiruv, kartochka, aksiyalar
+- [x] "Hisobotlar" sahifasi: davr (kun 14, hafta 12, oy 12) va kanal tanlovi; muvaffaqiyatli qidiruv %, qidiruv → kartochka %, kartochka → aloqa %, eng ko'p qidirilganlar, topilmaganlar, do'konlar reytingi, kontent to'liqligi
+- [x] Testlar: backend 10 ta, frontend 3 ta; brauzerda hodisalar bazaga tushishi tekshirildi
+- [ ] QR o'tishlari va xarita xatolari (TZ 8) — QR navigatsiya TZ ning 2-bosqichida; haftalik/oylik hisobotni yuborish (TZ 8) — kimga va qanday, buyurtmachi aytadi (OPEN_QUESTIONS #41)
+
+## Stage 10 — Admin panel: tushunish va reja (dasturchi topshirig'i 2026-12-18, 1-bosqich) · hujjat, versiyasiz
+- [x] Joylashuv: alohida `admin/` (decisions.md, APPROVED)
+- [x] Arxitektura, kirish oqimi, sahifalar xaritasi, API ro'yxati (bor / yo'q), yangi modellar — ARCHITECTURE.md §3.2
+- [x] Rollar bo'yicha vazifalar, qabul mezonlari, ASSUMPTION A1–A9 — PRD.md §16
+- [x] Tadqiqot: 2FA, fayl saqlash, SVG xavfsizligi, grafiklar — RESEARCH.md §10
+
+## Stage 11 — Admin: dizayn tizimi (2-bosqich) · 1.5.0
+- [x] `admin/` Next.js 16.5.3 + TypeScript skeleti, docker-compose xizmati (port 3001), xavfsizlik sarlavhalari (noindex, DENY), robots disallow
+- [x] Tokenlar `frontend/app/tokens.css` dan (bir manba, test bilan), zichroq o'lchamlar, holat ranglari, qorong'i rejim (tizim bo'yicha + tanlov)
+- [x] Komponentlar: jadval, filtr paneli, forma, modal, toast, badge, bo'sh holat, yuklanish, sahifalash — namuna sahifasi `/uz/design-system`, `/ru/design-system`
+- [x] Brauzerda: 1280 px yorug' va qorong'i, 375 px ruscha qorong'i (gorizontal skroll yo'q), modal fokus va Esc, xato toast; testlar: admin 44, frontend 99, backend 102; `next build` o'tdi
+
+## Stage 12 — Admin uchun backend API (alohida bosqich) · 1.6.0
+- [x] Auth: login, CSRF, django-otp TOTP, tiklash kodlari, logout, `me`; cheklov (10 urinish / 15 daqiqa / IP, parol va kod qadamlari alohida)
+- [x] Audit jurnali (eski → yangi) va servis qatlami (`audit/`, o'zgarish bilan bitta tranzaksiyada)
+- [x] CRUD: do'konlar (+rasmlar), qavatlar/zonalar (+SVG tozalash), aksiyalar (+banner), kontent (+bannerlar, video), ijarachi takliflari, foydalanuvchilar
+- [x] Moderatsiya API (`Submission.before`), analitika JSON + CSV, dashboard
+- [x] Har endpoint uchun rol testlari (ruxsatsiz → 403): 45 yangi test, jami 147; `admin/` proxy orqali haqiqiy kirish sinovi
+- Qolgan (keyingi bosqichlarga): yuklangan rasm, reja va bannerlarni ommaviy saytda ko'rsatish (hozir sayt eski `photo_url`, `svg_file`, `banner_url` ni o'qiydi); ishlab chiqarishda fayl saqlash (#46); taklif deep link (#49)
+
+## Stage 13 — Admin sahifalari (3-bosqich) · 1.7.0
+- [ ] Layout (sidebar + header), keyin: Do'konlar → Moderatsiya → Aksiyalar → Qavatlar/xarita → Dashboard → Kontent, Ijarachilar, Foydalanuvchilar, Analitika, Audit
+- [ ] Grafiklar (dataviz), matnlar uz/ru (ux-copy); demo ma'lumot belgilanadi
+- [ ] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi
+
+## Stage 14 — Admin: tekshirish va sayqal (4-bosqich) · 1.8.0
+- [ ] design-critique (skrinshotlar), accessibility-review (WCAG 2.1 AA), xato/bo'sh/uzun matn holatlari, planshet va telefon
+
+## Stage 15 — Admin: sifat va xavfsizlik (5-bosqich) · 1.9.0
+- [ ] testing-strategy + vitest (komponent, ruxsat), security-review (rollar, CSRF, 2FA, audit, fayl yuklash), `admin/README.md`
+
 ## MVP dan keyin (rejalashtirilmagan, buyurtmachi tasdig'i kerak)
-- Ijarachi kabineti, tovarlar va narx qoidasi (PRD F16, F17)
-- Telegram bot va Mini App (F18), analitika (F19), 2FA
+- 2FA, QR navigatsiya, ijarachi uchun kengaytirilgan analitika (TZ 2-bosqich)
 - To'lov va marketplace: yuridik shaxs/YTT hal bo'lgach (OPEN_QUESTIONS #5)

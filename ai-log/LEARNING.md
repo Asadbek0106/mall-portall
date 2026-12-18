@@ -229,3 +229,60 @@
 - **Muqobil:** generatorni Pythonda qayta yozish (ikki kod, ikki xato manbai); faqat frontendda bino (backend API bino bilmasdi, admin bino tanlay olmasdi).
 - **Tekshiruv savoli:** Nega `Floor.number` dagi `unique=True` ni olib tashlab, o'rniga `UniqueConstraint(fields=["building", "number"])` qo'ydik?
 - **Holat:** needs review
+
+## 2026-12-17 — Telegram bot: webhook vs polling, secret_token, holatli dialog
+- **Faza / stage:** 4 / Stage 6
+- **Qaror / vaziyat:** Bot Django ichida yozildi (`backend/bot/`), kutubxonasiz: Bot API oddiy HTTPS POST. Lokalda `run_bot_polling` (bot o'zi Telegramdan so'raydi), serverda webhook (Telegram bizga yuboradi) + `X-Telegram-Bot-Api-Secret-Token` tekshiruvi. Ijarachi dialogining qadami `BotUser.state` da, javoblar `draft` (JSON) da saqlanadi. Ijarachi faqat o'z do'koni: har amalda `store=self.store` bilan qidiriladi.
+- **Nega:** Kerakli metodlar ~8 ta; mantiq Django modellari ustida, testlar tokensiz (FakeClient). Polling uchun ochiq HTTPS manzil kerak emas.
+- **Muqobil:** aiogram 3 (asinxron, sinxron Django bilan ko'prik kerak), pyTelegramBotAPI (qo'shimcha paket).
+- **Tekshiruv savoli:** Nega webhook so'rovidagi maxfiy satrni `==` bilan emas, `hmac.compare_digest` bilan solishtiramiz, va nega xato bo'lsa ham Telegramga 200 qaytaramiz?
+- **Javob (2026-12-17, dasturchi bilmadi, tushuntirildi):** `==` birinchi farq qilgan belgida to'xtaydi, javob vaqtidan hujumchi satrni belgima-belgi topishi mumkin (timing attack); `compare_digest` har doim bir xil vaqt sarflaydi. 200 qaytarilmasa, Telegram o'sha update ni qayta-qayta yuboradi va bot tiqilib qoladi; xato logga yoziladi.
+- **Holat:** needs review
+
+## 2026-12-17 — Telegram Mini App: initData imzosi (HMAC) va "ishonma, tekshir"
+- **Faza / stage:** 4 / Stage 7
+- **Qaror / vaziyat:** Mini App = sayt Telegram ichida. Telegram saytga `initData` beradi (foydalanuvchi id, til, `auth_date`, `hash`). Brauzerdagi ma'lumotni har kim soxtalashtira oladi, shuning uchun u serverga yuboriladi va Django bot tokeni bilan imzoni qayta hisoblaydi (`bot/miniapp.py`). Mos kelsa va 24 soatdan eski bo'lmasa — haqiqiy.
+- **Nega:** TZ 6 talabi; token faqat serverda, brauzerga chiqmaydi. `initDataUnsafe` ni hech qachon tekshiruvsiz ishlatmaymiz.
+- **Muqobil:** Ed25519 `signature` tekshiruvi (token kerak emas, faqat bot id) — uchinchi tomon servislar uchun; bizda token bor.
+- **Tekshiruv savoli:** Hujumchi `initData` dagi `user.id` ni boshqa raqamga almashtirsa, server buni qanday biladi?
+- **Holat:** needs review
+
+## 2026-12-18 — Rollar (RBAC), "eng kam huquq" va proxy modellar
+- **Faza / stage:** 4 / Stage 8
+- **Qaror / vaziyat:** Rollar Django guruhlari: Superadmin = `is_superuser`, qolgan uchta guruhning ruxsatlari `accounts/roles.py` dagi jadvaldan har `migrate` dan keyin qayta yoziladi. Ijarachi kabineti admin ichida: `MyProduct` kabi proxy modellar o'sha jadvalni ishlatadi, lekin ro'yxat `store=ijarachining do'koni` bilan filtrlanadi va saqlash `Submission` yaratadi (tasdiqsiz chiqmaydi).
+- **Nega:** "Eng kam huquq" (least privilege): har kim faqat ishiga kerakli narsani ko'radi — kontent-menejer foydalanuvchi yarata olmaydi, demak o'ziga superadmin huquqini bera olmaydi. Ruxsat kodda bo'lsa, u code review va testdan o'tadi; qo'lda belgilangan ruxsat esa jim o'zgarib ketadi.
+- **Muqobil:** har view da `if user.role == ...` (bitta unutilgan tekshiruv — boshqa do'kon ma'lumoti ochiladi); saytda alohida kabinet (yangi login, sessiya, CSRF).
+- **Tekshiruv savoli:** Nega Kontent-menejerga `auth.user` ni o'zgartirish ruxsatini bermadik — u "faqat bitta ijarachi yaratib qo'ysa" nima bo'lishi mumkin edi?
+- **Holat:** needs review
+
+## 2026-12-18 — Analitika: hodisa (event), voronka (funnel) va shaxsiy ma'lumotsiz sanash
+- **Faza / stage:** 4 / Stage 9
+- **Qaror / vaziyat:** Har harakat bitta `Event` qatori: qidiruv (so'z + natijalar soni), kartochka ochilishi, telefon/Telegram bosilishi, aksiyalar ko'rilishi; IP, cookie, id saqlanmaydi. Hisobot SQL guruhlash (`TruncDay/Week/Month` + `Count(filter=...)`) bilan: muvaffaqiyatli qidiruv %, qidiruv → kartochka %, kartochka → aloqa % (TZ KPI).
+- **Nega:** Voronka har qadamda qancha odam "tushib qolishini" ko'rsatadi — masalan, ko'p qidiruv, kam kartochka bo'lsa qidiruv yomon ishlayapti. Shaxsiy ma'lumot saqlamasak, uni sizdirib ham qo'ymaymiz. TZ 8: sayt ko'rishlari markazga kelganlar soni emas.
+- **Muqobil:** Google Analytics (cookie, ma'lumot boshqa kompaniyaga ketadi, "qidiruv topdimi" ni bilmaydi); server loglari (tel: bosilishini ko'rmaydi).
+- **Tekshiruv savoli:** Nega qidiruvni har harf bosilganda emas, yozish to'xtagach 1 soniyadan keyin va bir xil so'zni bir marta sanaymiz?
+- **Holat:** needs review
+
+## 2026-12-18 — Admin kirishi: httpOnly sessiya cookie + CSRF + TOTP (localStorage'dagi JWT emas)
+- **Faza / stage:** 4 / Stage 10 (admin panel rejasi)
+- **Qaror / vaziyat:** Admin ilova (`admin/`) Django ga o'z origin'i orqali (Next.js rewrite) murojaat qiladi. Django `sessionid` cookie'si `HttpOnly` — JavaScript uni o'qiy olmaydi. Har o'zgartiruvchi so'rov `X-CSRFToken` sarlavhasi bilan. Paroldan keyin TOTP kodi (django-otp): ilovadagi 6 raqam har 30 soniyada o'zgaradi.
+- **Nega:** localStorage'dagi tokenni sahifadagi har qanday skript (masalan, XSS orqali) o'g'irlay oladi; httpOnly cookie'ni — yo'q. Cookie avtomatik yuborilgani uchun esa CSRF himoyasi kerak. TOTP — parol o'g'irlansa ham telefon bo'lmasa kirib bo'lmaydi (TZ 7).
+- **Muqobil:** JWT + localStorage (oddiy, lekin XSS da token yo'qoladi); SMS kod (pullik, SIM almashtirish hujumi).
+- **Tekshiruv savoli:** Sessiya cookie httpOnly bo'lsa ham nega baribir CSRF token kerak — hujumchi cookie'ni o'qiy olmasa, qanday qilib bizning nomimizdan so'rov yuboradi?
+- **Holat:** needs review
+
+## 2026-12-18 — Dizayn tokenlari qatlamlari, color-mix va kontrastni test bilan tekshirish
+- **Faza / stage:** 4 / Stage 11
+- **Qaror / vaziyat:** Admin brend tokenlarini saytdan aynan nusxa qiladi (test solishtiradi), ustiga faqat zichlik va `color-mix()` bilan aralashtirilgan ranglar qo'shiladi. Kontrast WCAG formulasi bilan CSS qiymatlaridan testda hisoblanadi (yorug' va qorong'i).
+- **Nega:** Bitta manba — ikki palitra ajralib ketmaydi. `color-mix` yangi rangni brenddan yasaydi, shuning uchun qorong'i rejimga o'zi moslashadi. Kontrastni ko'z bilan emas, raqam bilan tekshirish — keyin rang o'zgarsa test yiqiladi.
+- **Muqobil:** tayyor UI kutubxona (MUI, shadcn) — boshqa vizual til; qo'lda alohida admin palitrasi.
+- **Tekshiruv savoli:** Nega jadval qatoriga sichqoncha bilan 36 px, sensorli ekranda esa 44 px balandlik berdik — buni CSS qanday biladi?
+- **Holat:** needs review
+
+## 2026-12-18 — Ruxsat faqat backendda: rol × endpoint jadvali, har amalga o'z ruxsati, audit bitta tranzaksiyada
+- **Faza / stage:** 4 / Stage 12
+- **Qaror / vaziyat:** `/api/admin/` har so'rovda 3 narsani tekshiradi: (1) sessiya cookie (Basic auth emas), (2) parol VA 2FA kodi shu sessiyada o'tgan (`is_verified()`), (3) rol ruxsati (`accounts/roles.py`). Qo'shimcha amallar (tasdiqlash, rad etish, rasm yuklash) o'z ruxsatini nomlaydi. Har o'zgarish `audit.record()` orqali o'zgarish bilan bitta tranzaksiyada yoziladi (eski → yangi).
+- **Nega:** Frontend menyuni yashirsa ham, kimdir so'rovni qo'lda yuborishi mumkin — himoya faqat serverda. DRF har POST uchun `add_*` so'raydi; "tasdiqlash" aslida `change` — buni rol testlari topdi. Bitta tranzaksiya: o'zgarish bo'lib, audit yozilmay qolishi (yoki aksincha) mumkin emas.
+- **Muqobil:** JWT token localStorage'da (XSS bo'lsa o'g'irlanadi; topshiriq taqiqlaydi); auditni signal bilan yozish (kim o'zgartirgani signalga yetib bormaydi).
+- **Tekshiruv savoli:** Nega parol to'g'ri bo'lsa ham, 2FA ulangan foydalanuvchi uchun `auth/otp/setup` 409 qaytaradi — bu qaysi hujumni to'xtatadi?
+- **Holat:** needs review
