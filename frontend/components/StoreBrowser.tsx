@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { searchToCount, track } from "../lib/analytics";
 import type { Category, StoreSummary } from "../lib/api";
 import type { Dictionary } from "../lib/i18n";
 import { fill } from "../lib/i18n";
@@ -46,6 +47,17 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
     () => searchStores(stores, categories, { q, category, floor, building }),
     [stores, categories, q, category, floor, building],
   );
+  // TZ 3 analytics: count a search once the visitor stops typing (1 s), with how many stores it found.
+  const lastCounted = useRef("");
+  useEffect(() => {
+    const query = searchToCount(q, lastCounted.current);
+    if (!query) return;
+    const timer = setTimeout(() => {
+      lastCounted.current = query;
+      track({ kind: "search", query, results: results.length }, lang);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [q, results.length, lang]);
   // Suggestions for an empty result: categories that have at least one store.
   const usedCategories = categories.filter((c) => stores.some((s) => s.categories.includes(c.slug)));
   const categoryName = new Map(categories.map((c) => [c.slug, tr(c.name, lang)]));

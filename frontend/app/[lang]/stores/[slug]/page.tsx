@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import ErrorNotice from "../../../../components/ErrorNotice";
 import StorePhoto from "../../../../components/StorePhoto";
+import { TrackView } from "../../../../components/Track";
 import { ApiError, getCategories, getFloors, getStore, telegramHref, telHref } from "../../../../lib/api";
 import { fill, getDictionary } from "../../../../lib/i18n";
 import { isLocale, tr } from "../../../../lib/locale";
@@ -62,6 +63,7 @@ export default async function StorePage({ params }: Props) {
       <div className="store-hero">
         <StorePhoto name={store.name} url={store.photo_url} large />
         <div>
+          <TrackView event={{ kind: "store_view", store: store.slug }} lang={lang} />
           <h1 className="page-title">{store.name}</h1>
           {categoryNames.length > 0 && (
             <ul className="chips" aria-label={t.stores.category}>
@@ -94,7 +96,9 @@ export default async function StorePage({ params }: Props) {
           <div className="fact">
             <dt>{t.store.phone}</dt>
             <dd>
-              <a href={telHref(store.phone)}>{store.phone}</a>
+              <a href={telHref(store.phone)} data-track="contact_click" data-track-store={store.slug} data-track-contact="phone">
+                {store.phone}
+              </a>
             </dd>
           </div>
         )}
@@ -102,7 +106,14 @@ export default async function StorePage({ params }: Props) {
           <div className="fact">
             <dt>{t.store.telegram}</dt>
             <dd>
-              <a href={telegramHref(store.telegram)} target="_blank" rel="noopener noreferrer">
+              <a
+                href={telegramHref(store.telegram)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="contact_click"
+                data-track-store={store.slug}
+                data-track-contact="telegram"
+              >
                 @{store.telegram}
               </a>
             </dd>

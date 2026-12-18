@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from modeltranslation.admin import TabbedTranslationAdmin
 
-from .models import Building, Category, Floor, Store, Zone
+from .models import Building, Category, Floor, Product, Store, Zone
 
 
 class ZoneInline(admin.TabularInline):
@@ -50,6 +50,16 @@ class StoreAdmin(TabbedTranslationAdmin):
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("categories",)
     autocomplete_fields = ("zone",)
+
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    """Products come from tenants through the bot (bot > Ijarachi oʻzgarishlari); the admin can also edit here."""
+
+    list_display = ("name", "store", "price", "in_stock", "is_published", "updated_at")
+    list_filter = ("is_published", "in_stock", "store")
+    search_fields = ("name", "store__name")
+    autocomplete_fields = ("store",)
 
 
 @admin.register(LogEntry)

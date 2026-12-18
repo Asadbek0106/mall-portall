@@ -28,6 +28,8 @@ class Floor(models.Model):
     svg_file = models.CharField(
         "SVG fayl", max_length=100, help_text="frontend/public/maps/ ichidagi fayl nomi, masalan floor-1.svg"
     )
+    # A plan uploaded in the staff panel (cleaned by adminapi/uploads.py). Empty = the file above is used.
+    plan = models.FileField("Yuklangan reja (SVG)", upload_to="plans/", null=True, blank=True)
 
     class Meta:
         ordering = ["building__sort_order", "number"]
@@ -106,3 +108,51 @@ class Store(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class StorePhoto(models.Model):
+    """Photos uploaded in the staff panel (task: "rasmlar"). Store.photo_url stays for the existing site."""
+
+    store = models.ForeignKey(Store, on_delete=models.CASCADE, related_name="photos", verbose_name="Do'kon")
+    image = models.ImageField("Rasm", upload_to="stores/")
+    sort_order = models.PositiveSmallIntegerField("Tartib", default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "Do'kon rasmi"
+        verbose_name_plural = "Do'kon rasmlari"
+
+    def __str__(self):
+        return f"{self.store.name}: {self.image.name}"
+
+
+class ProductQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True, store__is_published=True)
+
+
+class Product(models.Model):
+    """A shop's product, added by the tenant through the Telegram bot (TZ 4, 5).
+
+    A new product is public only after an admin approves it (PRD U8). The price is the shop's own:
+    a tenant's price change takes effect at once (PRD U9, developer's rule).
+    """
+
+    store = models.ForeignKey(Store, on_delete=models.CASCADE, related_name="products", verbose_name="Do'kon")
+    name = models.CharField("Nomi", max_length=120)
+    price = models.PositiveIntegerField("Narxi (so'm)", null=True, blank=True, help_text="Bo'sh = narx ko'rsatilmaydi")
+    in_stock = models.BooleanField("Mavjud", default=True)
+    is_published = models.BooleanField("Ko'rinadi", default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ProductQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["store__name", "name"]
+        verbose_name = "Mahsulot"
+        verbose_name_plural = "Mahsulotlar"
+
+    def __str__(self):
+        return f"{self.store.name}: {self.name}"

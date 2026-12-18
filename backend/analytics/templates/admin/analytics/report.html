@@ -1,0 +1,71 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Bosh sahifa</a> › Analitika › Hisobotlar</div>{% endblock %}
+{% block content %}
+<style>
+  .report form { margin-bottom: 1rem; display: flex; gap: .75rem; flex-wrap: wrap; align-items: end; }
+  .report h2 { margin-top: 1.5rem; }
+  .report table { width: 100%; margin-bottom: .5rem; }
+  .report td.num, .report th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .report .kpis { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .report .kpi { border: 1px solid var(--hairline-color); border-radius: 6px; padding: .6rem .9rem; min-width: 11rem; }
+  .report .kpi strong { display: block; font-size: 1.5rem; }
+  .report .note { color: var(--body-quiet-color); }
+</style>
+<div class="report">
+  <form method="get">
+    <label>Davr
+      <select name="period">{% for key, label in periods %}<option value="{{ key }}"{% if key == report.period %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>
+    <label>Kanal
+      <select name="channel"><option value="">Hammasi</option>{% for key, label in channels %}<option value="{{ key }}"{% if key == report.channel %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>
+    <button type="submit" class="button">Koʻrsatish</button>
+  </form>
+  <p class="note">{{ report.since|date:"d.m.Y" }} dan beri. Sayt koʻrishlari savdo markaziga kelgan odamlar soni emas (TZ 8).</p>
+
+  <h2>Asosiy koʻrsatkichlar</h2>
+  <div class="kpis">
+    <div class="kpi">Qidiruvlar<strong>{{ report.total.searches }}</strong></div>
+    <div class="kpi">Muvaffaqiyatli qidiruv<strong>{{ report.total.found_pct|default_if_none:"—" }}{% if report.total.found_pct is not None %}%{% endif %}</strong></div>
+    <div class="kpi">Kartochka koʻrishlari<strong>{{ report.total.views }}</strong></div>
+    <div class="kpi">Qidiruv → kartochka<strong>{{ report.total.view_per_search|default_if_none:"—" }}{% if report.total.view_per_search is not None %}%{% endif %}</strong></div>
+    <div class="kpi">Aloqa bosishlari<strong>{{ report.total.contacts }}</strong></div>
+    <div class="kpi">Kartochka → aloqa<strong>{{ report.total.contact_per_view|default_if_none:"—" }}{% if report.total.contact_per_view is not None %}%{% endif %}</strong></div>
+    <div class="kpi">Aksiyalar koʻrildi<strong>{{ report.total.promos }}</strong></div>
+    <div class="kpi">Kontenti toʻliq doʻkonlar<strong>{{ report.content_pct }}%</strong></div>
+  </div>
+
+  <h2>{{ report.period_label }} boʻyicha</h2>
+  <table>
+    <thead><tr><th>{{ report.period_label }}</th><th class="num">Qidiruv</th><th class="num">Topildi, %</th><th class="num">Kartochka</th><th class="num">Aloqa</th><th class="num">Kartochka → aloqa, %</th><th class="num">Aksiyalar</th></tr></thead>
+    <tbody>
+    {% for row in report.rows %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.searches }}</td><td class="num">{{ row.found_pct|default_if_none:"—" }}</td><td class="num">{{ row.views }}</td><td class="num">{{ row.contacts }}</td><td class="num">{{ row.contact_per_view|default_if_none:"—" }}</td><td class="num">{{ row.promos }}</td></tr>
+    {% empty %}
+      <tr><td colspan="7">Bu davrda maʼlumot yoʻq.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Eng koʻp qidirilganlar</h2>
+  <table><thead><tr><th>Soʻz</th><th class="num">Marta</th></tr></thead><tbody>
+  {% for q in report.top_queries %}<tr><td>{{ q.query }}</td><td class="num">{{ q.n }}</td></tr>{% empty %}<tr><td colspan="2">—</td></tr>{% endfor %}
+  </tbody></table>
+
+  <h2>Hech narsa topilmagan qidiruvlar</h2>
+  <p class="note">Bu soʻzlar uchun doʻkon, kategoriya yoki tovar turi qoʻshish kerakmi — kontent-menejer uchun.</p>
+  <table><thead><tr><th>Soʻz</th><th class="num">Marta</th></tr></thead><tbody>
+  {% for q in report.not_found %}<tr><td>{{ q.query }}</td><td class="num">{{ q.n }}</td></tr>{% empty %}<tr><td colspan="2">—</td></tr>{% endfor %}
+  </tbody></table>
+
+  <h2>Doʻkonlar: kartochka va aloqa</h2>
+  <table><thead><tr><th>Doʻkon</th><th class="num">Kartochka</th><th class="num">Aloqa</th><th class="num">Kartochka → aloqa, %</th></tr></thead><tbody>
+  {% for s in report.top_stores %}<tr><td>{{ s.store__name }}</td><td class="num">{{ s.views }}</td><td class="num">{{ s.contacts }}</td><td class="num">{{ s.contact_per_view|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="4">—</td></tr>{% endfor %}
+  </tbody></table>
+
+  <h2>Kontenti toʻliq boʻlmagan doʻkonlar</h2>
+  <table><thead><tr><th>Doʻkon</th><th>Yetishmaydi</th></tr></thead><tbody>
+  {% for name, missing in report.content_gaps %}<tr><td>{{ name }}</td><td>{{ missing }}</td></tr>{% empty %}<tr><td colspan="2">Hammasi toʻliq.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

@@ -1,5 +1,6 @@
 import ErrorNotice from "../../../components/ErrorNotice";
 import PromotionCard from "../../../components/PromotionCard";
+import { TrackView } from "../../../components/Track";
 import { ApiError, getPromotions } from "../../../lib/api";
 import { getDictionary } from "../../../lib/i18n";
 import { isLocale } from "../../../lib/locale";
@@ -25,6 +26,7 @@ export default async function PromotionsPage({ params }: { params: Promise<{ lan
 
   return (
     <>
+      <TrackView event={{ kind: "promo_view" }} lang={lang} />
       <h1 className="page-title">{t.promotions.title}</h1>
       <p className="lead">{t.promotions.intro}</p>
       {promotions.length === 0 ? (
