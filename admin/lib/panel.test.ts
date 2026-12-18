@@ -8,7 +8,7 @@ describe("menu by role (only hides; the server checks)", () => {
   // The rights of each role as accounts/roles.py gives them (only the ones the menu looks at).
   const analyst = ["analytics.view_report"];
   const manager = [
-    "catalog.view_store", "catalog.view_floor", "bot.view_submission", "bot.change_submission", "bot.view_tenantinvite",
+    "catalog.view_store", "catalog.view_floor", "catalog.view_category", "bot.view_submission", "bot.change_submission", "bot.view_tenantinvite",
     "promotions.view_promotion", "mallinfo.view_mallinfo", "admin.view_logentry",
   ];
   it("an analyst sees the dashboard and analytics only", () => {
@@ -16,7 +16,7 @@ describe("menu by role (only hides; the server checks)", () => {
   });
   it("a content manager sees everything but users and analytics", () => {
     expect(visibleNav(manager).map((i) => i.key)).toEqual([
-      "dashboard", "stores", "moderation", "promotions", "floors", "content", "tenants", "audit",
+      "dashboard", "stores", "moderation", "promotions", "floors", "categories", "content", "tenants", "audit",
     ]);
   });
   it("buttons follow single permissions", () => {

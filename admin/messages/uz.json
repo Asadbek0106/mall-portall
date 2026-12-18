@@ -118,7 +118,8 @@
     "tenants": "Ijarachilar",
     "users": "Foydalanuvchilar",
     "analytics": "Analitika",
-    "audit": "Audit"
+    "audit": "Audit",
+    "categories": "Kategoriyalar"
   },
   "shell": {
     "logout": "Chiqish",
@@ -730,5 +731,29 @@
       "video_url": "Video havolasi",
       "zone": "Zona"
     }
+  },
+  "categories": {
+    "title": "Kategoriyalar",
+    "intro": "Saytdagi doʻkon filtrlari va bosh sahifadagi kategoriya plitkalari shu roʻyxatdan olinadi. Kategoriya oʻchirilmaydi: unga doʻkonlar bogʻlangan.",
+    "caption": "Kategoriyalar roʻyxati",
+    "newTitle": "Kategoriya qoʻshish",
+    "editTitle": "Tahrirlash",
+    "nameUz": "Nomi (oʻzbekcha)",
+    "nameRu": "Nomi (ruscha)",
+    "slug": "Manzil (slug)",
+    "slugHint": "Lotin kichik harflar, raqam va «-»: saytdagi havolada koʻrinadi (masalan, poyabzal). Oʻzgartirsangiz, eski havolalar ishlamay qoladi.",
+    "sortOrder": "Tartib raqami",
+    "sortHint": "Kichik raqam oldinda koʻrsatiladi.",
+    "create": "Kategoriyani qoʻshish",
+    "save": "Oʻzgarishlarni saqlash",
+    "edit": "Tahrirlash",
+    "created": "Kategoriya qoʻshildi.",
+    "saved": "Kategoriya saqlandi.",
+    "colName": "Nomi",
+    "colNameRu": "Ruscha",
+    "colSlug": "Slug",
+    "colOrder": "Tartib",
+    "emptyTitle": "Kategoriya yoʻq",
+    "emptyText": "Birinchi kategoriyani yuqoridagi formada qoʻshing."
   }
 }

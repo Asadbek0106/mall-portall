@@ -8,6 +8,7 @@ export type NavKey =
   | "moderation"
   | "promotions"
   | "floors"
+  | "categories"
   | "content"
   | "tenants"
   | "users"
@@ -21,6 +22,7 @@ export const NAV: NavItem[] = [
   { key: "moderation", path: "/moderation", perm: "bot.view_submission" },
   { key: "promotions", path: "/promotions", perm: "promotions.view_promotion" },
   { key: "floors", path: "/floors", perm: "catalog.view_floor" },
+  { key: "categories", path: "/categories", perm: "catalog.view_category" },
   { key: "content", path: "/content", perm: "mallinfo.view_mallinfo" },
   { key: "tenants", path: "/tenants", perm: "bot.view_tenantinvite" },
   { key: "users", path: "/users", perm: "auth.view_user" }, // only the superadmin has it; the server checks is_superuser
