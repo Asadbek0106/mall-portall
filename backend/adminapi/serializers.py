@@ -23,10 +23,9 @@ User = get_user_model()
 
 class FileUrlMixin:
     def url(self, field):
-        request = self.context.get("request")
-        if not field:
-            return None
-        return request.build_absolute_uri(field.url) if request else field.url
+        # Relative (/media/...): the browser reaches it through the admin/ proxy. An absolute URL would carry
+        # the host Django sees behind the proxy (backend:8000), which the browser cannot open.
+        return field.url if field else None
 
 
 class BuildingSerializer(serializers.ModelSerializer):

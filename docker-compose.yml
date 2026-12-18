@@ -26,6 +26,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       DEBUG: "true"
       ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      # The staff panel (admin/) proxies /api/admin to Django, so the browser's Origin is the panel's address:
+      # without it here every login and save is refused by Django's CSRF origin check.
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:3001}
       DATABASE_URL: postgres://${POSTGRES_USER:-mall}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mall}
       APP_VERSION: dev
       # After an admin save, Django calls the frontend so pages rebuild at once. Off while REVALIDATE_SECRET is empty.
