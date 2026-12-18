@@ -39,6 +39,7 @@ COUNTS = {
     "views": Count("id", filter=Q(kind=Event.STORE_VIEW)),
     "contacts": Count("id", filter=Q(kind=Event.CONTACT_CLICK)),
     "promos": Count("id", filter=Q(kind=Event.PROMO_VIEW)),
+    "pages": Count("id", filter=Q(kind=Event.PAGE_VIEW)),
 }
 
 

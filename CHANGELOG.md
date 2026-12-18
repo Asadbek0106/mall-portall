@@ -23,6 +23,7 @@ Source: docs/STAGES.md Stage 13; the developer, 2026-12-19 ("aytilgan 9 kamchili
 ### Added
 - Staff panel pages: login with 2FA setup and recovery codes, dashboard, stores, moderation (old vs new, approve, reject with a reason), promotions, floors and map, analytics with charts and table views, content, tenants, users, audit log.
 
+- Page views from the site and the Mini App (TZ 3 "site visits"): counted without any id, shown on the dashboard, in the analytics page with its own chart and in the CSV; labelled as pages, not people.
 - Categories page in the staff panel: add, rename and reorder categories (no delete: stores point to them).
 
 ### Changed

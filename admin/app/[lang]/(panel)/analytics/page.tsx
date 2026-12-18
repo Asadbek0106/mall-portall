@@ -12,7 +12,7 @@ import { fill } from "../../../../lib/i18n";
 import { compact, fillBuckets, type Period } from "../../../../lib/series";
 import { useUrlFilters } from "../../../../lib/useUrlFilters";
 
-type Counts = { searches: number; found: number; views: number; contacts: number; promos: number; found_pct: number | null; view_per_search: number | null; contact_per_view: number | null };
+type Counts = { pages: number; searches: number; found: number; views: number; contacts: number; promos: number; found_pct: number | null; view_per_search: number | null; contact_per_view: number | null };
 type Report = {
   period: Period;
   since: string;
@@ -28,7 +28,7 @@ type Report = {
 
 const PERIODS: Period[] = ["day", "week", "month"];
 const CHANNELS = ["site", "miniapp", "bot"] as const;
-const TREND: ("searches" | "views" | "contacts")[] = ["searches", "views", "contacts"];
+const TREND: ("pages" | "searches" | "views" | "contacts")[] = ["pages", "searches", "views", "contacts"];
 
 function pointLabel(day: string, period: Period, lang: string, weekOf: string) {
   const date = new Date(`${day}T00:00:00Z`);
@@ -79,7 +79,7 @@ function AnalyticsView() {
       .map((key) => (a.missing as Record<string, string>)[key] ?? key)
       .join(", ");
   const total = report?.total;
-  const empty = total && total.searches + total.views + total.contacts + total.promos === 0;
+  const empty = total && total.pages + total.searches + total.views + total.contacts + total.promos === 0;
 
   return (
     <>
@@ -113,6 +113,7 @@ function AnalyticsView() {
       {report && total && (
         <div className="analytics" style={{ opacity: loading ? 0.6 : 1 }} aria-busy={loading}>
           <section className="stats" aria-label={a.title}>
+            <StatTile label={a.total.pages} value={compact(total.pages, lang)} note={a.pagesNote} />
             <StatTile label={a.total.searches} value={compact(total.searches, lang)} />
             <StatTile label={a.total.found_pct} value={pct(total.found_pct)} />
             <StatTile label={a.total.views} value={compact(total.views, lang)} />

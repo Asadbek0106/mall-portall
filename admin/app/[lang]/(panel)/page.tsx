@@ -12,11 +12,11 @@ import { compact } from "../../../lib/series";
 import { useUrlFilters } from "../../../lib/useUrlFilters";
 
 type Period = "day" | "week" | "month";
-type CardKey = "searches" | "store_views" | "phone_clicks" | "telegram_clicks" | "active_promotions" | "pending_moderation";
+type CardKey = "page_views" | "searches" | "store_views" | "phone_clicks" | "telegram_clicks" | "active_promotions" | "pending_moderation";
 type Dashboard = { period: Period; since: string; cards: Partial<Record<CardKey, number>> };
 
 const PERIODS: Period[] = ["day", "week", "month"];
-const EVENT_CARDS: CardKey[] = ["searches", "store_views", "phone_clicks", "telegram_clicks"];
+const EVENT_CARDS: CardKey[] = ["page_views", "searches", "store_views", "phone_clicks", "telegram_clicks"];
 
 function DashboardView() {
   const { me, lang, t, can, handleError } = useSession();

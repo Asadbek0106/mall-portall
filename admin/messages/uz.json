@@ -414,7 +414,8 @@
       "phone_clicks": "Telefon bosishlar",
       "telegram_clicks": "Telegram bosishlar",
       "active_promotions": "Faol aksiyalar",
-      "pending_moderation": "Tasdiq kutayotgan oʻzgarishlar"
+      "pending_moderation": "Tasdiq kutayotgan oʻzgarishlar",
+      "page_views": "Sahifa koʻrishlar"
     },
     "nowNote": "hozir",
     "openModeration": "Moderatsiyaga oʻtish",
@@ -446,7 +447,8 @@
       "contacts": "Aloqa bosishlar",
       "promos": "Aksiya koʻrishlar",
       "view_per_search": "Qidiruv → kartochka",
-      "contact_per_view": "Kartochka → aloqa"
+      "contact_per_view": "Kartochka → aloqa",
+      "pages": "Sahifa koʻrishlar"
     },
     "trendTitle": "{metric} — {period} boʻyicha",
     "periodWord": {
@@ -482,7 +484,8 @@
     "noGaps": "Hamma doʻkonlarda majburiy maʼlumot bor.",
     "noData": "Bu davrda maʼlumot yoʻq.",
     "noDataText": "Boshqa davr yoki kanalni tanlang. Hodisalar sayt, Mini App va botdan yigʻiladi.",
-    "dash": "—"
+    "dash": "—",
+    "pagesNote": "Saytda va Mini Appda ochilgan sahifalar soni. Bu odamlar soni emas va savdo markaziga kelganlar soni ham emas."
   },
   "content": {
     "title": "Kontent",

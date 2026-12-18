@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { eventFromData, track, type AnalyticsEvent } from "../lib/analytics";
@@ -14,6 +15,18 @@ export function TrackView({ event, lang }: { event: AnalyticsEvent; lang: string
     sent.current = key;
     track(JSON.parse(key) as AnalyticsEvent, lang);
   }, [key, lang]);
+  return null;
+}
+
+/** Counts every page the visitor opens, also client-side navigation between pages (TZ 3 "sayt tashriflari"). */
+export function PageViewTracker({ lang }: { lang: string }) {
+  const path = usePathname();
+  const sent = useRef(""); // StrictMode runs effects twice in development: one path = one event
+  useEffect(() => {
+    if (sent.current === path) return;
+    sent.current = path;
+    track({ kind: "page_view" }, lang);
+  }, [path, lang]);
   return null;
 }
 

@@ -145,7 +145,7 @@ class AccessMatrixTests(Base):
         manager = verified_client(self.manager).get(API + "dashboard").json()["cards"]
         analyst = verified_client(self.analyst).get(API + "dashboard").json()["cards"]
         self.assertEqual(set(manager), {"active_promotions", "pending_moderation"})
-        self.assertEqual(set(analyst), {"searches", "store_views", "phone_clicks", "telegram_clicks"})
+        self.assertEqual(set(analyst), {"page_views", "searches", "store_views", "phone_clicks", "telegram_clicks"})
         self.assertEqual(analyst["telegram_clicks"], 1)
 
 
@@ -469,7 +469,7 @@ class AnalyticsExportTests(Base):
         response = verified_client(self.analyst).get(API + "analytics.csv?period=day")
         self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
         text = response.content.decode("utf-8-sig")
-        self.assertTrue(text.startswith("Davr,Qidiruvlar"))
+        self.assertTrue(text.startswith("Davr,Sahifa ko'rishlar,Qidiruvlar"))
         self.assertIn("Jami", text)
 
     def test_csv_cells_cannot_start_a_formula(self):

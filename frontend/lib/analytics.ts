@@ -8,7 +8,8 @@ export type AnalyticsEvent =
   | { kind: "search"; query: string; results: number }
   | { kind: "store_view"; store: string }
   | { kind: "contact_click"; store: string; contact: "phone" | "telegram" }
-  | { kind: "promo_view" };
+  | { kind: "promo_view" }
+  | { kind: "page_view" }; // one page opened (TZ 3 "sayt tashriflari"); not a person: no id is kept
 
 export type Channel = "site" | "miniapp";
 

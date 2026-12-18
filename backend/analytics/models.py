@@ -11,11 +11,15 @@ class Event(models.Model):
     STORE_VIEW = "store_view"
     CONTACT_CLICK = "contact_click"
     PROMO_VIEW = "promo_view"
+    # One page opened on the site or in the Mini App (TZ 3 "sayt tashriflari"). Not a person and not a mall visit:
+    # no cookie or id is kept, so the same person opening five pages counts five (TZ 8).
+    PAGE_VIEW = "page_view"
     KINDS = [
         (SEARCH, "Qidiruv"),
         (STORE_VIEW, "Doʻkon kartochkasi ochildi"),
         (CONTACT_CLICK, "Aloqa bosildi"),
         (PROMO_VIEW, "Aksiyalar koʻrildi"),
+        (PAGE_VIEW, "Sahifa ochildi"),
     ]
     CHANNELS = [("site", "Sayt"), ("miniapp", "Mini App"), ("bot", "Telegram bot")]
     CONTACTS = [("phone", "Telefon"), ("telegram", "Telegram")]

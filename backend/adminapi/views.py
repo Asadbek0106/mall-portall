@@ -504,7 +504,7 @@ def report_json(report):
 
 
 CSV_COLUMNS = [
-    ("label", "Davr"), ("searches", "Qidiruvlar"), ("found", "Topilgan"), ("found_pct", "Topilgan %"),
+    ("label", "Davr"), ("pages", "Sahifa ko'rishlar"), ("searches", "Qidiruvlar"), ("found", "Topilgan"), ("found_pct", "Topilgan %"),
     ("views", "Kartochka ko'rishlar"), ("contacts", "Aloqa bosishlar"), ("promos", "Aksiya ko'rishlar"),
     ("view_per_search", "Qidiruv -> kartochka %"), ("contact_per_view", "Kartochka -> aloqa %"),
 ]
@@ -559,6 +559,7 @@ class DashboardView(PanelView):
         cards = {}
         if user.has_perm("analytics.view_report"):
             events = Event.objects.filter(created_at__gte=since)
+            cards["page_views"] = events.filter(kind=Event.PAGE_VIEW).count()
             cards["searches"] = events.filter(kind=Event.SEARCH).count()
             cards["store_views"] = events.filter(kind=Event.STORE_VIEW).count()
             cards["phone_clicks"] = events.filter(kind=Event.CONTACT_CLICK, contact="phone").count()

@@ -28,6 +28,8 @@ class EventApiTests(TestCase):
         self.assertEqual(self.post(kind="store_view", store="lola-beauty", channel="miniapp").status_code, 204)
         self.assertEqual(self.post(kind="contact_click", store="lola-beauty", contact="phone").status_code, 204)
         self.assertEqual(self.post(kind="promo_view").status_code, 204)
+        self.assertEqual(self.post(kind="page_view", lang="ru").status_code, 204)
+        self.assertEqual(Event.objects.get(kind="page_view").lang, "ru")
         search = Event.objects.get(kind="search")
         self.assertEqual((search.query, search.results, search.lang), ("kafe bar", 3, "uz"))
         self.assertEqual(Event.objects.get(kind="store_view").channel, "miniapp")
@@ -84,6 +86,17 @@ class ReportTests(TestCase):
         self.assertEqual(report["top_stores"][0]["store__slug"], "lola-beauty")
         self.assertEqual(build_report("month", channel="bot")["total"]["promos"], 1)
         self.assertEqual(build_report("month", channel="bot")["total"]["searches"], 0)
+
+    def test_page_views_are_counted_apart_from_the_other_events(self):
+        # TZ 3 "sayt tashriflari": pages opened on the site or in the Mini App.
+        for _ in range(3):
+            self.add("page_view")
+        self.add("page_view", channel="miniapp")
+        self.add("store_view", store=self.store)
+        report = build_report("day")
+        self.assertEqual((report["total"]["pages"], report["total"]["views"]), (4, 1))
+        self.assertEqual(build_report("day", channel="miniapp")["total"]["pages"], 1)
+        self.assertEqual(report["rows"][0]["pages"], 4)
 
     def test_empty_report_has_no_division_by_zero(self):
         total = build_report("day")["total"]

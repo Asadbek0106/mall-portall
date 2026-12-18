@@ -5,7 +5,7 @@ import { Suspense, type ReactNode } from "react";
 
 import LangSwitcher from "../../components/LangSwitcher";
 import NavLinks from "../../components/NavLinks";
-import { ClickTracker } from "../../components/Track";
+import { ClickTracker, PageViewTracker } from "../../components/Track";
 import TelegramMiniApp from "../../components/TelegramMiniApp";
 import { getDictionary } from "../../lib/i18n";
 import { isLocale, LOCALES } from "../../lib/locale";
@@ -51,6 +51,7 @@ export default async function LangLayout({
       <body>
         <TelegramMiniApp />
         <ClickTracker lang={lang} />
+        <PageViewTracker lang={lang} />
         {/* WCAG 2.4.1: keyboard users jump past the header and menu. */}
         <a href="#main" className="skip-link">
           {t.skipToContent}
