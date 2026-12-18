@@ -10,10 +10,15 @@ class MallInfoSerializer(serializers.ModelSerializer):
     address = serializers.SerializerMethodField()
     working_hours = serializers.SerializerMethodField()
     about = serializers.SerializerMethodField()
+    privacy = serializers.SerializerMethodField()
 
     class Meta:
         model = MallInfo
-        fields = ("name", "address", "working_hours", "phone", "telegram", "about", "video_url")
+        fields = ("name", "address", "working_hours", "phone", "telegram", "about", "video_url", "privacy")
+
+    @extend_schema_field(TranslatedTextSerializer)
+    def get_privacy(self, obj):
+        return translated(obj, "privacy")
 
     @extend_schema_field(TranslatedTextSerializer)
     def get_about(self, obj):

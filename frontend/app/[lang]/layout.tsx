@@ -7,8 +7,9 @@ import LangSwitcher from "../../components/LangSwitcher";
 import NavLinks from "../../components/NavLinks";
 import { ClickTracker, PageViewTracker } from "../../components/Track";
 import TelegramMiniApp from "../../components/TelegramMiniApp";
+import { getMallInfo } from "../../lib/api";
 import { getDictionary } from "../../lib/i18n";
-import { isLocale, LOCALES } from "../../lib/locale";
+import { isLocale, LOCALES, tr, type Locale } from "../../lib/locale";
 import "../globals.css";
 
 // Both fonts include Latin Extended (oʻ, gʻ) and Cyrillic.
@@ -33,6 +34,16 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: { default: `${t.siteName} — ${t.tagline}`, template: `%s — ${t.siteName}` },
     description: t.stores.intro,
   };
+}
+
+/** The footer links the privacy page only when the mall has given its text; a backend error only hides the link. */
+async function hasPrivacyText(lang: Locale): Promise<boolean> {
+  try {
+    const mall = await getMallInfo();
+    return !!(mall && tr(mall.privacy, lang));
+  } catch {
+    return false;
+  }
 }
 
 export default async function LangLayout({
@@ -81,7 +92,15 @@ export default async function LangLayout({
         </header>
         <main id="main" tabIndex={-1} className="container main">{children}</main>
         <footer className="site-footer">
-          <div className="container">{t.footer}</div>
+          <div className="container">
+            {t.footer}
+            {(await hasPrivacyText(lang)) && (
+              <>
+                {" · "}
+                <Link href={`/${lang}/privacy`}>{t.privacy.link}</Link>
+              </>
+            )}
+          </div>
         </footer>
       </body>
     </html>

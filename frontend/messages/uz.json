@@ -187,5 +187,9 @@
     "legend": "Eshik oldidagi rang — doʻkon holati:",
     "sectionsIn": "{name}: qavatlardagi boʻlimlar"
   },
-  "skipToContent": "Asosiy mazmunga oʻtish"
+  "skipToContent": "Asosiy mazmunga oʻtish",
+  "privacy": {
+    "title": "Maxfiylik siyosati",
+    "link": "Maxfiylik siyosati"
+  }
 }

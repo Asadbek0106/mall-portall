@@ -188,7 +188,7 @@ class AdminMallInfoSerializer(serializers.ModelSerializer):
         model = MallInfo
         fields = [
             "name", "address_uz", "address_ru", "working_hours_uz", "working_hours_ru", "phone", "telegram",
-            "about_uz", "about_ru", "video_url",
+            "about_uz", "about_ru", "video_url", "privacy_uz", "privacy_ru",
         ]
         extra_kwargs = {"address_uz": {"required": True, "allow_blank": False}, "working_hours_uz": {"required": True, "allow_blank": False}}
 

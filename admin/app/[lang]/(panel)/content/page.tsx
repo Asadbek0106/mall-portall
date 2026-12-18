@@ -20,7 +20,7 @@ import { bannerStatus, tr, type HomeBanner, type MallInfo } from "../../../../li
 
 const EMPTY: MallInfo = {
   name: "", address_uz: "", address_ru: "", working_hours_uz: "", working_hours_ru: "", phone: "", telegram: "",
-  about_uz: "", about_ru: "", video_url: "",
+  about_uz: "", about_ru: "", video_url: "", privacy_uz: "", privacy_ru: "",
 };
 
 export default function ContentPage() {
@@ -68,7 +68,7 @@ function MallForm() {
     if (!values) return;
     setSaving(true);
     // An empty translation is stored as NULL (modeltranslation), so empty optional texts go as null.
-    const body = { ...values, address_ru: values.address_ru || null, working_hours_ru: values.working_hours_ru || null, about_uz: values.about_uz || null, about_ru: values.about_ru || null };
+    const body = { ...values, address_ru: values.address_ru || null, working_hours_ru: values.working_hours_ru || null, about_uz: values.about_uz || null, about_ru: values.about_ru || null, privacy_uz: values.privacy_uz || null, privacy_ru: values.privacy_ru || null };
     try {
       await api<MallInfo>("mall", { method: "PATCH", body });
       setErrors({});
@@ -113,6 +113,11 @@ function MallForm() {
           <TextArea label={`${c.about} (ru)`} lang="ru" rows={5} value={v("about_ru")} error={err("about_ru")} onChange={(e) => change("about_ru", e.target.value)} />
         </div>
         <TextField label={c.video} hint={c.videoHint} type="url" value={v("video_url")} error={err("video_url")} onChange={(e) => change("video_url", e.target.value)} maxLength={200} />
+        <p className="field__hint">{c.privacyHint}</p>
+        <div className="form-row">
+          <TextArea label={`${c.privacy} (uz)`} lang="uz" rows={6} value={v("privacy_uz")} error={err("privacy_uz")} onChange={(e) => change("privacy_uz", e.target.value)} />
+          <TextArea label={`${c.privacy} (ru)`} lang="ru" rows={6} value={v("privacy_ru")} error={err("privacy_ru")} onChange={(e) => change("privacy_ru", e.target.value)} />
+        </div>
       </fieldset>
       {editable && (
         <div>

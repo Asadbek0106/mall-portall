@@ -543,7 +543,9 @@
     "deleteText": "Banner va uning rasmi oʻchadi. Buni qaytarib boʻlmaydi. Faqat yashirish kerak boʻlsa, «Saytda koʻrsatilsin» belgisini olib tashlang.",
     "deleteConfirm": "Bannerni oʻchirish",
     "deleted": "Banner oʻchirildi.",
-    "notFound": "Banner topilmadi. U oʻchirilgan boʻlishi mumkin."
+    "notFound": "Banner topilmadi. U oʻchirilgan boʻlishi mumkin.",
+    "privacy": "Maxfiylik siyosati",
+    "privacyHint": "Maxfiylik siyosati matnini savdo markazi yoki uning yuristi beradi; bu yerga tayyor matnni qoʻying. Boʻsh turganda saytda bu sahifa va unga havola koʻrinmaydi."
   },
   "tenants": {
     "title": "Ijarachilar",
@@ -733,7 +735,9 @@
       "used_by": "Kim ishlatgan",
       "username": "Login",
       "video_url": "Video havolasi",
-      "zone": "Zona"
+      "zone": "Zona",
+      "privacy_uz": "Maxfiylik siyosati (uz)",
+      "privacy_ru": "Maxfiylik siyosati (ru)"
     }
   },
   "categories": {

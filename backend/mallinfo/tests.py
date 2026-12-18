@@ -80,3 +80,11 @@ class PublicUploadsTests(TestCase):
         data = self.client.get("/api/mall").json()
         self.assertEqual(data["about"], {"uz": "Matn", "ru": "Текст"})
         self.assertEqual(data["video_url"], "https://example.com/v")
+
+    def test_privacy_text_is_empty_until_the_mall_fills_it(self):
+        # Gap review #8: only the place for the text; nobody writes it for the mall (OPEN_QUESTIONS #51).
+        self.assertEqual(self.client.get("/api/mall").json()["privacy"], {"uz": "", "ru": ""})
+        info = MallInfo.load()
+        info.privacy_uz = "Siyosat matni"
+        info.save()
+        self.assertEqual(self.client.get("/api/mall").json()["privacy"], {"uz": "Siyosat matni", "ru": ""})

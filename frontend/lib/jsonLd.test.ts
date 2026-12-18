@@ -4,7 +4,7 @@ import type { MallInfo, StoreDetail } from "./api";
 import { absolute, jsonLdHtml, mallJsonLd, storeJsonLd } from "./jsonLd";
 
 const t = (uz: string, ru = "") => ({ uz, ru });
-const mall: MallInfo = { name: "Asadbek", address: t("Toshkent", "Ташкент"), working_hours: t("10:00–22:00"), phone: "+998 71 000-00-00", telegram: "", about: t(""), video_url: "" };
+const mall: MallInfo = { name: "Asadbek", address: t("Toshkent", "Ташкент"), working_hours: t("10:00–22:00"), phone: "+998 71 000-00-00", telegram: "", about: t(""), video_url: "", privacy: t("") };
 const store: StoreDetail = {
   slug: "lola-beauty", name: "Lola Beauty", categories: [], building: "B", floor: 2, zone: "B-2-03",
   product_types: t("Kosmetika"), working_hours: t("10:00–22:00"), phone: "", telegram: "lola_beauty",

@@ -87,6 +87,8 @@ export type MallInfo = {
   about_uz: string | null;
   about_ru: string | null;
   video_url: string;
+  privacy_uz: string | null;
+  privacy_ru: string | null;
 };
 export type HomeBanner = {
   id: number;

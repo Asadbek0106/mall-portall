@@ -5,7 +5,7 @@ from .models import HomeBanner, MallInfo
 
 @register(MallInfo)
 class MallInfoTranslation(TranslationOptions):
-    fields = ("address", "working_hours", "about")
+    fields = ("address", "working_hours", "about", "privacy")
 
 
 @register(HomeBanner)

@@ -1736,3 +1736,8 @@ button.chip:focus-visible {
 .home-banners img {
   aspect-ratio: 16 / 6;
 }
+
+/* Privacy policy (text from the staff panel): single lines inside a paragraph stay as written */
+.privacy-page { max-width: 70ch; }
+.privacy-page p { white-space: pre-line; }
+.site-footer a { color: inherit; }

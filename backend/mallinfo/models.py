@@ -15,6 +15,9 @@ class MallInfo(models.Model):
     about = models.TextField("Biz haqimizda", blank=True)  # translated
     # A link, not a file (docs/OPEN_QUESTIONS.md #48: video files are large).
     video_url = models.URLField("Video havolasi", blank=True)
+    # Privacy policy (gap review #8): only the place for it. The text comes from the mall or its lawyer
+    # (docs/OPEN_QUESTIONS.md #51); while it is empty the site shows no privacy page and no link to it.
+    privacy = models.TextField("Maxfiylik siyosati", blank=True)  # translated
 
     class Meta:
         verbose_name = "Markaz ma'lumoti"

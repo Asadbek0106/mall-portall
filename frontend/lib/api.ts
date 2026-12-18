@@ -80,6 +80,7 @@ export type MallInfo = {
   telegram: string;
   about: Translated;
   video_url: string;
+  privacy: Translated; // filled only from the mall's own text (OPEN_QUESTIONS #51); empty = no page
 };
 
 export type HomeBanner = { id: number; title: Translated; image_url: string; link_url: string };
