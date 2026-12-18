@@ -48,7 +48,9 @@
     "promotions": "Акции",
     "until": "до {date}",
     "showOnMap": "Показать на карте",
-    "building": "Корпус"
+    "building": "Корпус",
+    "photos": "Фото",
+    "photoAlt": "Фото магазина {name}"
   },
   "error": {
     "title": "Не удалось загрузить данные",
@@ -106,7 +108,8 @@
     "storesCount": "магазинов: {count}",
     "visitHours": "Часы работы",
     "visitCall": "Позвонить",
-    "visitAddress": "Адрес"
+    "visitAddress": "Адрес",
+    "banners": "Баннеры"
   },
   "promotions": {
     "title": "Акции и скидки",
@@ -125,7 +128,8 @@
     "telegram": "Telegram",
     "floorsCount": "Этажей: {count}",
     "storesCount": "Магазинов: {count}",
-    "notFilled": "Информация о центре ещё не заполнена."
+    "notFilled": "Информация о центре ещё не заполнена.",
+    "video": "Смотреть видео"
   },
   "demo3d": {
     "title": "3D: выбор магазина",

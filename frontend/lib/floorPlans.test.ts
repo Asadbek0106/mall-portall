@@ -43,3 +43,26 @@ describe("floor plans", () => {
     }
   });
 });
+
+describe("readUploadedPlan", () => {
+  it("fetches only our own /media/plans/*.svg path, never another address", async () => {
+    const { readUploadedPlan } = await import("./floorPlans");
+    const calls: string[] = [];
+    const old = { fetch: globalThis.fetch, api: process.env.API_URL };
+    process.env.API_URL = "http://backend:8000";
+    globalThis.fetch = (async (url: string) => {
+      calls.push(url);
+      return new Response('<svg><rect id="B-2-01"/></svg>');
+    }) as typeof fetch;
+    try {
+      expect(await readUploadedPlan("/media/plans/B-2-46743da9.svg")).toContain("<svg");
+      for (const bad of ["https://evil.example/x.svg", "/media/plans/../secret.svg", "/media/stores/a.svg", "//evil/x.svg"]) {
+        expect(await readUploadedPlan(bad)).toBeNull();
+      }
+      expect(calls).toEqual(["http://backend:8000/media/plans/B-2-46743da9.svg"]);
+    } finally {
+      globalThis.fetch = old.fetch;
+      process.env.API_URL = old.api;
+    }
+  });
+});

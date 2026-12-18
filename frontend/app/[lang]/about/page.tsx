@@ -23,11 +23,28 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
     throw err;
   }
   const [mall, catalog] = data;
+  // The text from the staff panel (Kontent → "Biz haqimizda"); the built-in demo intro until it is filled in.
+  const about = mall ? tr(mall.about, lang) : "";
 
   return (
     <>
       <h1 className="page-title">{t.about.title}</h1>
-      <p className="lead">{t.about.intro}</p>
+      {about ? (
+        about.split(/\n{2,}/).map((part, i) => (
+          <p key={i} className={i === 0 ? "lead" : undefined}>
+            {part}
+          </p>
+        ))
+      ) : (
+        <p className="lead">{t.about.intro}</p>
+      )}
+      {mall?.video_url && (
+        <p>
+          <a href={mall.video_url} target="_blank" rel="noopener noreferrer" className="button">
+            ▶ {t.about.video}
+          </a>
+        </p>
+      )}
       <ul className="chips about-stats">
         <li className="chip">{fill(t.about.floorsCount, { count: catalog.floors.length })}</li>
         <li className="chip">{fill(t.about.storesCount, { count: catalog.stores.length })}</li>

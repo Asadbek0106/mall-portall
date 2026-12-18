@@ -4,7 +4,14 @@ import type { BuildingRef } from "./place";
 
 export type Category = { slug: string; name: Translated };
 export type Zone = { code: string; store: string | null };
-export type Floor = { building: BuildingRef | null; number: number; name: Translated; svg_file: string; zones: Zone[] };
+export type Floor = {
+  building: BuildingRef | null;
+  number: number;
+  name: Translated;
+  svg_file: string;
+  plan_url: string; // plan uploaded in the staff panel ("/media/plans/..."), "" = use svg_file
+  zones: Zone[];
+};
 export type StoreSummary = {
   slug: string;
   name: string;
@@ -16,7 +23,7 @@ export type StoreSummary = {
   working_hours: Translated;
   phone: string;
   telegram: string;
-  photo_url: string;
+  photo_url: string; // first uploaded photo, else the old address, "" = none
 };
 export type Promotion = {
   id: number;
@@ -27,7 +34,7 @@ export type Promotion = {
   store: { slug: string; name: string } | null;
   banner_url: string;
 };
-export type StoreDetail = StoreSummary & { description: Translated; promotions: Promotion[] };
+export type StoreDetail = StoreSummary & { description: Translated; photos: string[]; promotions: Promotion[] };
 
 // Pages are rebuilt at most once a minute (ISR), and at once when the admin saves (app/api/revalidate).
 const REVALIDATE_SECONDS = 60;
@@ -71,7 +78,15 @@ export type MallInfo = {
   working_hours: Translated;
   phone: string;
   telegram: string;
+  about: Translated;
+  video_url: string;
 };
+
+export type HomeBanner = { id: number; title: Translated; image_url: string; link_url: string };
+
+export async function getBanners() {
+  return (await get<HomeBanner[]>("/api/banners")) ?? []; // only the ones showing now
+}
 
 export async function getMallInfo() {
   return get<MallInfo>("/api/mall"); // null until the admin fills it in

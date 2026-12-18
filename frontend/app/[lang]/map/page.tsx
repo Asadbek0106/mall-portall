@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import ErrorNotice from "../../../components/ErrorNotice";
 import FloorMap, { type MapFloor } from "../../../components/FloorMap";
 import { ApiError, getCatalog } from "../../../lib/api";
-import { readFloorPlan } from "../../../lib/floorPlans";
+import { readFloorPlan, readUploadedPlan } from "../../../lib/floorPlans";
 import { getDictionary } from "../../../lib/i18n";
 import { isLocale } from "../../../lib/locale";
 
@@ -27,7 +27,8 @@ export default async function MapPage({ params }: { params: Promise<{ lang: stri
 
   const floors: MapFloor[] = [];
   for (const floor of catalog.floors) {
-    const svg = await readFloorPlan(floor.svg_file);
+    // The plan uploaded in the staff panel wins; the file in public/maps stays as the fallback.
+    const svg = (floor.plan_url && (await readUploadedPlan(floor.plan_url))) || (await readFloorPlan(floor.svg_file));
     if (svg && floor.building) floors.push({ building: floor.building, number: floor.number, name: floor.name, svg, zones: floor.zones });
   }
 

@@ -44,10 +44,10 @@ def schedule_revalidate(sender, **kwargs):
 
 
 def connect_signals():
-    from catalog.models import Category, Floor, Store, Zone
-    from mallinfo.models import MallInfo
+    from catalog.models import Category, Floor, Store, StorePhoto, Zone
+    from mallinfo.models import HomeBanner, MallInfo
     from promotions.models import Promotion
 
-    for model in (Store, Category, Floor, Zone, Promotion, MallInfo):
+    for model in (Store, StorePhoto, Category, Floor, Zone, Promotion, MallInfo, HomeBanner):
         post_save.connect(schedule_revalidate, sender=model, dispatch_uid=f"revalidate-save-{model.__name__}")
         post_delete.connect(schedule_revalidate, sender=model, dispatch_uid=f"revalidate-delete-{model.__name__}")

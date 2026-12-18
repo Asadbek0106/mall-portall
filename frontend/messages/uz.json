@@ -48,7 +48,9 @@
     "promotions": "Aksiyalar",
     "until": "{date} gacha",
     "showOnMap": "Xaritada koʻrish",
-    "building": "Bino"
+    "building": "Bino",
+    "photos": "Rasmlar",
+    "photoAlt": "{name} doʻkoni rasmi"
   },
   "error": {
     "title": "Maʼlumot yuklanmadi",
@@ -106,7 +108,8 @@
     "storesCount": "{count} ta doʻkon",
     "visitHours": "Ish vaqti",
     "visitCall": "Qoʻngʻiroq",
-    "visitAddress": "Manzil"
+    "visitAddress": "Manzil",
+    "banners": "Bannerlar"
   },
   "promotions": {
     "title": "Aksiyalar va chegirmalar",
@@ -125,7 +128,8 @@
     "telegram": "Telegram",
     "floorsCount": "{count} ta qavat",
     "storesCount": "{count} ta doʻkon",
-    "notFilled": "Markaz haqida maʼlumot hali qoʻshilmagan."
+    "notFilled": "Markaz haqida maʼlumot hali qoʻshilmagan.",
+    "video": "Videoni koʻrish"
   },
   "demo3d": {
     "title": "3D: doʻkon tanlash",

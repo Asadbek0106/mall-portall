@@ -10,7 +10,7 @@ from analytics.views import EventCreate
 from bot.views import MiniAppSession
 from bot.views import webhook as telegram_webhook
 from catalog.views import CategoryList, FloorList, StoreDetail, StoreList
-from mallinfo.views import MallInfoView
+from mallinfo.views import HomeBannerList, MallInfoView
 from promotions.views import ActivePromotionList
 
 
@@ -31,6 +31,7 @@ urlpatterns = [
     path("api/stores/<slug:slug>", StoreDetail.as_view()),
     path("api/promotions", ActivePromotionList.as_view()),
     path("api/mall", MallInfoView.as_view()),
+    path("api/banners", HomeBannerList.as_view()),
     path("api/telegram/webhook", telegram_webhook),
     path("api/telegram/miniapp", MiniAppSession.as_view()),
     path("api/events", EventCreate.as_view()),

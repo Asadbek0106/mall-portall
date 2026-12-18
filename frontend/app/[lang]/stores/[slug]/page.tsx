@@ -121,6 +121,20 @@ export default async function StorePage({ params }: Props) {
         )}
       </dl>
 
+      {store.photos.length > 1 && (
+        <section className="section">
+          <h2>{t.store.photos}</h2>
+          <ul className="gallery">
+            {store.photos.slice(1).map((url) => (
+              <li key={url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt={fill(t.store.photoAlt, { name: store.name })} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {description && (
         <section className="section">
           <h2>{t.store.about}</h2>

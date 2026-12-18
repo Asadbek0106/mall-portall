@@ -23,6 +23,9 @@ Source: docs/STAGES.md Stage 13; the developer, 2026-12-19 ("aytilgan 9 kamchili
 ### Added
 - Staff panel pages: login with 2FA setup and recovery codes, dashboard, stores, moderation (old vs new, approve, reject with a reason), promotions, floors and map, analytics with charts and table views, content, tenants, users, audit log.
 
+### Changed
+- The public site shows what the staff panel uploads: store photos (first one on the card, the rest in a gallery), floor plans on the map, promotion banners, home page banners (new /api/banners: published, with a picture, within their dates), the "about" text and the video link; the old addresses stay as the fallback.
+
 ### Fixed
 - Django /admin/ asks superadmins for a two-factor code and refuses content managers and analysts, who could open it with a password alone.
 

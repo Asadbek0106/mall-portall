@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import ErrorNotice from "../../components/ErrorNotice";
 import PromotionCard from "../../components/PromotionCard";
-import { ApiError, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
+import { ApiError, getBanners, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
 import { fill, getDictionary } from "../../lib/i18n";
 import { isLocale, tr } from "../../lib/locale";
 
@@ -14,12 +14,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   let data;
   try {
-    data = await Promise.all([getCatalog(), getPromotions(), getMallInfo()]);
+    data = await Promise.all([getCatalog(), getPromotions(), getMallInfo(), getBanners()]);
   } catch (err) {
     if (err instanceof ApiError) return <ErrorNotice t={t} />;
     throw err;
   }
-  const [{ stores, categories }, promotions, mall] = data;
+  const [{ stores, categories }, promotions, mall, banners] = data;
   // How many published stores each category has; empty categories are not offered.
   const counts = new Map(categories.map((c) => [c.slug, stores.filter((s) => s.categories.includes(c.slug)).length]));
   const usedCategories = categories.filter((c) => (counts.get(c.slug) ?? 0) > 0);
@@ -78,6 +78,33 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </a>
           </li>
         </ul>
+      )}
+
+      {banners.length > 0 && (
+        // Banners from the staff panel (Kontent → bannerlar); only the ones showing now come from the API.
+        <section className="section" aria-label={t.home.banners}>
+          <ul className="home-banners">
+            {banners.map((b) => {
+              const title = tr(b.title, lang);
+              // eslint-disable-next-line @next/next/no-img-element
+              const image = <img src={b.image_url} alt={title} loading="lazy" />;
+              const external = b.link_url.startsWith("https://");
+              return (
+                <li key={b.id}>
+                  {!b.link_url ? (
+                    image
+                  ) : external ? (
+                    <a href={b.link_url} target="_blank" rel="noopener noreferrer">
+                      {image}
+                    </a>
+                  ) : (
+                    <Link href={b.link_url}>{image}</Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       <section className="section">

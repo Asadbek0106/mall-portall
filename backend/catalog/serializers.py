@@ -13,6 +13,15 @@ def translated(obj, field):
     return {lang: getattr(obj, f"{field}_{lang}") or "" for lang in LANGS}
 
 
+def file_url(field):
+    """Relative URL (/media/...) of an uploaded file, or "" when there is none.
+
+    Relative on purpose: the site and the staff panel both proxy /media/* to Django, so the browser stays on
+    its own origin (same as the staff panel, see decisions 2026-12-18).
+    """
+    return field.url if field else ""
+
+
 class TranslatedTextSerializer(serializers.Serializer):
     """Schema-only: describes {"uz": "...", "ru": "..."} in Swagger."""
 
@@ -60,7 +69,13 @@ class FloorSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Floor
-        fields = ("building", "number", "name", "svg_file", "zones")
+        fields = ("building", "number", "name", "svg_file", "plan_url", "zones")
+
+    plan_url = serializers.SerializerMethodField()
+
+    @extend_schema_field({"type": "string", "description": "Plan uploaded in the staff panel (cleaned SVG), '' if none: then svg_file is used."})
+    def get_plan_url(self, obj):
+        return file_url(obj.plan)
 
     @extend_schema_field(BuildingRefSerializer(allow_null=True))
     def get_building(self, obj):
@@ -96,6 +111,13 @@ class StoreListSerializer(serializers.ModelSerializer):
             "product_types", "working_hours", "phone", "telegram", "photo_url",
         )
 
+    photo_url = serializers.SerializerMethodField()
+
+    @extend_schema_field({"type": "string", "description": "First photo uploaded in the staff panel, else the old photo address."})
+    def get_photo_url(self, obj):
+        photos = list(obj.photos.all())  # prefetched, ordered by sort_order
+        return file_url(photos[0].image) if photos else obj.photo_url
+
     @extend_schema_field({"type": "string", "nullable": True, "description": "Block code (B), null if the store has no zone."})
     def get_building(self, obj):
         return obj.zone.floor.building.code if obj.zone and obj.zone.floor.building else None
@@ -126,6 +148,12 @@ class PromotionSerializer(serializers.ModelSerializer):
         model = Promotion
         fields = ("id", "title", "conditions", "starts_at", "ends_at", "store", "banner_url")
 
+    banner_url = serializers.SerializerMethodField()
+
+    @extend_schema_field({"type": "string", "description": "Banner uploaded in the staff panel, else the old banner address."})
+    def get_banner_url(self, obj):
+        return file_url(obj.banner) or obj.banner_url
+
     @extend_schema_field(TranslatedTextSerializer)
     def get_title(self, obj):
         return translated(obj, "title")
@@ -144,7 +172,13 @@ class StoreDetailSerializer(StoreListSerializer):
     promotions = serializers.SerializerMethodField()
 
     class Meta(StoreListSerializer.Meta):
-        fields = StoreListSerializer.Meta.fields + ("description", "promotions")
+        fields = StoreListSerializer.Meta.fields + ("description", "photos", "promotions")
+
+    photos = serializers.SerializerMethodField()
+
+    @extend_schema_field({"type": "array", "items": {"type": "string"}, "description": "All uploaded photos, in order."})
+    def get_photos(self, obj):
+        return [file_url(p.image) for p in obj.photos.all()]
 
     @extend_schema_field(TranslatedTextSerializer)
     def get_description(self, obj):

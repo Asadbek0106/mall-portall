@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 from catalog.validators import phone_number, telegram_username
 
@@ -31,6 +32,20 @@ class MallInfo(models.Model):
         return cls.objects.filter(pk=1).first()
 
 
+class HomeBannerQuerySet(models.QuerySet):
+    def showing(self, now=None):
+        """What the home page shows: published, with a picture, started (or no start) and not ended (or no end).
+
+        Same rule as the staff panel's "active" status (admin/lib/types.ts bannerStatus)."""
+        now = now or timezone.now()
+        return (
+            self.filter(is_published=True)
+            .exclude(image="").exclude(image__isnull=True)
+            .filter(models.Q(starts_at__isnull=True) | models.Q(starts_at__lte=now))
+            .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=now))
+        )
+
+
 class HomeBanner(models.Model):
     """A banner for the home page (task module 6, TZ 3 "bosh sahifa: banner"). Edited in the staff panel."""
 
@@ -43,6 +58,8 @@ class HomeBanner(models.Model):
     is_published = models.BooleanField("Saytda ko'rinadi", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = HomeBannerQuerySet.as_manager()
 
     class Meta:
         ordering = ["sort_order", "id"]

@@ -9,7 +9,7 @@ from .serializers import CategorySerializer, FloorSerializer, StoreDetailSeriali
 
 
 def published_stores():
-    return Store.objects.published().select_related("zone__floor__building").prefetch_related("categories")
+    return Store.objects.published().select_related("zone__floor__building").prefetch_related("categories", "photos")
 
 
 @extend_schema_view(get=extend_schema(tags=["map"], summary="Floors with their map zones"))
