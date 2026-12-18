@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-18 — Admin pages load data in the browser (client components) through the same-origin proxy
+Why: the session cookie is httpOnly and lives on the panel's own domain (3001 → /api/admin proxy), so the browser can call the API directly with the cookie and the CSRF header; every page needs the user's permissions (GET /me) anyway, and the data is private (no SEO, no caching), so server rendering would add a second auth path (forwarding cookies from the Next server) with no gain.
+Rejected: server components fetching from Django with the forwarded cookie (two places that handle the session, harder CSRF); a token in localStorage (forbidden by the task: readable by any injected script).
+Revisit when: a page becomes slow to first paint on phones, or pages need to be shared/printed without JavaScript.
+
+
 ## 2026-12-18 — Staff panel API: a separate `adminapi` app on the session cookie, permissions per action, audit in the same transaction
 Why: the task asks for permissions checked only on the server, a session in an httpOnly cookie with CSRF, TOTP 2FA and an audit log of old -> new values. Every /api/admin/ view accepts only SessionAuthentication (Basic auth would skip the second factor) and needs a staff user who is not a tenant and whose session passed the code step (django-otp `is_verified()`). Model permissions come from accounts/roles.py unchanged (developer, 2026-12-18): extra actions name their own permission (approve -> change_submission), because DRF maps every POST to add_* and the content manager has no add_submission. Home banners use the mall-info permission and the audit log uses admin.view_logentry, so roles.py did not need new rows. Writes go through audit.record() inside the same transaction, so a change and its log entry exist together or not at all. Translated fields are exposed as the real columns (name_uz / name_ru) because the forms edit both languages. 45 tests, including a role x endpoint matrix, CSRF on login and writes, the login limit and upload cleaning.
 Rejected: JWT in localStorage (the task forbids it); reusing Django admin's LogEntry (no old value); signals for the audit log (they do not know who made the change or the request's transaction boundaries as clearly); adding new permissions to roles.py (the developer froze it).

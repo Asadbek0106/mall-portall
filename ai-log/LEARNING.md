@@ -286,3 +286,11 @@
 - **Muqobil:** JWT token localStorage'da (XSS bo'lsa o'g'irlanadi; topshiriq taqiqlaydi); auditni signal bilan yozish (kim o'zgartirgani signalga yetib bormaydi).
 - **Tekshiruv savoli:** Nega parol to'g'ri bo'lsa ham, 2FA ulangan foydalanuvchi uchun `auth/otp/setup` 409 qaytaradi — bu qaysi hujumni to'xtatadi?
 - **Holat:** needs review
+
+## 2026-12-18 — Proxy ortida CSRF (Origin), sahifalar brauzerda yuklanadi, "o'zgarishsiz saqlash" testi
+- **Faza / stage:** 4 / Stage 13a
+- **Qaror / vaziyat:** Admin sahifalari ma'lumotni brauzerda (client component) `/api/admin/...` orqali oladi: sessiya cookie httpOnly (JavaScript ko'rmaydi), faqat `csrftoken` cookie o'qilib `X-CSRFToken` sarlavhasida qaytariladi. Next proxy brauzerning `Origin` sarlavhasini o'zgartirmaydi, shuning uchun Django `CSRF_TRUSTED_ORIGINS` da panel manzili bo'lishi shart. Formadagi sana faqat foydalanuvchi uni o'zgartirganda yuboriladi.
+- **Nega:** CSRF himoyasi "so'rov qaysi saytdan keldi?" deb `Origin` ni tekshiradi — proxy orqali kelgan so'rov boshqa portdan keladi va rad etiladi (curl bilan sinaganda `Origin` yo'q edi, xato ko'rinmadi). `datetime-local` soniyani tashlaydi: o'zgarishsiz saqlash 23:59:59 ni 23:59:00 qilardi va auditga "o'zgarish" yozardi.
+- **Muqobil:** server component'lar Django'ga cookie'ni uzatib so'rashi (sessiya ikki joyda); token localStorage'da (taqiqlangan); CSRF'ni o'chirish (hech qachon).
+- **Tekshiruv savoli:** Begona sayt (evil.example) brauzeringizda ochiq turganda panelga POST yubora oladimi? Qaysi ikki narsa uni to'xtatadi?
+- **Holat:** needs review

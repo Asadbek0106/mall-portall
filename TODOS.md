@@ -1,6 +1,6 @@
 ## Now
-Phase 4: admin panel — Stage 10 plan, Stage 11 design system and Stage 12 backend admin API done (backend 147, admin 44, frontend 99 tests); everything since 2026-12-17 is uncommitted.
-Next: Stage 13 admin pages (layout, then Stores → Moderation → Promotions → Floors/map → Dashboard → the rest) after the developer says "davom et".
+Phase 4: admin panel — Stage 13a done (layout, login + 2FA pages, Stores, Moderation, Promotions; backend 147, admin 55, frontend 99 tests); stopped here as the developer asked.
+Next: Stage 13b (Floors/map → Dashboard → Content, Tenants, Users, Analytics, Audit, Account) after the developer says so.
 
 ## Open
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)

@@ -177,7 +177,12 @@ Maqsad: sintetik 4 bino × 3 qavat majmuada majmua → bino → qavat → do'kon
 - Qolgan (keyingi bosqichlarga): yuklangan rasm, reja va bannerlarni ommaviy saytda ko'rsatish (hozir sayt eski `photo_url`, `svg_file`, `banner_url` ni o'qiydi); ishlab chiqarishda fayl saqlash (#46); taklif deep link (#49)
 
 ## Stage 13 — Admin sahifalari (3-bosqich) · 1.7.0
-- [ ] Layout (sidebar + header), keyin: Do'konlar → Moderatsiya → Aksiyalar → Qavatlar/xarita → Dashboard → Kontent, Ijarachilar, Foydalanuvchilar, Analitika, Audit
+Dasturchi 2026-12-18 da ikkiga bo'ldi: **13a** — Do'konlar + Moderatsiya + Aksiyalar, to'xtash; **13b** — qolganlari.
+- [x] 13a: Layout (sidebar + header, telefonda menyu tortmasi), kirish sahifalari (parol → 2FA ulash/kod → tiklash kodlari; ularsiz panel ochilmaydi, shuning uchun 13a ga kiritildi)
+- [x] 13a: Do'konlar (ro'yxat: qidiruv, qavat/kategoriya/holat filtri, saralash, sahifalash; forma; rasm yuklash/o'chirish; o'chirishni tasdiqlash)
+- [x] 13a: Moderatsiya (ro'yxat: holat/turi/do'kon; eski ↔ yangi jadvali; tasdiqlash; sabab bilan rad etish)
+- [x] 13a: Aksiyalar (ro'yxat: holat/do'kon/qidiruv; forma Toshkent vaqtida; banner yuklash; o'chirishni tasdiqlash)
+- [ ] 13b: Qavatlar/xarita → Dashboard → Kontent, Ijarachilar, Foydalanuvchilar, Analitika, Audit, Hisob (parol, tiklash kodlari)
 - [ ] Grafiklar (dataviz), matnlar uz/ru (ux-copy); demo ma'lumot belgilanadi
 - [ ] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi
 
