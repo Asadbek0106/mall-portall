@@ -27,6 +27,7 @@ class Promotion(models.Model):
         help_text="Bo'sh bo'lsa, aksiya butun markazniki.",
     )
     banner_url = models.CharField("Banner manzili", max_length=300, blank=True)
+    banner = models.ImageField("Yuklangan banner", upload_to="promotions/", null=True, blank=True)
     is_published = models.BooleanField("Saytda ko'rinadi", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

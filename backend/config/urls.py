@@ -1,10 +1,14 @@
 from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny, IsAdminUser
 
+from analytics.views import EventCreate
+from bot.views import MiniAppSession
+from bot.views import webhook as telegram_webhook
 from catalog.views import CategoryList, FloorList, StoreDetail, StoreList
 from mallinfo.views import MallInfoView
 from promotions.views import ActivePromotionList
@@ -27,6 +31,11 @@ urlpatterns = [
     path("api/stores/<slug:slug>", StoreDetail.as_view()),
     path("api/promotions", ActivePromotionList.as_view()),
     path("api/mall", MallInfoView.as_view()),
+    path("api/telegram/webhook", telegram_webhook),
+    path("api/telegram/miniapp", MiniAppSession.as_view()),
+    path("api/events", EventCreate.as_view()),
+    # Staff panel API (admin/ frontend): session + CSRF + two-factor code, permissions by role (adminapi/).
+    path("api/admin/", include("adminapi.urls")),
     path("api/schema/", SpectacularAPIView.as_view(permission_classes=docs_permissions), name="schema"),
     path(
         "api/docs/",
@@ -34,3 +43,7 @@ urlpatterns = [
         name="swagger-ui",
     ),
 ]
+
+# Uploaded files in local development only; production storage: docs/OPEN_QUESTIONS.md #46.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

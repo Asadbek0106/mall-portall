@@ -37,9 +37,18 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "drf_spectacular_sidecar",  # serves Swagger UI files from our server, no external CDN
+    # Two-factor login for the staff panel (TOTP app codes + one-time recovery codes), docs/ARCHITECTURE.md §3.2.
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     "catalog",
     "promotions",
     "mallinfo",
+    "bot",
+    "analytics",
+    "audit",
+    "adminapi",
+    "accounts",  # last: its post_migrate step needs every other app's permissions (accounts/apps.py)
 ]
 
 MIDDLEWARE = [
@@ -50,6 +59,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # After auth: adds request.user.is_verified() (true only after the second factor in this session).
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -108,6 +119,15 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Uploaded files (store photos, banners, SVG plans). Locally a folder in the backend volume; for production see
+# docs/OPEN_QUESTIONS.md #46 (S3-compatible storage). In DEBUG Django serves them itself (config/urls.py).
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media"))
+
+# Sessions end after 8 hours without activity (docs/PRD.md §16 A7): every request moves the end forward.
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+
 # Railway (and most hosts) terminate HTTPS in front of the app.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -118,7 +138,12 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
-    "DEFAULT_THROTTLE_RATES": {"anon": "120/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "120/min",
+        # /api/events comes from the Next.js server (one address for every visitor), which limits each visitor
+        # itself (frontend/app/api/events/route.ts). This is only a ceiling against floods.
+        "events": "600/min",
+    },
     # How many proxies sit in front of the app. 0 = trust REMOTE_ADDR (local). On Railway set NUM_PROXIES=1,
     # otherwise all visitors share the proxy's address. Never leave it unset: then X-Forwarded-For can be faked.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
@@ -128,10 +153,18 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Asadbek Mall Portal API",
     "DESCRIPTION": (
-        "Read-only public API for the mall website (stores, floors and map zones, categories, "
-        "active promotions, mall info). Every text field comes in both languages: {\"uz\": ..., \"ru\": ...}. "
-        "Demo data is invented."
+        "Public API for the mall website: read-only stores, floors and map zones, categories, active "
+        "promotions and mall info (every text field in both languages: {\"uz\": ..., \"ru\": ...}); "
+        "POST /api/events for anonymous analytics; the Telegram Mini App check. "
+        "/api/admin/*: the staff panel API (session cookie + CSRF + two-factor code, permissions by role; "
+        "translated fields as name_uz / name_ru). Demo data is invented."
     ),
+    "ENUM_NAME_OVERRIDES": {
+        "LanguageEnum": [("uz", "uz"), ("ru", "ru")],
+        # Two models have a "kind" field with different choices (public events, staff panel moderation).
+        "EventKindEnum": "analytics.models.Event.KINDS",
+        "SubmissionKindEnum": "bot.models.Submission.KINDS",
+    },
     "VERSION": APP_VERSION,
     "SERVE_INCLUDE_SCHEMA": False,
     "SWAGGER_UI_DIST": "SIDECAR",
@@ -147,7 +180,26 @@ CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"
 ADMIN_LOGIN_PATH = "/admin/login/"
 ADMIN_LOGIN_MAX_ATTEMPTS = 10
 ADMIN_LOGIN_WINDOW = 15 * 60
+# The staff panel's password and code steps get the same limit, each with its own counter (bucket name).
+PANEL_RATE_LIMITED_POSTS = {
+    "/api/admin/auth/login": "panel-login",
+    "/api/admin/auth/otp/verify": "panel-otp",
+    "/api/admin/auth/otp/confirm": "panel-otp",
+}
+# Name shown next to the code in the authenticator app.
+OTP_TOTP_ISSUER = "Asadbek admin"
 
 # On-demand revalidation (config/revalidate.py). Both empty = off; pages still refresh within 60 s.
 FRONTEND_REVALIDATE_URL = os.environ.get("FRONTEND_REVALIDATE_URL", "")
 REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET", "")
+
+# Telegram bot (bot/). Token from @BotFather; empty = the bot is off (nothing is sent, the webhook answers 404).
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+# Random string given to setWebhook; Telegram sends it back in X-Telegram-Bot-Api-Secret-Token on every request.
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+# Public address of the website, used for the bot's "Xaritada ko'rish" / "Saytda ochish" links.
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+# A tenant code works this many days (ASSUMPTION, docs/OPEN_QUESTIONS.md).
+TENANT_INVITE_DAYS = 7
+# At most this many bot updates per Telegram user per minute; the rest are ignored (flood protection).
+BOT_UPDATES_PER_MINUTE = 30

@@ -1,8 +1,13 @@
 from modeltranslation.translator import TranslationOptions, register
 
-from .models import MallInfo
+from .models import HomeBanner, MallInfo
 
 
 @register(MallInfo)
 class MallInfoTranslation(TranslationOptions):
-    fields = ("address", "working_hours")
+    fields = ("address", "working_hours", "about")
+
+
+@register(HomeBanner)
+class HomeBannerTranslation(TranslationOptions):
+    fields = ("title",)

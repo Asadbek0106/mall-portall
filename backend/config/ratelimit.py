@@ -1,6 +1,7 @@
 """Limit admin login attempts per IP address (password guessing protection).
 
-Django admin has no limit of its own. Every POST to the login page counts (success or not):
+Covers the Django admin login page and the staff panel's password and two-factor steps
+(settings.PANEL_RATE_LIMITED_POSTS). Neither has a limit of its own. Every POST to the login page counts (success or not):
 after ADMIN_LOGIN_MAX_ATTEMPTS in ADMIN_LOGIN_WINDOW seconds the IP gets HTTP 429 until the window ends.
 Counts live in Django's cache (LocMemCache: per process; see docs/decisions.md).
 """
@@ -25,8 +26,9 @@ class AdminLoginRateLimitMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.method == "POST" and request.path == settings.ADMIN_LOGIN_PATH:
-            key = f"admin-login:{client_ip(request)}"
+        bucket = "admin-login" if request.path == settings.ADMIN_LOGIN_PATH else settings.PANEL_RATE_LIMITED_POSTS.get(request.path)
+        if request.method == "POST" and bucket:
+            key = f"{bucket}:{client_ip(request)}"
             window = settings.ADMIN_LOGIN_WINDOW
             cache.add(key, 0, timeout=window)  # starts the window only on the first attempt
             try:

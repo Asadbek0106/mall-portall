@@ -11,6 +11,9 @@ class MallInfo(models.Model):
     working_hours = models.CharField("Ish vaqti", max_length=100)  # translated
     phone = models.CharField("Telefon", max_length=25, blank=True, validators=[phone_number])
     telegram = models.CharField("Telegram username", max_length=32, blank=True, validators=[telegram_username])
+    about = models.TextField("Biz haqimizda", blank=True)  # translated
+    # A link, not a file (docs/OPEN_QUESTIONS.md #48: video files are large).
+    video_url = models.URLField("Video havolasi", blank=True)
 
     class Meta:
         verbose_name = "Markaz ma'lumoti"
@@ -26,3 +29,25 @@ class MallInfo(models.Model):
     @classmethod
     def load(cls):
         return cls.objects.filter(pk=1).first()
+
+
+class HomeBanner(models.Model):
+    """A banner for the home page (task module 6, TZ 3 "bosh sahifa: banner"). Edited in the staff panel."""
+
+    title = models.CharField("Sarlavha", max_length=150)  # translated
+    image = models.ImageField("Rasm", upload_to="banners/", null=True, blank=True)
+    link_url = models.CharField("Havola", max_length=300, blank=True)
+    sort_order = models.PositiveSmallIntegerField("Tartib", default=0)
+    starts_at = models.DateTimeField("Boshlanishi", null=True, blank=True)
+    ends_at = models.DateTimeField("Tugashi", null=True, blank=True)
+    is_published = models.BooleanField("Saytda ko'rinadi", default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "Bosh sahifa banneri"
+        verbose_name_plural = "Bosh sahifa bannerlari"
+
+    def __str__(self):
+        return self.title

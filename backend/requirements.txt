@@ -8,3 +8,8 @@ dj-database-url==3.1.2
 django-modeltranslation==0.20.6
 drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
+# Staff admin panel (Stage 12, versions checked with `pip index versions` on 2026-12-18; docs/RESEARCH.md §10)
+django-otp==1.8.1
+qrcode==8.3.1
+defusedxml==0.7.1
+Pillow==13.0.0
