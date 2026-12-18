@@ -5,13 +5,19 @@ import { formatValue, fromLocalInput, slugify, toLocalInput } from "./format";
 import { activeKey, can, safeNext, visibleNav } from "./nav";
 
 describe("menu by role (only hides; the server checks)", () => {
+  // The rights of each role as accounts/roles.py gives them (only the ones the menu looks at).
   const analyst = ["analytics.view_report"];
-  const manager = ["catalog.view_store", "bot.view_submission", "bot.change_submission", "promotions.view_promotion"];
-  it("an analyst sees no store, moderation or promotion links", () => {
-    expect(visibleNav(analyst).map((i) => i.key)).toEqual(["home"]);
+  const manager = [
+    "catalog.view_store", "catalog.view_floor", "bot.view_submission", "bot.change_submission", "bot.view_tenantinvite",
+    "promotions.view_promotion", "mallinfo.view_mallinfo", "admin.view_logentry",
+  ];
+  it("an analyst sees the dashboard and analytics only", () => {
+    expect(visibleNav(analyst).map((i) => i.key)).toEqual(["dashboard", "analytics"]);
   });
-  it("a content manager sees the three sections", () => {
-    expect(visibleNav(manager).map((i) => i.key)).toEqual(["home", "stores", "moderation", "promotions"]);
+  it("a content manager sees everything but users and analytics", () => {
+    expect(visibleNav(manager).map((i) => i.key)).toEqual([
+      "dashboard", "stores", "moderation", "promotions", "floors", "content", "tenants", "audit",
+    ]);
   });
   it("buttons follow single permissions", () => {
     expect(can(manager, "bot.change_submission")).toBe(true);
@@ -27,7 +33,8 @@ describe("menu by role (only hides; the server checks)", () => {
   it("finds the active section from the path", () => {
     expect(activeKey("/uz/stores/12")).toBe("stores");
     expect(activeKey("/ru/moderation")).toBe("moderation");
-    expect(activeKey("/uz")).toBe("home");
+    expect(activeKey("/uz")).toBe("dashboard");
+    expect(activeKey("/uz/floors/3")).toBe("floors");
   });
 });
 

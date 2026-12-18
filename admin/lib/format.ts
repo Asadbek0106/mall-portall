@@ -52,3 +52,8 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 50);
 }
+
+/** "A blok, 2-qavat" from a floor and the page's floorLabel text. */
+export function floorName(floor: { building_code: string | null; number: number }, label: string): string {
+  return label.replace("{building}", floor.building_code ?? "—").replace("{number}", String(floor.number));
+}
