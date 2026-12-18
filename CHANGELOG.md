@@ -16,3 +16,102 @@ Source: <who asked>, <date> (<their words or the reason>)
 
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
+
+## 2026-12-19 — Staff panel pages and gap review fixes (1.7.0)
+Source: docs/STAGES.md Stage 13; the developer, 2026-12-19 ("aytilgan 9 kamchilik ... tuzat").
+
+### Added
+- Staff panel pages: login with 2FA setup and recovery codes, dashboard, stores, moderation (old vs new, approve, reject with a reason), promotions, floors and map, analytics with charts and table views, content, tenants, users, audit log.
+
+### Fixed
+- Django /admin/ asks superadmins for a two-factor code and refuses content managers and analysts, who could open it with a password alone.
+
+## 2026-12-18 — Staff panel backend API with two-factor login and audit log (1.6.0)
+Source: docs/STAGES.md Stage 12; written on 2026-12-19 from git history (commit 1bc3458), as no release had been recorded.
+
+### Added
+- Staff panel API under /api/admin/: session cookie, CSRF and a TOTP two-factor code (django-otp) with recovery codes; 10 attempts per 15 minutes per IP.
+- Audit log of every change with old and new values, written in the same transaction as the change.
+- Endpoints for stores and photos, floors, zones and SVG plans, promotions and banners, mall info and home banners, tenant invites, users, moderation, analytics (JSON and CSV), dashboard.
+- Role tests for every endpoint: a request without the permission gets 403.
+
+## 2026-12-18 — Staff panel app and its design system (1.5.0)
+Source: docs/STAGES.md Stage 11; written on 2026-12-19 from git history (commit f7479e4).
+
+### Added
+- Separate Next.js app `admin/` on port 3001 with no-index and frame-deny headers.
+- Brand tokens copied from the public site (a test checks the copy), denser sizes, status colours, dark mode.
+- Components: table, filter bar, form fields, modal, toast, badge, empty state, loading, pagination; sample page /uz/design-system.
+
+## 2026-12-18 — Anonymous analytics and reports (1.4.0)
+Source: docs/STAGES.md Stage 9; written on 2026-12-19 from git history (commit 1b27fc0).
+
+### Added
+- Events for searches, store card views, phone and Telegram clicks and promotion views from the site, Mini App and bot; no IP, cookie or user id is stored.
+- Reports page by day, week and month and by channel: successful search share, search to card, card to contact, top and not-found queries, store ranking, content completeness.
+
+## 2026-12-18 — Roles and tenant cabinet (1.3.0)
+Source: docs/STAGES.md Stage 8; written on 2026-12-19 from git history (commit 1b27fc0).
+
+### Added
+- Roles from code (`accounts/roles.py`): Superadmin, content manager, analyst, tenant; groups rebuilt after every migrate.
+- Tenant cabinet in the admin: own store contacts, products and promotions only; changes wait for approval, a price changes at once.
+
+## 2026-12-18 — Telegram Mini App for visitors (1.2.0)
+Source: docs/STAGES.md Stage 7; written on 2026-12-19 from git history (commit cfd4868).
+
+### Added
+- The bot's map and block buttons open the site as a Telegram Mini App, with Telegram's Back button and the site's colours.
+- Telegram launch data is verified on the server (HMAC, 24 hours); forged data gets 403.
+
+## 2026-12-18 — Telegram bot for visitors and tenants (1.1.0)
+Source: docs/STAGES.md Stage 6; written on 2026-12-19 from git history (commit cfd4868). Not yet tried with a real token.
+
+### Added
+- Bot menu from TZ 4: find a store, floor map, promotions, about, address and hours, contact, language.
+- Search by name, product and category in Uzbek Latin and Cyrillic and Russian, typo-tolerant, shared tests with the site.
+- Tenant mode: link a store with a one-time code, send products and promotions for approval.
+- Webhook with a secret token and rate limit; local polling command.
+
+## 2026-12-17 — Quality pass, 3D shop picker demo and building blocks (1.0.0)
+Source: docs/STAGES.md Stage 5 and the 3D demo section; written on 2026-12-19 from git history. Not done from Stage 5: deploy, mobile Lighthouse, independent review (Phase 5).
+
+### Added
+- Typo-tolerant search, sitemap.xml and robots.txt, content completeness check (`check_content`).
+- Admin login limit (10 attempts per IP in 15 minutes) and public API throttling (120 per minute).
+- Design tokens with an opt-in dark theme; phone and tablet layout.
+- 3D shop picker demo at /uz/3d and /ru/3d with a list fallback (concept, not in the TZ).
+- Building blocks: 4 blocks x 3 floors, 60 demo shops; blocks on the store list, store page and map.
+
+### Fixed
+- WCAG 2.1 AA: skip link, 44 px tap targets, contrast and focus, heading order.
+
+## 2026-12-16 — Home, promotions and about pages (0.4.0)
+Source: docs/STAGES.md Stage 4; written on 2026-12-19 from git history (commit 714a547). Not deployed.
+
+### Added
+- Home page with banner, search, categories, current promotions, hours, address and contacts.
+- Promotions page showing only running promotions; a store page lists its own promotions.
+- About and contact page.
+- On-demand page revalidation after an admin save, and a 60 s fallback.
+
+## 2026-12-16 — Interactive floor map (0.3.0)
+Source: docs/STAGES.md Stage 3; written on 2026-12-19 from git history (commit 048a9eb). Not deployed.
+
+### Added
+- SVG floor map with a floor switcher, highlighted zone and red pin, zoom buttons, drag and pinch.
+- "Show on map" from the store list and store page; a zone opens its store card; keyboard selection.
+
+## 2026-12-15 — Bilingual store catalog (0.2.0)
+Source: docs/STAGES.md Stage 2; written on 2026-12-19 from git history (commit deab6e5). Not deployed.
+
+### Added
+- /uz and /ru routes, store list with search and category and floor filters, store page with phone and Telegram links.
+
+## 2026-12-15 — Backend, database and demo data (0.1.0)
+Source: docs/STAGES.md Stage 1; written on 2026-12-19 from git history (commit a4634a8). Not deployed.
+
+### Added
+- Django backend with catalog, promotions and mall info, bilingual fields and the Django admin.
+- Demo data command (`seed_demo`), public read API, /health with the version, Swagger UI.
+- Docker setup for local development.
