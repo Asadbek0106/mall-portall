@@ -31,6 +31,11 @@ services:
       # After an admin save, Django calls the frontend so pages rebuild at once. Off while REVALIDATE_SECRET is empty.
       FRONTEND_REVALIDATE_URL: ${FRONTEND_REVALIDATE_URL:-http://frontend:3000/api/revalidate}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+      # Telegram bot: empty token = bot off. Run locally with: docker compose exec backend python manage.py run_bot_polling
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      # Public site address for the bot's links; Telegram link buttons and the Mini App need https://.
+      SITE_URL: ${SITE_URL:-}
     volumes:
       - ./backend:/app
     ports:
@@ -62,6 +67,35 @@ services:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
       - backend
+
+  # Staff admin panel (admin/, Stage 11+): a separate Next.js app; /api/admin/* is proxied to Django.
+  admin:
+    build:
+      context: ./admin
+      target: dev
+    environment:
+      API_URL: http://backend:8000
+    volumes:
+      - ./admin:/app
+      - /app/node_modules
+      - /app/.next
+      # Brand tokens come from the public site (one source); admin/lib/tokens.test.ts compares the copy with it.
+      - ./frontend/app/tokens.css:/brand/tokens.css:ro
+    ports:
+      - "${ADMIN_PORT:-3001}:3000"
+    depends_on:
+      - backend
+
+  # Optional HTTPS address for trying the Telegram Mini App locally (Telegram opens Mini Apps only over HTTPS).
+  # Start: docker compose --profile tunnel up -d tunnel ; the https://<random>.trycloudflare.com address is in
+  #   docker compose logs tunnel ; then: docker compose exec backend python manage.py run_bot_polling --site-url <it>
+  # The address is public while it runs and changes on every start. Stop: docker compose stop tunnel
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://frontend:3000
+    profiles: ["tunnel"]
+    depends_on:
+      - frontend
 
 volumes:
   db_data:

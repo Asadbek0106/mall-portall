@@ -24,3 +24,6 @@ Thumbs.db
 
 # local AI tool state (keep shared config)
 .claude/settings.local.json
+
+# uploaded files (local Docker volume; production storage: docs/OPEN_QUESTIONS.md #46)
+backend/media/

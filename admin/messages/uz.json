@@ -1,0 +1,91 @@
+{
+  "appName": "Asadbek — boshqaruv paneli",
+  "skipToContent": "Asosiy qismga oʻtish",
+  "demo": "DEMO: bu sahifadagi maʼlumotlar oʻylab topilgan (seed_demo), haqiqiy doʻkonlar emas.",
+  "lang": { "label": "Til", "uz": "Oʻzbekcha", "ru": "Русский" },
+  "theme": { "label": "Mavzu", "light": "Yorugʻ", "dark": "Qorongʻi", "system": "Tizim boʻyicha" },
+  "actions": {
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "add": "Qoʻshish",
+    "edit": "Tahrirlash",
+    "delete": "Oʻchirish",
+    "approve": "Tasdiqlash",
+    "reject": "Rad etish",
+    "search": "Qidirish",
+    "reset": "Filtrni tozalash",
+    "close": "Yopish",
+    "saving": "Saqlanmoqda…"
+  },
+  "confirm": {
+    "deleteTitle": "Rostdan oʻchirasizmi?",
+    "deleteText": "«{name}» oʻchiriladi. Bu amalni qaytarib boʻlmaydi.",
+    "rejectTitle": "Rad etish sababi",
+    "rejectHint": "Sabab ijarachiga Telegram orqali koʻrinadi."
+  },
+  "table": {
+    "sortAsc": "Oʻsish tartibida saralash",
+    "sortDesc": "Kamayish tartibida saralash",
+    "actions": "Amallar",
+    "loading": "Yuklanmoqda…"
+  },
+  "pagination": {
+    "label": "Sahifalar",
+    "range": "{from}–{to} / {total}",
+    "prev": "Oldingi",
+    "next": "Keyingi",
+    "page": "{page}-sahifa"
+  },
+  "empty": {
+    "noResults": "Hech narsa topilmadi",
+    "noResultsText": "Boshqa soʻz bilan qidiring yoki filtrni tozalang.",
+    "noData": "Hali hech narsa yoʻq",
+    "noDataText": "Birinchi yozuvni «Qoʻshish» tugmasi bilan yarating."
+  },
+  "form": { "required": "majburiy", "requiredError": "Bu maydonni toʻldiring." },
+  "status": {
+    "pending": "Kutilmoqda",
+    "approved": "Tasdiqlangan",
+    "rejected": "Rad etilgan",
+    "applied": "Tasdiqsiz kuchga kirgan",
+    "active": "Faol",
+    "upcoming": "Boshlanmagan",
+    "ended": "Tugagan",
+    "hidden": "Yashirin",
+    "published": "Saytda"
+  },
+  "toast": { "saved": "Saqlandi.", "deleted": "Oʻchirildi.", "error": "Saqlab boʻlmadi. Internetni tekshirib, qayta urinib koʻring." },
+  "ds": {
+    "title": "Dizayn tizimi",
+    "intro": "Admin panelning tokenlari va komponentlari. Brend saytdagi bilan bir xil, oʻlchamlar kun boʻyi ishlash uchun zichroq.",
+    "colors": "Ranglar",
+    "buttons": "Tugmalar",
+    "badges": "Holat belgilari",
+    "form": "Forma",
+    "filters": "Filtr paneli",
+    "table": "Jadval",
+    "states": "Yuklanish va boʻsh holat",
+    "feedback": "Oyna va xabar",
+    "openModal": "Oʻchirish oynasini ochish",
+    "showToast": "Xabarni koʻrsatish",
+    "showError": "Xato xabari",
+    "storeName": "Doʻkon nomi",
+    "storeNameHint": "Saytda va botda shunday chiqadi.",
+    "phone": "Telefon",
+    "phoneError": "Telefon raqami +998 bilan boshlansin.",
+    "category": "Kategoriya",
+    "floor": "Qavat",
+    "status": "Holat",
+    "description": "Tavsif",
+    "published": "Saytda koʻrinadi",
+    "searchStores": "Doʻkon nomi yoki telefon",
+    "all": "Hammasi",
+    "colStore": "Doʻkon",
+    "colPlace": "Joyi",
+    "colPhone": "Telefon",
+    "colStatus": "Holat",
+    "storesCaption": "Doʻkonlar (DEMO)",
+    "loadingTitle": "Yuklanish",
+    "emptyTitle": "Boʻsh holat"
+  }
+}
