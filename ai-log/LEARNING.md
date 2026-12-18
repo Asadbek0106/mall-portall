@@ -301,4 +301,37 @@
 - **Nega:** Ikki o'q (masalan, qidiruv 500 va aloqa 5) bir-birini "teng" ko'rsatib aldaydi. 0 to'ldirilmasa, sokin kun grafikda umuman ko'rinmaydi va trend noto'g'ri o'qiladi. Jadval — ko'zi ojiz yoki ekran o'quvchi bilan ishlovchi uchun grafikning o'rnini bosadi. Kutubxona 3 xil oddiy grafik uchun ortiqcha bog'liqlik bo'lardi.
 - **Muqobil:** Recharts/Chart.js (tez, lekin yangi bog'liqlik va qorong'i rejim/tokenlarni qayta sozlash); bitta grafikda ikki o'q.
 - **Tekshiruv savoli:** Agar backend faqat `[{bucket: "2026-12-18", views: 1}]` qaytarsa va biz 14 kunlik grafikni 0 bilan to'ldirmasak, grafik qanday ko'rinardi va menejer nimani noto'g'ri tushunishi mumkin?
+- **Javob (2026-12-18):** "menejerga shubha uyg'otadi, qolganlarini qo'lda o'chirib tashlagan deb o'ylaydi" — asosiy fikr to'g'ri: yo'q kunlar ma'lumot yo'qolgandek ko'rinadi. Qo'shimcha: o'q faqat hodisa bo'lgan kunlarni ko'rsatadi, sokin kunlar umuman yo'qoladi va trend (o'sish/tushish) noto'g'ri o'qiladi.
+- **Holat:** understood
+
+## 2026-12-19 — Django /admin/ ham 2FA so'rashi kerak: OTPAdminSite
+- **Faza / stage:** 4 / kamchiliklarni tuzatish
+- **Qaror / vaziyat:** Panelga 2FA qo'yilgan edi, lekin Django `/admin/` kontent-menejerni faqat parol bilan kiritardi — ikkinchi eshik ochiq qolgan edi. `/admin/` django-otp `OTPAdminSite` ga o'tkazildi: superadmin kod bilan kiradi, kontent-menejer va analitik umuman kirmaydi, ijarachi o'z kabinetiga kiradi.
+- **Nega:** Himoya eng zaif eshik darajasida bo'ladi. Bitta joyda 2FA bo'lib, boshqasida bo'lmasa, hujumchi o'g'irlangan parol bilan ikkinchisidan kiradi.
+- **Muqobil:** `/admin/` ni butunlay o'chirish (ijarachi kabineti hali unda ishlaydi).
+- **Tekshiruv savoli:** Nega faqat panelga 2FA qo'yish yetarli emas edi?
+- **Holat:** needs review
+
+## 2026-12-19 — Import: avval tekshiruv, keyin "hammasi yoki hech biri" (tranzaksiya)
+- **Faza / stage:** 4 / kamchiliklarni tuzatish
+- **Qaror / vaziyat:** CSV/Excel import ikki qadam: "Tekshirish" hech narsa saqlamaydi va har qatorga natija beradi; "Saqlash" hamma qatorni bitta `transaction.atomic` ichida saqlaydi, har biri auditga yoziladi. Bitta qatorda xato bo'lsa, hech biri saqlanmaydi. Har qator formadagi `StoreSerializer` orqali tekshiriladi.
+- **Nega:** Yarim saqlangan ro'yxat saytga chiqib qoladi va qaysi qator tushib qolganini topish qiyin. Bir xil serializer — forma va import bir xil qoidaga bo'ysunadi.
+- **Muqobil:** Yaxshi qatorlarni saqlab, yomonlarini ro'yxat qilish (qulayroq, lekin chalkash holat qoldiradi).
+- **Tekshiruv savoli:** `transaction.atomic` ichida 3-qatorda xato chiqsa, 1- va 2-qator bazada qoladimi? Nega?
+- **Holat:** needs review
+
+## 2026-12-19 — .xlsx = zip ichidagi XML; yangi kutubxona o'rniga standart kutubxona
+- **Faza / stage:** 4 / kamchiliklarni tuzatish
+- **Qaror / vaziyat:** Internet yo'qligi sababli `openpyxl` o'rnatilmadi. .xlsx fayl aslida zip arxiv: ichida `sharedStrings.xml` (matnlar) va `sheet1.xml` (kataklar) bor. Uni `zipfile` va loyihada bor `defusedxml` bilan o'qidim; ochilgan hajmga 20 MB chegara qo'ydim (zip-bomba).
+- **Nega:** Kerakli ish kichik (birinchi varaqning matni). `defusedxml` XML-bomba va tashqi entity hujumlarini to'xtatadi. Yangi bog'liqlik = yangi xavf va yangilash ishi.
+- **Muqobil:** openpyxl — sanalar, formulalar, bir nechta varaq kerak bo'lsa unga o'tamiz.
+- **Tekshiruv savoli:** Nega oddiy `xml.etree` emas, `defusedxml` ishlatildi?
+- **Holat:** needs review
+
+## 2026-12-19 — Strukturalangan ma'lumot (JSON-LD) va `<script>` ichidagi xavf
+- **Faza / stage:** 4 / kamchiliklarni tuzatish
+- **Qaror / vaziyat:** Bosh sahifaga `ShoppingCenter`, do'kon sahifasiga `Store` (schema.org) qo'shildi. JSON ichidagi `<` `\u003c` ga almashtiriladi. Ish vaqti (openingHours) qo'shilmadi, chunki u erkin matn.
+- **Nega:** Google qidiruvda manzil, telefon, rasmni chiroyli ko'rsatishi uchun. Escape qilinmasa, do'kon tavsifidagi `</script>` matni tegni yopib, sahifaga skript qo'shishi mumkin (XSS).
+- **Muqobil:** Microdata (HTML atributlari) — JSON-LD ni Google tavsiya qiladi va sahifa markup'ini buzmaydi.
+- **Tekshiruv savoli:** Nega "10:00–22:00" matnini "Mo-Su 10:00-22:00" ga o'zimiz aylantirmadik?
 - **Holat:** needs review

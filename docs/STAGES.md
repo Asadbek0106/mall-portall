@@ -186,6 +186,7 @@ Dasturchi 2026-12-18 da ikkiga bo'ldi: **13a** — Do'konlar + Moderatsiya + Aks
 - [x] Grafiklar (dataviz: bitta rang, bitta o'q, jadval ko'rinishi, klaviatura tooltip), matnlar uz/ru
 - [ ] Hisob sahifasi (o'z parolini o'zgartirish, tiklash kodlarini yangilash) — 13b promptida yo'q edi, qilinmadi
 - [ ] Demo ma'lumot belgisi: dev bazada analitika hodisalari 2 ta, soxta hodisa qo'shilmadi; demo ma'lumotni panelda belgilash hali yo'q
+- [x] Kamchiliklar tekshiruvi (2026-12-18) bo'yicha 9 ta tuzatish (dasturchi topshirig'i 2026-12-19): `/admin/` faqat superadmin + 2FA va ijarachi; 1.0.0–1.7.0 relizlari; admin yuklagan rasm, reja, banner, matn saytda; Kategoriyalar sahifasi; sahifa ko'rishlar analitikada; CSV/Excel import (avval tekshiruv); JSON-LD; maxfiylik siyosati uchun joy (matn buyurtmachidan, OPEN_QUESTIONS #51); `admin/README.md` va README skrinshotlari
 - [ ] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi
 
 ## Stage 14 — Admin: tekshirish va sayqal (4-bosqich) · 1.8.0

@@ -11,6 +11,22 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-19 — Privacy policy: only the place for it; the page and footer link appear when the mall's text is entered
+Why: gap review #8; TZ 7 asks for a privacy policy, but legal text must come from the mall or its lawyer (OPEN_QUESTIONS #12, #35, #51). An empty /privacy page or a placeholder text would look like a real policy.
+Rejected: writing a draft policy (inventing legal commitments for the client); a page that says "coming soon".
+Revisit when: the stakeholder sends the text, or asks for a consent checkbox in the bot.
+
+## 2026-12-19 — Site visits are counted as page views, without any id
+Why: TZ 3 asks for "sayt tashriflari". Counting unique visitors needs a cookie or an id per browser, which the analytics design ruled out (no personal data, Stage 9). A page view is one anonymous event per opened page (also client-side navigation), labelled in the panel as pages, not people and not mall visitors.
+Rejected: unique visitors with a cookie (needs consent text, OPEN_QUESTIONS #51); a third-party counter (sends visitor data elsewhere).
+Revisit when: the stakeholder wants unique visitors and accepts a consent banner.
+
+## 2026-12-19 — JSON-LD without openingHours
+Why: working hours are free text in two languages ("10:00–22:00", or longer sentences); schema.org wants "Mo-Su 10:00-22:00", and converting free text would be a guess that search engines then show as fact. Every other property comes straight from saved data and is left out when empty.
+Rejected: parsing the text with a regex; a separate structured hours field (needs the stakeholder's real hours per day).
+Revisit when: the panel gets structured opening hours.
+
+
 ## 2026-12-19 — Store import reads .xlsx with the standard library (zipfile + defusedxml), not openpyxl
 Why: an .xlsx is a zip of XML files and the import needs only the text of the first sheet; defusedxml is already a dependency (SVG upload) and refuses XML bombs and external entities; the unzipped size is capped at 20 MB against zip bombs. On 2026-12-19 PyPI and Docker Hub were unreachable from this machine, so openpyxl 3.1.5 could not be installed or tested.
 Rejected: openpyxl (the usual library, but a new dependency for ~60 lines of reading); asking staff to save CSV only (Excel in uz/ru locales saves CSV with ";" and often not UTF-8, which is why the CSV reader also accepts ";").

@@ -8,6 +8,9 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-19 — A smoke test tried to log in by setting `sessionid` from page JavaScript; nothing changed, because the browser already held an HttpOnly `sessionid` that scripts cannot overwrite → Rule: browser smoke tests log in through the real login form with a throwaway user (random password, TOTP code computed in the shell) and delete the user afterwards.
+- 2026-12-19 — After deleting test photos the store page still showed them once: Next.js answers the first request after a revalidation with the old page and rebuilds it in the background → Rule: when checking a change on an ISR page, load it twice before deciding it is wrong.
+- 2026-12-19 — `pip install openpyxl` and the image build failed: PyPI and Docker Hub were unreachable from this machine → Rule: before adding a dependency, check it can be installed now; if a few dozen lines of the standard library (plus a library we already have) do the job, prefer that and record the decision.
 - 2026-12-18 — The uploaded floor plan showed as a black rectangle in the admin preview: plan SVGs carry no colours (the site paints `.zone`, `.corridor` with its CSS), and an `<img>` cannot see page CSS → Rule: when previewing an SVG that is styled from outside, add the same rules inside the file (a `<style>` in a copy) and still show it as `<img>`, so scripts in an uploaded file never run.
 - 2026-12-18 — The texts test crashed after adding `audit.types` with keys like `catalog.store`: the test reads a key path by splitting on "." → Rule: message keys never contain "."; map API values to keys (`catalog.store` → `catalog_store`) in the page.
 

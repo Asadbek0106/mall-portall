@@ -1,9 +1,12 @@
 ## Now
-Phase 4: admin panel — Stage 13b done (Floors/map, Dashboard, Analytics, Content, Tenants, Users, Audit; backend 147, admin 59, frontend 99 tests); not committed yet.
-Next: the developer decides — Account page + closing Django /admin/ (rest of Stage 13), or Stage 14 (review and polish).
+Phase 4: the 9 serious and medium gaps from the 2026-12-18 review are fixed (1.7.0, local tag v1.7.0, not pushed).
+Next: the 4 minor gaps (Account page, DEMO label, uz password errors, Lighthouse + M1 + screen reader test), then Phase 5 deploy.
 
 ## Open
-- [ ] Admin: Account page (own password, new recovery codes) and closing Django /admin/ for non-superadmins + OTPAdminSite (Stage 13)
+- [ ] Measure mobile Lighthouse (PRD M4) and run the M1 user test
+- [ ] Admin: Account page (own password, new recovery codes)
+- [ ] Admin: DEMO label for demo data in the panel
+- [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
 - [ ] Admin: password validator errors come back in English from Django (uz translation missing) — translate in Stage 14
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Independent review of the public endpoints (/api/events, /api/telegram/*) and the tenant cabinet before deploy
@@ -26,6 +29,15 @@ Next: the developer decides — Account page + closing Django /admin/ (rest of S
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Fix: Django /admin/ needs a two-factor code for superadmins and refuses panel roles (1.7.0)
+- [x] Releases: CHANGELOG 0.1.0–1.7.0 from git history, VERSION 1.7.0 (1.7.0)
+- [x] Public site shows uploaded store photos, floor plans, banners, about text and video (1.7.0)
+- [x] Admin: categories page (1.7.0)
+- [x] Analytics: page views from the site and Mini App (1.7.0)
+- [x] Store import from CSV/Excel with a check step (1.7.0)
+- [x] JSON-LD: ShoppingCenter on home, Store on store pages (1.7.0)
+- [x] Privacy policy fields and page (text from the stakeholder) (1.7.0)
+- [x] README admin section with screenshots, admin/README.md guide (1.7.0)
 - [x] Fork the template (0.0.0)
 - [x] Phase 1 brainstorm: notes, open questions, PRD v0.3 (0.0.0)
 - [x] Phase 2 research: docs/RESEARCH.md, stack decision (0.0.0)
