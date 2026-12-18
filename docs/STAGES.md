@@ -182,8 +182,10 @@ Dasturchi 2026-12-18 da ikkiga bo'ldi: **13a** — Do'konlar + Moderatsiya + Aks
 - [x] 13a: Do'konlar (ro'yxat: qidiruv, qavat/kategoriya/holat filtri, saralash, sahifalash; forma; rasm yuklash/o'chirish; o'chirishni tasdiqlash)
 - [x] 13a: Moderatsiya (ro'yxat: holat/turi/do'kon; eski ↔ yangi jadvali; tasdiqlash; sabab bilan rad etish)
 - [x] 13a: Aksiyalar (ro'yxat: holat/do'kon/qidiruv; forma Toshkent vaqtida; banner yuklash; o'chirishni tasdiqlash)
-- [ ] 13b: Qavatlar/xarita → Dashboard → Kontent, Ijarachilar, Foydalanuvchilar, Analitika, Audit, Hisob (parol, tiklash kodlari)
-- [ ] Grafiklar (dataviz), matnlar uz/ru (ux-copy); demo ma'lumot belgilanadi
+- [x] 13b (dasturchi tartibida): Qavatlar/xarita (zona → do'kon, SVG reja yuklash va tekshiruv) → Dashboard → Analitika (davr/kanal, grafik + jadval ko'rinishi, CSV) → Kontent (SC ma'lumoti, bannerlar) → Ijarachilar (taklif kodlari, bog'langan akkauntlar) → Foydalanuvchilar (yaratish, rol, bloklash, 2FA ni tiklash, hamma qurilmalardan chiqarish) → Audit (filtrlar, eski → yangi)
+- [x] Grafiklar (dataviz: bitta rang, bitta o'q, jadval ko'rinishi, klaviatura tooltip), matnlar uz/ru
+- [ ] Hisob sahifasi (o'z parolini o'zgartirish, tiklash kodlarini yangilash) — 13b promptida yo'q edi, qilinmadi
+- [ ] Demo ma'lumot belgisi: dev bazada analitika hodisalari 2 ta, soxta hodisa qo'shilmadi; demo ma'lumotni panelda belgilash hali yo'q
 - [ ] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi
 
 ## Stage 14 — Admin: tekshirish va sayqal (4-bosqich) · 1.8.0

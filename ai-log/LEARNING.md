@@ -294,3 +294,11 @@
 - **Muqobil:** server component'lar Django'ga cookie'ni uzatib so'rashi (sessiya ikki joyda); token localStorage'da (taqiqlangan); CSRF'ni o'chirish (hech qachon).
 - **Tekshiruv savoli:** Begona sayt (evil.example) brauzeringizda ochiq turganda panelga POST yubora oladimi? Qaysi ikki narsa uni to'xtatadi?
 - **Holat:** needs review
+
+## 2026-12-18 — Grafik: bitta o'lchov = bitta grafik, bo'sh kun = 0, jadval ko'rinishi
+- **Faza / stage:** 4 / Stage 13b
+- **Qaror / vaziyat:** Analitikada har o'lchov (qidiruv, ko'rish, aloqa) alohida ustunli grafik, ikki o'qli grafik yo'q. Backend faqat hodisa bo'lgan kunlarni qaytaradi; `lib/series.ts` qolgan kunlarni Toshkent vaqti bo'yicha 0 bilan to'ldiradi. Har grafikda "Jadval ko'rinishi" tugmasi bor, tooltip klaviatura fokusida ham chiqadi. Grafik kutubxonasiz, SVG bilan yozildi.
+- **Nega:** Ikki o'q (masalan, qidiruv 500 va aloqa 5) bir-birini "teng" ko'rsatib aldaydi. 0 to'ldirilmasa, sokin kun grafikda umuman ko'rinmaydi va trend noto'g'ri o'qiladi. Jadval — ko'zi ojiz yoki ekran o'quvchi bilan ishlovchi uchun grafikning o'rnini bosadi. Kutubxona 3 xil oddiy grafik uchun ortiqcha bog'liqlik bo'lardi.
+- **Muqobil:** Recharts/Chart.js (tez, lekin yangi bog'liqlik va qorong'i rejim/tokenlarni qayta sozlash); bitta grafikda ikki o'q.
+- **Tekshiruv savoli:** Agar backend faqat `[{bucket: "2026-12-18", views: 1}]` qaytarsa va biz 14 kunlik grafikni 0 bilan to'ldirmasak, grafik qanday ko'rinardi va menejer nimani noto'g'ri tushunishi mumkin?
+- **Holat:** needs review

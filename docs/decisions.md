@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-18 — Admin charts are hand-built SVG components, not a chart library
+Why: the panel needs three kinds of figure only (column chart per measure, ranked bar list, one meter), all single-series; ~250 lines in `admin/components/Charts.tsx` give a hover and keyboard tooltip, a table view for each chart and the brand tokens in light and dark, with no new dependency in the bundle. Day buckets are zero-filled in Tashkent time (`lib/series.ts`, tested), so a quiet day shows as 0, not as a missing bar.
+Rejected: Recharts / Chart.js (another dependency and its own styling to override for tokens and dark mode; canvas charts need extra work for keyboard and screen readers); a dual-axis "searches + views" chart (two scales mislead; one chart per measure instead).
+Revisit when: the panel needs zoomable time series, many series, or maps of data — then a library pays for itself.
+
 ## 2026-12-18 — Admin pages load data in the browser (client components) through the same-origin proxy
 Why: the session cookie is httpOnly and lives on the panel's own domain (3001 → /api/admin proxy), so the browser can call the API directly with the cookie and the CSRF header; every page needs the user's permissions (GET /me) anyway, and the data is private (no SEO, no caching), so server rendering would add a second auth path (forwarding cookies from the Next server) with no gain.
 Rejected: server components fetching from Django with the forwarded cookie (two places that handle the session, harder CSRF); a token in localStorage (forbidden by the task: readable by any injected script).

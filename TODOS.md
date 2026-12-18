@@ -1,8 +1,10 @@
 ## Now
-Phase 4: admin panel — Stage 13a done (layout, login + 2FA pages, Stores, Moderation, Promotions; backend 147, admin 55, frontend 99 tests); stopped here as the developer asked.
-Next: Stage 13b (Floors/map → Dashboard → Content, Tenants, Users, Analytics, Audit, Account) after the developer says so.
+Phase 4: admin panel — Stage 13b done (Floors/map, Dashboard, Analytics, Content, Tenants, Users, Audit; backend 147, admin 59, frontend 99 tests); not committed yet.
+Next: the developer decides — Account page + closing Django /admin/ (rest of Stage 13), or Stage 14 (review and polish).
 
 ## Open
+- [ ] Admin: Account page (own password, new recovery codes) and closing Django /admin/ for non-superadmins + OTPAdminSite (Stage 13)
+- [ ] Admin: password validator errors come back in English from Django (uz translation missing) — translate in Stage 14
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Independent review of the public endpoints (/api/events, /api/telegram/*) and the tenant cabinet before deploy
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
