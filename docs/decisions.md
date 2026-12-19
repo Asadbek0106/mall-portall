@@ -11,6 +11,18 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-19 — The staff panel login says why it failed (developer's override)
+Why: the developer asked (2026-12-19) for the reason in the page language: unknown login, wrong password, blocked account, no panel access, wrong code, database unreachable, server down. Until now the code (adminapi/auth.py, with a test) gave one answer for a wrong password, an unknown login and a tenant, so nobody could learn which logins exist. This override is recorded per AGENTS.md (developer's instruction > rules).
+Risk accepted: anyone can now check whether a login exists (user enumeration). Kept in place: 10 login POSTs per IP in 15 minutes (config/ratelimit.py), the TOTP second factor, "blocked" is only said after the right password.
+Rejected: keeping one shared answer (the developer's explicit request); a shared answer for login/password but separate ones for database and server errors (offered as the safer middle ground; revisit if the developer wants it).
+Revisit when: before the public deploy, in the security review of the login (TODOS: independent review before deploy).
+
+## 2026-12-19 — Language switch in the staff panel is a full page load
+Why: the language is the [lang] segment of the root layout. With next/link the switch re-rendered the root layout in the browser and React 19.3 warned "Encountered a script tag" for the theme script. next/script with strategy="beforeInteractive" (as the developer asked) did not stop it alone: in Next 16.5.3 an inline beforeInteractive script is still returned as a React <script> element (node_modules/next/dist/client/script.js). A plain <a> loads fresh server HTML, so the layout is never re-created client-side; next/script stays for the first paint.
+Rejected: a static app/layout.tsx owning <html> (cannot read [lang] for the lang attribute without a request header trick); dropping the inline script (the page would flash the wrong theme).
+Revisit when: Next.js renders inline beforeInteractive scripts outside React, or the panel gets a non-[lang] root layout.
+
+
 ## 2026-12-19 — Privacy policy: only the place for it; the page and footer link appear when the mall's text is entered
 Why: gap review #8; TZ 7 asks for a privacy policy, but legal text must come from the mall or its lawyer (OPEN_QUESTIONS #12, #35, #51). An empty /privacy page or a placeholder text would look like a real policy.
 Rejected: writing a draft policy (inventing legal commitments for the client); a page that says "coming soon".

@@ -17,6 +17,18 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-19 — Login error reasons and theme script fix (1.7.1)
+Source: developer, 2026-12-19 ("xatolik bo'lsa … xatolik sababini ko'rsatsin kerakli tilda"; console error screenshot)
+
+### Changed
+- The staff panel login says why it failed, in Uzbek or Russian: unknown login, wrong password, blocked account, no access to the panel, wrong code, too many attempts, database unreachable, server not answering, no connection.
+- Panel pages show "database unreachable" or "server not answering" instead of a general error when the backend fails.
+- The language switch in the staff panel reloads the page.
+
+### Fixed
+- Console error "Encountered a script tag while rendering React component" after switching the panel language: the theme script now uses next/script (beforeInteractive) and the switch no longer re-renders the root layout in the browser.
+- API requests that fail because the database is unreachable answer JSON 503 with a code instead of an HTML error page.
+
 ## 2026-12-19 — Staff panel pages and gap review fixes (1.7.0)
 Source: docs/STAGES.md Stage 13; the developer, 2026-12-19 ("aytilgan 9 kamchilik ... tuzat").
 

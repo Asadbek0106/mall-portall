@@ -335,3 +335,19 @@
 - **Muqobil:** Microdata (HTML atributlari) — JSON-LD ni Google tavsiya qiladi va sahifa markup'ini buzmaydi.
 - **Tekshiruv savoli:** Nega "10:00–22:00" matnini "Mo-Su 10:00-22:00" ga o'zimiz aylantirmadik?
 - **Holat:** needs review
+
+## 2026-12-19 — Login xatosini aniq aytish va "user enumeration" xavfi
+- **Faza / stage:** 4 / 1.7.1
+- **Qaror / vaziyat:** Dasturchi talabi bilan login endi sababni aytadi: "login topilmadi", "parol noto'g'ri", "akkaunt bloklangan", "baza ishlamayapti", "server javob bermayapti". Backend sabab kodini yuboradi, panel uni tanlangan tilda matnga aylantiradi. Server xatosi (5xx) endi hech qachon "parol noto'g'ri" bo'lib ko'rinmaydi.
+- **Nega:** Foydalanuvchi nima qilishni biladi (loginni tekshirish, parolni qayta kiritish yoki adminga yozish). Avval baza o'chsa ham "parol noto'g'ri" chiqar edi — bu noto'g'ri yo'naltirardi.
+- **Muqobil va xavf:** "Login yoki parol noto'g'ri" degan bitta javob — hujumchi qaysi login mavjudligini bila olmaydi (user enumeration). Endi bila oladi; bizda IP bo'yicha 15 daqiqada 10 urinish chegarasi va 2FA bor. O'rta yo'l: login/parolni bitta javob, baza/serverni alohida.
+- **Tekshiruv savoli:** Nega "akkaunt bloklangan" xabari faqat parol to'g'ri bo'lgandagina chiqadi?
+- **Holat:** needs review
+
+## 2026-12-19 — Root layout brauzerda qayta chizilishi va React 19 dagi `<script>`
+- **Faza / stage:** 4 / 1.7.1
+- **Qaror / vaziyat:** Til almashtirish `next/link` bilan `[lang]` root layout'ni brauzerda qayta chizardi; React 19 brauzerda yaratilgan `<script>` ni ishga tushirmaydi va ogohlantiradi. `next/script beforeInteractive` ham yolg'iz yetmadi (Next 16 uni baribir React `<script>` qilib chizadi). Til tugmasi oddiy `<a>` ga o'tkazildi — to'liq sahifa yuklanadi.
+- **Nega:** Server yangi HTML beradi, skript oddiy HTML kabi ishlaydi, React uni qayta yaratmaydi.
+- **Muqobil:** `<html>` ni statik `app/layout.tsx` ga ko'chirish (lekin u `lang` atributini bilmaydi).
+- **Tekshiruv savoli:** Nega `/uz/stores` → `/uz/promotions` o'tishida bu xato chiqmaydi, `/uz` → `/ru` da esa chiqardi?
+- **Holat:** needs review

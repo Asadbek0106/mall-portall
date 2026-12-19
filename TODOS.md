@@ -1,5 +1,5 @@
 ## Now
-Phase 4: the 9 serious and medium gaps from the 2026-12-18 review are fixed (1.7.0, local tag v1.7.0, not pushed).
+Phase 4: the 9 gaps from the 2026-12-18 review are fixed (1.7.0); 1.7.1 adds login error reasons and the theme script fix (local tags, not pushed).
 Next: the 4 minor gaps (Account page, DEMO label, uz password errors, Lighthouse + M1 + screen reader test), then Phase 5 deploy.
 
 ## Open
@@ -9,6 +9,7 @@ Next: the 4 minor gaps (Account page, DEMO label, uz password errors, Lighthouse
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
 - [ ] Admin: password validator errors come back in English from Django (uz translation missing) — translate in Stage 14
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
+- [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
 - [ ] Independent review of the public endpoints (/api/events, /api/telegram/*) and the tenant cabinet before deploy
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
 - [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
@@ -29,6 +30,8 @@ Next: the 4 minor gaps (Account page, DEMO label, uz password errors, Lighthouse
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Login says why it failed (uz/ru), database/server errors shown as such (1.7.1)
+- [x] Theme script console error after switching the panel language (1.7.1)
 - [x] Fix: Django /admin/ needs a two-factor code for superadmins and refuses panel roles (1.7.0)
 - [x] Releases: CHANGELOG 0.1.0–1.7.0 from git history, VERSION 1.7.0 (1.7.0)
 - [x] Public site shows uploaded store photos, floor plans, banners, about text and video (1.7.0)
