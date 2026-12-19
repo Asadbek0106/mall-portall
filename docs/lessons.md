@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-19 — DRF's default authentication (Session + Basic) stayed on the public views, so passwords could be guessed with a Basic header and AnonRateThrottle never counted it (140 wrong tries/min, no 429) → Rule: set DEFAULT_AUTHENTICATION_CLASSES explicitly; every login path, including ones a framework adds, must be rate limited and tested.
 - 2026-12-19 — The new app/icon.svg did not render: its XML comment contained "--" (CSS variable names), which XML forbids inside comments → Rule: open every hand-written SVG in the browser before committing; no "--" inside SVG/XML comments.
 - 2026-12-19 — Merging new panel messages under `demo` replaced the existing string key `demo` (the design-system banner); only `tsc` caught it (Gallery.tsx rendered an object) → Rule: before adding a message group, grep messages/*.json for the key; run `tsc` after every message merge, not only vitest.
 - 2026-12-19 — Any failed login (even a 500 from a stopped database) showed "Login yoki parol notoʻgʻri" because the page mapped every API error to that one text → Rule: map errors by the backend's `code` and the HTTP status (5xx = server, network = no connection); never show a user-error text for a server failure.

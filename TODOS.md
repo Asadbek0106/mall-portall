@@ -1,6 +1,7 @@
 ## Now
 Phase 4: 1.8.0 closes the 4 minor gaps: My account page, DEMO label, uz/ru password errors, local mobile Lighthouse (median 85–90).
-Waiting on the developer: the M1 test with 3–5 people and a real screen reader pass (protocol in docs/PRD.md). Next: Phase 5 deploy.
+Deploy readiness check (2026-12-19): not ready. 3 blockers: DRF Basic auth (HIGH, confirmed), /media not served without DEBUG (#46), hosting choice/accounts (#15, #19, #20).
+Next: fix the HIGH finding, decide file storage, then Phase 5. M1 test and screen reader pass still wait on the developer.
 
 ## Open
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
@@ -8,7 +9,14 @@ Waiting on the developer: the M1 test with 3–5 people and a real screen reader
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
-- [ ] Independent review of the public endpoints (/api/events, /api/telegram/*) and the tenant cabinet before deploy
+- [ ] Deploy blocker (HIGH, confirmed): DRF default auth includes HTTP Basic, so passwords can be guessed on /api/stores without any limit (140 wrong tries in a minute, no 429); set DEFAULT_AUTHENTICATION_CLASSES to Session only and add a test
+- [ ] Deploy blocker: uploaded files (/media/) are not served with DEBUG=false; decide storage (OPEN_QUESTIONS #46, R2 or Railway volume) and serve it
+- [ ] Deploy blocker: hosting accounts and choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
+- [ ] Security (MEDIUM): floor plan SVG uploaded via Django /admin/ skips clean_svg and is rendered raw on /map (catalog/admin.py FloorAdmin)
+- [ ] Security (MEDIUM): login limiter behind Vercel+Railway may see Vercel's IP; LocMemCache with 2 gunicorn workers gives ~20 tries, not 10; check X-Forwarded-For after deploy, use a shared cache
+- [ ] Security (LOW): HSTS + SSL redirect on the backend (check --deploy W004/W008), security headers on the public site, CSP on admin
+- [ ] Security (LOW): XLSX import has no column bound (cell r="ZZZZZZZZ1" can exhaust memory); recovery codes renew without asking the password again
+- [ ] Security (LOW): Mini App language endpoint shares one 120/min bucket for all users (calls come from the Next server)
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
 - [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)

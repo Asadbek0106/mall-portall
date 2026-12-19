@@ -173,3 +173,11 @@ Qanday qidirdim: har kutubxona versiyasini **PyPI/npm dan to'g'ridan-to'g'ri** (
 - django-otp 1.8.x changelog'ining o'zi (1.7.5 gacha o'qildi) — Stage 12 boshida o'qiladi.
 - Impeccable va frontend-design skill'lari bu sessiyada o'rnatilmagan; o'rniga design-system, design-critique, accessibility-review, ux-copy, dataviz ishlatiladi.
 - Haqiqiy xodimlar bilan intervyu yo'q (PRD §16): birinchi demo'dan keyin 2–3 xodimga moderatsiya va do'kon tahririni sinatish tavsiya qilinadi.
+
+## 11. Hosting narxlari rasmiy sahifalardan qayta tekshirildi (2026-12-19)
+Hammasi rasmiy sahifalardan, 2026-12-19 da o'qilgan (6-bo'limdagi "rasmiy narx sahifalari" bandi shu bilan yopiladi).
+- **Vercel Hobby** ([pricing](https://vercel.com/pricing), [docs/plans/hobby](https://vercel.com/docs/plans/hobby), [fair-use](https://vercel.com/docs/limits/fair-use-guidelines)): $0. Oyiga 1 000 000 funksiya chaqiruvi, 100 GB trafik, 5 000 rasm optimizatsiyasi, 4 soat Active CPU. Qo'shimcha sotib olib bo'lmaydi: limit oshsa loyiha 30 kungacha to'xtaydi. **Tijoriy foydalanish:** o'qilgan sahifalarda aytilmagan, ToS ([vercel.com/legal/terms](https://vercel.com/legal/terms)) avtomatik yuklanmadi — dasturchi qo'lda o'qishi kerak (OPEN_QUESTIONS #19 ochiq qoladi).
+- **Railway** ([pricing](https://railway.com/pricing), [plans](https://docs.railway.com/reference/pricing/plans)): Trial $5 bir martalik, 30 kun, kartasiz. Free $0, oyiga $5 kredit; 5–10 daqiqa chiqish trafigi bo'lmasa servis uxlaydi; 1 vCPU / 0.5 GB, 3 servis; volume 0.5 GB. Hobby $5/oy ($5 foydalanish ichida), volume 5 GB.
+- **Neon Free** ([pricing](https://neon.com/pricing)): $0, doimiy; 1 GB / loyiha, 100 CU-soat / oy, 5 GB egress; 5 daqiqa harakatsizlikda to'xtaydi (o'chirib bo'lmaydi), "bir necha yuz ms" da uyg'onadi.
+- **Cloudflare R2** ([pricing](https://developers.cloudflare.com/r2/pricing/)): 10 GB saqlash, 1 mln A-klass, 10 mln B-klass so'rov / oy bepul, egress bepul. 2027-01-01 dan Standard narxi $0.015 → $0.0185 / GB-oy.
+- **Mening fikrim (fakt emas):** Railway Free'dagi uxlash va 0.5 GB volume portfolio demosi uchun yetadi, lekin birinchi so'rov sekin bo'ladi; yuklangan fayllar uchun R2 (OPEN_QUESTIONS #46) volume'dan ishonchliroq.

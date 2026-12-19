@@ -90,7 +90,7 @@
 - [x] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish: production build lokal, 6 sahifa mediana 85–90 (2026-12-19, PRD "Mezonlarni o'lchash"); jonli URL da qayta o'lchash qoldi
 - [x] Admin login urinishlariga cheklov (IP ga 15 daqiqada 10) va API throttling (120/min), testlar bilan (2026-12-16)
 - [ ] Xavfsizlik: CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
-- [ ] Mustaqil ko'rib chiqish: auth va ommaviy endpointlar diff ini yangi sessiya yoki boshqa vosita bilan tekshirib, natijani yozish (AGENTS.md)
+- [x] Mustaqil ko'rib chiqish: auth va ommaviy endpointlar diff ini yangi sessiya yoki boshqa vosita bilan tekshirib, natijani yozish (AGENTS.md) — 2026-12-19, alohida agent: 1 HIGH (DRF Basic auth, tasdiqlandi), 2 MEDIUM, 5 LOW; ro'yxat TODOS da
 - [ ] `docs/DEPLOY.md` (qayta deploy va **rollback**), README skrinshotlari (demo ma'lumot)
 - [ ] 2FA ni qo'shish MVP dan keyin (qaror: login/parol hozircha)
 **Tayyor deb hisoblanadi:**

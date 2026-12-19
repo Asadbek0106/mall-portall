@@ -375,3 +375,11 @@
 - **Muqobil:** Deploydan keyin jonli URL da o'lchash (eng to'g'ri, chunki haqiqiy tarmoq va CDN bo'ladi) — bu TODOS da qoldi.
 - **Tekshiruv savoli:** Nega bir sahifani bir marta emas, 3 marta o'lchab, medianani olamiz?
 - **Holat:** needs review
+
+## 2026-12-19 — Freymvork qo'shgan "yashirin" kirish yo'li: DRF Basic auth
+- **Faza / stage:** 4 → 5 (deployga tayyorlik tekshiruvi)
+- **Qaror / vaziyat:** Mustaqil ko'rik topdi va men tasdiqladim: `REST_FRAMEWORK` da `DEFAULT_AUTHENTICATION_CLASSES` berilmagan, DRF esa standart holatda Session + **Basic** autentifikatsiyani yoqadi. `/api/stores` ga `Authorization: Basic login:parol` yuborib parolni taxmin qilish mumkin: 140 urinishda birorta 429 yo'q.
+- **Nega xavfli:** Login sahifasidagi limit (15 daqiqada 10) faqat `/api/admin/auth/login` ni kuzatadi. Throttle autentifikatsiyadan keyin ishlaydi, noto'g'ri parol esa undan oldin rad etiladi — shuning uchun hisoblanmaydi. Ijarachilar `/admin/` ga faqat parol bilan kiradi.
+- **Tuzatish (hali qilinmagan):** `DEFAULT_AUTHENTICATION_CLASSES = [SessionAuthentication]` va Basic header 401/403 qaytarishini tekshiruvchi test.
+- **Tekshiruv savoli:** Nega rate limit'ni "login sahifasiga" emas, "parol tekshiriladigan har bir joyga" qo'yish kerak?
+- **Holat:** needs review
