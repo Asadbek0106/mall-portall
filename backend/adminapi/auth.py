@@ -25,6 +25,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from audit.models import AuditEntry
+from catalog.models import Store
+from mallinfo.models import MallInfo
+from promotions.models import Promotion
 from audit.services import record
 
 from .passwords import password_problems
@@ -237,6 +240,14 @@ class PasswordView(PanelView):
         return Response({"detail": "ok"})
 
 
+def has_demo_data():
+    return (
+        Store.objects.filter(is_demo=True).exists()
+        or Promotion.objects.filter(is_demo=True).exists()
+        or MallInfo.objects.filter(is_demo=True).exists()
+    )
+
+
 class MeView(PanelView):
     """Who is logged in and what they may do. The frontend uses `permissions` only to hide menus and buttons."""
 
@@ -256,5 +267,7 @@ class MeView(PanelView):
                 "verified": user.is_verified(),
                 "otp_configured": has_totp(user),
                 "permissions": sorted(user.get_all_permissions()) if user.is_verified() else [],
+                # PRD A9: the panel shows a DEMO badge while invented seed_demo data is in the database.
+                "demo_data": user.is_verified() and has_demo_data(),
             }
         )

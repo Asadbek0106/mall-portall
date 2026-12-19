@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { api } from "../lib/api";
 import { activeKey, visibleNav } from "../lib/nav";
+import DemoBadge from "./DemoBadge";
 import LangSwitch from "./LangSwitch";
 import { useSession } from "./Session";
 import ThemeSwitch from "./ThemeSwitch";
@@ -79,6 +80,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <strong>{name}</strong>
               {me.role && <Badge tone="accent">{t.shell.roles[me.role]}</Badge>}
             </Link>
+            {me.demo_data && <DemoBadge />}
             <ThemeSwitch t={t.theme} />
             <LangSwitch lang={lang} t={t.lang} />
             <Button size="sm" variant="ghost" onClick={logout}>
@@ -87,6 +89,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="main" className="page">
+          {me.demo_data && active === "dashboard" && <p className="note demo-notice">{t.demo.notice}</p>}
           {children}
         </main>
       </div>

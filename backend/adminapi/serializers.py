@@ -63,9 +63,9 @@ class StoreSerializer(serializers.ModelSerializer):
         fields = [
             "id", "slug", "name", "description_uz", "description_ru", "product_types_uz", "product_types_ru",
             "working_hours_uz", "working_hours_ru", "categories", "zone", "zone_code", "floor", "phone", "telegram",
-            "photo_url", "photos", "is_published", "created_at", "updated_at",
+            "photo_url", "photos", "is_published", "is_demo", "created_at", "updated_at",
         ]
-        read_only_fields = ["created_at", "updated_at"]
+        read_only_fields = ["is_demo", "created_at", "updated_at"]
 
     def get_floor(self, obj) -> dict | None:
         if not obj.zone_id:
@@ -125,9 +125,9 @@ class AdminPromotionSerializer(FileUrlMixin, serializers.ModelSerializer):
         model = Promotion
         fields = [
             "id", "title_uz", "title_ru", "conditions_uz", "conditions_ru", "starts_at", "ends_at", "store", "store_name",
-            "banner_url", "banner_file_url", "is_published", "status", "created_at", "updated_at",
+            "banner_url", "banner_file_url", "is_published", "status", "is_demo", "created_at", "updated_at",
         ]
-        read_only_fields = ["created_at", "updated_at"]
+        read_only_fields = ["is_demo", "created_at", "updated_at"]
         extra_kwargs = {"title_uz": {"required": True, "allow_blank": False}}
 
     def get_banner_file_url(self, obj) -> str | None:
@@ -189,8 +189,9 @@ class AdminMallInfoSerializer(serializers.ModelSerializer):
         model = MallInfo
         fields = [
             "name", "address_uz", "address_ru", "working_hours_uz", "working_hours_ru", "phone", "telegram",
-            "about_uz", "about_ru", "video_url", "privacy_uz", "privacy_ru",
+            "about_uz", "about_ru", "video_url", "privacy_uz", "privacy_ru", "is_demo",
         ]
+        read_only_fields = ["is_demo"]
         extra_kwargs = {"address_uz": {"required": True, "allow_blank": False}, "working_hours_uz": {"required": True, "allow_blank": False}}
 
 

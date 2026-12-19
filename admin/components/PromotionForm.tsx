@@ -9,6 +9,7 @@ import { fromLocalInput, toLocalInput } from "../lib/format";
 import { fill } from "../lib/i18n";
 import { toneOf } from "../lib/status";
 import { tr, type Promotion, type Store } from "../lib/types";
+import DemoBadge from "./DemoBadge";
 import { usePageTitle, useSession } from "./Session";
 import Badge from "./ui/Badge";
 import Button from "./ui/Button";
@@ -149,6 +150,7 @@ export default function PromotionForm({ id }: { id: number | null }) {
       <div className="page-head">
         <h1>{promo ? `${p.editTitle}: ${tr(promo, "title", lang)}` : p.newTitle}</h1>
         {promo && <Badge tone={toneOf(promo.status)}>{t.status[promo.status]}</Badge>}
+        {promo?.is_demo && <DemoBadge />}
       </div>
       <form className="form" onSubmit={submit} noValidate>
         {errors._ && (

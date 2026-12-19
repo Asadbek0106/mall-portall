@@ -506,3 +506,26 @@ class AnalyticsExportTests(Base):
         self.assertEqual(csv_cell("=1+1"), "'=1+1")
         self.assertEqual(csv_cell("-5"), "'-5")
         self.assertEqual(csv_cell(12), "12")
+
+
+class DemoLabelTests(Base):
+    """PRD A9: invented seed_demo data is labelled DEMO in the panel; real data entered in the panel is not."""
+
+    def test_seed_demo_marks_its_records_and_me_says_so(self):
+        client = verified_client(self.manager)
+        self.assertFalse(client.get(API + "me").json()["demo_data"])  # only real (test) data so far
+        from django.core.management import call_command
+
+        call_command("seed_demo", verbosity=0)
+        self.assertTrue(client.get(API + "me").json()["demo_data"])
+        store = client.get(API + "stores?q=lola-beauty").json()["results"][0]
+        self.assertTrue(store["is_demo"])
+        self.assertTrue(client.get(API + "mall").json()["is_demo"])
+        self.assertTrue(all(p["is_demo"] for p in client.get(API + "promotions").json()["results"]))
+
+    def test_the_panel_cannot_set_the_label(self):
+        client = verified_client(self.manager)
+        response = client.post(API + "stores", {"slug": "real", "name": "Real", "categories": [self.category.pk], "is_demo": True}, content_type="application/json")
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertFalse(response.json()["is_demo"])
+        self.assertFalse(Store.objects.get(slug="real").is_demo)

@@ -18,6 +18,9 @@ class MallInfo(models.Model):
     # Privacy policy (gap review #8): only the place for it. The text comes from the mall or its lawyer
     # (docs/OPEN_QUESTIONS.md #51); while it is empty the site shows no privacy page and no link to it.
     privacy = models.TextField("Maxfiylik siyosati", blank=True)  # translated
+    # Set only by `manage.py seed_demo` (PRD A9: invented data is labelled DEMO in the staff panel). Not editable:
+    # an edited demo record is still invented. Real data entered in the panel stays False.
+    is_demo = models.BooleanField("Demo (oʻylab topilgan)", default=False, editable=False)
 
     class Meta:
         verbose_name = "Markaz ma'lumoti"

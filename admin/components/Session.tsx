@@ -19,6 +19,7 @@ export type Me = {
   verified: boolean;
   otp_configured: boolean;
   permissions: string[];
+  demo_data: boolean; // invented seed_demo data is in the database (PRD A9)
 };
 
 type Session = {

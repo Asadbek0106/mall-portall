@@ -69,7 +69,7 @@ export default function Gallery({ lang, t }: { lang: Locale; t: Dictionary }) {
     <>
       <p className="demo-banner" role="note">
         <span aria-hidden="true">ⓘ</span>
-        {t.demo}
+        {t.demo.gallery}
       </p>
       <main id="main" style={{ maxWidth: "var(--admin-content)", margin: "0 auto", padding: "var(--space-6) var(--space-4)", display: "grid", gap: "var(--space-6)" }}>
         <header className="row" style={{ justifyContent: "space-between" }}>

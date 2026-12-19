@@ -1,7 +1,12 @@
 {
   "appName": "Asadbek — boshqaruv paneli",
   "skipToContent": "Asosiy qismga oʻtish",
-  "demo": "DEMO: bu sahifadagi maʼlumotlar oʻylab topilgan (seed_demo), haqiqiy doʻkonlar emas.",
+  "demo": {
+    "explain": "oʻylab topilgan demo maʼlumot (seed_demo), haqiqiy emas",
+    "notice": "Bazada demo maʼlumot bor: DEMO belgili doʻkonlar, aksiyalar va markaz maʼlumoti oʻylab topilgan. Haqiqiy maʼlumot kiritilgach, demo yozuvlarni oʻchiring.",
+    "mallNotice": "Bu markaz maʼlumoti demo (seed_demo) dan: manzil va telefon oʻylab topilgan. Haqiqiy maʼlumotni kiriting.",
+    "gallery": "DEMO: bu sahifadagi maʼlumotlar oʻylab topilgan (seed_demo), haqiqiy doʻkonlar emas."
+  },
   "lang": {
     "label": "Til",
     "uz": "Oʻzbekcha",

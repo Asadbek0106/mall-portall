@@ -8,6 +8,7 @@ import { api, apiAll } from "../lib/api";
 import { slugify } from "../lib/format";
 import { fill } from "../lib/i18n";
 import { tr, type Category, type Floor, type Photo, type Store, type Zone } from "../lib/types";
+import DemoBadge from "./DemoBadge";
 import { usePageTitle, useSession } from "./Session";
 import Button from "./ui/Button";
 import { Checkbox, SelectField, TextArea, TextField } from "./ui/Field";
@@ -153,6 +154,7 @@ export default function StoreForm({ id }: { id: number | null }) {
       </Link>
       <div className="page-head">
         <h1>{id ? `${s.editTitle}: ${store?.name}` : s.newTitle}</h1>
+        {store?.is_demo && <DemoBadge />}
       </div>
       <form className="form" onSubmit={submit} noValidate>
         {errors._ && (

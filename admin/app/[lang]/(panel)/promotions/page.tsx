@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 
+import DemoBadge from "../../../../components/DemoBadge";
 import { usePageTitle, useSession } from "../../../../components/Session";
 import Badge from "../../../../components/ui/Badge";
 import Button from "../../../../components/ui/Button";
@@ -120,9 +121,12 @@ function PromotionList() {
             key: "title",
             header: p.colTitle,
             cell: (promo) => (
-              <Link href={`/${lang}/promotions/${promo.id}`}>
-                <strong>{tr(promo, "title", lang)}</strong>
-              </Link>
+              <>
+                <Link href={`/${lang}/promotions/${promo.id}`}>
+                  <strong>{tr(promo, "title", lang)}</strong>
+                </Link>
+                {promo.is_demo && <DemoBadge />}
+              </>
             ),
           },
           { key: "store", header: p.colStore, cell: (promo) => promo.store_name ?? p.wholeMall },

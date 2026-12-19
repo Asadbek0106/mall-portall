@@ -33,6 +33,7 @@ export type Store = {
   photo_url: string;
   photos: Photo[];
   is_published: boolean;
+  is_demo: boolean; // made by seed_demo (PRD A9)
   updated_at: string;
 };
 export type PromotionStatus = "active" | "upcoming" | "ended" | "hidden";
@@ -49,6 +50,7 @@ export type Promotion = {
   banner_url: string;
   banner_file_url: string | null;
   is_published: boolean;
+  is_demo: boolean; // made by seed_demo (PRD A9)
   status: PromotionStatus;
 };
 export type SubmissionStatus = "pending" | "approved" | "rejected" | "applied";
@@ -89,6 +91,7 @@ export type MallInfo = {
   video_url: string;
   privacy_uz: string | null;
   privacy_ru: string | null;
+  is_demo?: boolean; // read-only, made by seed_demo (PRD A9)
 };
 export type HomeBanner = {
   id: number;

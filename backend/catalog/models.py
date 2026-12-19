@@ -96,6 +96,9 @@ class Store(models.Model):
     telegram = models.CharField("Telegram username", max_length=32, blank=True, validators=[telegram_username])
     photo_url = models.CharField("Rasm manzili", max_length=300, blank=True)
     is_published = models.BooleanField("Saytda ko'rinadi", default=False)
+    # Set only by `manage.py seed_demo` (PRD A9: invented data is labelled DEMO in the staff panel). Not editable:
+    # an edited demo record is still invented. Real data entered in the panel stays False.
+    is_demo = models.BooleanField("Demo (oʻylab topilgan)", default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

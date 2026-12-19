@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
+import DemoBadge from "../../../../components/DemoBadge";
 import { usePageTitle, useSession } from "../../../../components/Session";
 import Badge from "../../../../components/ui/Badge";
 import Button from "../../../../components/ui/Button";
@@ -82,13 +83,18 @@ function MallForm() {
 
   if (!values) return <Loading label={t.table.loading} />;
   const err = (key: string) => errors[key] || undefined;
-  const v = (key: keyof MallInfo) => values[key] ?? "";
+  const v = (key: Exclude<keyof MallInfo, "is_demo">) => values[key] ?? "";
 
   return (
     <form className="panel form form-section" onSubmit={submit} noValidate aria-labelledby="mall-title">
       <h2 id="mall-title">{c.mallTitle}</h2>
       <p className="note">{c.mallNote}</p>
       {isNew && <p className="muted">{c.mallEmpty}</p>}
+      {values?.is_demo && (
+        <p className="note">
+          <DemoBadge /> {t.demo.mallNotice}
+        </p>
+      )}
       {errors._ && (
         <p className="form-error" role="alert">
           {errors._}

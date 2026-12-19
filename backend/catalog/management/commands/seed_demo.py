@@ -94,6 +94,7 @@ class Command(BaseCommand):
                     "phone": s["phone"],
                     "telegram": s["telegram"],
                     "is_published": True,
+                    "is_demo": True,
                 },
             )
             store.categories.set([category])
@@ -128,6 +129,7 @@ class Command(BaseCommand):
                     "ends_at": now + timedelta(days=end),
                     "store": stores[store_slug] if store_slug else None,
                     "is_published": True,
+                    "is_demo": True,
                 },
             )
 
@@ -139,6 +141,7 @@ class Command(BaseCommand):
             working_hours_ru="Ежедневно 10:00–22:00",
             phone="+998 71 000-00-00",
             telegram="",
+            is_demo=True,
         ).save()
 
         if options["verbosity"] > 0:

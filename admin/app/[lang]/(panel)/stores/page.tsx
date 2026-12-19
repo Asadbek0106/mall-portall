@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 
+import DemoBadge from "../../../../components/DemoBadge";
 import { usePageTitle, useSession } from "../../../../components/Session";
 import Badge from "../../../../components/ui/Badge";
 import Button from "../../../../components/ui/Button";
@@ -146,9 +147,12 @@ function StoreList() {
             header: s.colName,
             sortable: true,
             cell: (store) => (
-              <Link href={`/${lang}/stores/${store.id}`}>
-                <strong>{store.name}</strong>
-              </Link>
+              <>
+                <Link href={`/${lang}/stores/${store.id}`}>
+                  <strong>{store.name}</strong>
+                </Link>
+                {store.is_demo && <DemoBadge />}
+              </>
             ),
           },
           { key: "place", header: s.colPlace, cell: floorName },
