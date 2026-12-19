@@ -141,8 +141,6 @@
     "username": "Login",
     "password": "Parol",
     "submit": "Kirish",
-    "wrong": "Login yoki parol notoʻgʻri.",
-    "tooMany": "Juda koʻp urinish. 15 daqiqadan keyin qayta urinib koʻring.",
     "otpTitle": "Tasdiqlash kodi",
     "otpText": "Telefoningizdagi autentifikator ilovasidagi 6 xonali kodni kiriting.",
     "code": "Kod",
@@ -151,7 +149,6 @@
     "useApp": "Ilovadagi kodni kiritish",
     "recoveryCode": "Tiklash kodi",
     "recoveryHint": "Har bir tiklash kodi faqat bir marta ishlaydi.",
-    "wrongCode": "Kod notoʻgʻri yoki eskirgan. Ilovadagi yangi kodni kiriting.",
     "setupTitle": "Ikki bosqichli kirishni yoqing",
     "setupStep1": "1. Telefoningizda autentifikator ilovasini oching (masalan, Google Authenticator yoki Microsoft Authenticator).",
     "setupStep2": "2. Ilovada QR kodni skanerlang.",
@@ -164,7 +161,22 @@
     "codesSaved": "Saqladim, davom etish",
     "copy": "Nusxa olish",
     "copied": "Nusxa olindi.",
-    "sessionEnded": "Sessiya tugadi. Qayta kiring."
+    "sessionEnded": "Sessiya tugadi. Qayta kiring.",
+    "errors": {
+      "failures": {
+        "unknown_user": "Bunday login topilmadi. Loginni tekshiring.",
+        "wrong_password": "Parol notoʻgʻri. Qayta kiriting.",
+        "inactive": "Akkauntingiz bloklangan. Superadminga murojaat qiling.",
+        "no_panel_access": "Bu akkauntga boshqaruv paneliga kirish ruxsati yoʻq.",
+        "wrong_code": "Kod notoʻgʻri yoki eskirgan. Ilovadagi yangi kodni kiriting."
+      },
+      "tooMany": "Juda koʻp urinish. 15 daqiqadan keyin qayta urinib koʻring.",
+      "csrf": "Xavfsizlik tokeni eskirgan. Sahifani yangilab, qayta kiring.",
+      "database": "Maʼlumotlar bazasiga ulanib boʻlmadi. Birozdan keyin urinib koʻring; takrorlansa, administratorga xabar bering.",
+      "server": "Server javob bermayapti. Birozdan keyin urinib koʻring; takrorlansa, administratorga xabar bering.",
+      "network": "Panel bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.",
+      "unknown": "Kutilmagan xato. Qayta urinib koʻring; takrorlansa, administratorga xabar bering."
+    }
   },
   "stores": {
     "title": "Doʻkonlar",

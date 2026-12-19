@@ -84,6 +84,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             });
           return {};
         }
+        if (error.data.code === "database_unavailable") {
+          toast("danger", t.auth.errors.database);
+          return {};
+        }
+        if (error.status === 429) {
+          toast("danger", t.auth.errors.tooMany);
+          return {};
+        }
+        if (error.status >= 500) {
+          toast("danger", t.auth.errors.server); // the backend is down or failed
+          return {};
+        }
         const detail = fieldErrors(error.data)._;
         toast("danger", detail && error.status === 409 ? detail : t.errors.unknown);
         return {};

@@ -98,3 +98,31 @@ class AdminLoginRateLimitTests(TestCase):
         response = self.client.post("/admin/login/", {"username": "x", "password": "y"}, REMOTE_ADDR="203.0.113.7",
                                     HTTP_X_FORWARDED_FOR="10.0.0.99")
         self.assertEqual(response.status_code, 429)
+
+
+class ApiDatabaseErrorTests(TestCase):
+    """A database that cannot be reached gives JSON with a code on /api/, not an HTML 500 page."""
+
+    def test_api_answers_503_with_a_code(self):
+        from unittest import mock
+
+        from django.db import OperationalError
+
+        with mock.patch("adminapi.auth.authenticate", side_effect=OperationalError("connection refused")):
+            self.client.get("/api/admin/auth/csrf")
+            response = self.client.post(
+                "/api/admin/auth/login", {"username": "a", "password": "b"}, content_type="application/json"
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["code"], "database_unavailable")
+
+    def test_other_pages_keep_djangos_own_handling(self):
+        from django.http import HttpRequest
+
+        from django.db import OperationalError
+
+        from .errors import ApiDatabaseErrorMiddleware
+
+        request = HttpRequest()
+        request.path = "/admin/"
+        self.assertIsNone(ApiDatabaseErrorMiddleware(lambda r: None).process_exception(request, OperationalError()))

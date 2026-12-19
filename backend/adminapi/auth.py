@@ -8,7 +8,7 @@ import io
 
 import qrcode
 import qrcode.image.svg
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -28,6 +28,8 @@ from audit.models import AuditEntry
 from audit.services import record
 
 from .permissions import PanelUser, PanelUserBeforeOtp, is_panel_user, role_of
+
+User = get_user_model()
 
 RECOVERY_CODES = 10
 TOTP_NAME = "Authenticator"
@@ -72,6 +74,30 @@ class CsrfView(APIView):
         return Response({"detail": "ok"})
 
 
+# Why a login failed. The panel shows its own uz/ru text for each code (admin/lib/authErrors.ts);
+# `detail` is a fallback for other API clients.
+LOGIN_FAILURES = {
+    "unknown_user": "Bunday login topilmadi.",
+    "wrong_password": "Parol noto'g'ri.",
+    "inactive": "Akkaunt bloklangan.",
+    "no_panel_access": "Bu akkauntga boshqaruv paneliga kirish ruxsati yo'q.",
+}
+
+
+def login_failure(username, password, user):
+    """The reason authenticate() gave nobody back (or gave a user who may not use the panel)."""
+    if user is not None:
+        return "no_panel_access"  # right password, but a tenant or a non-staff account
+    account = User.objects.filter(**{User.USERNAME_FIELD: username}).first()
+    if account is None:
+        return "unknown_user"
+    if not account.check_password(password):
+        return "wrong_password"
+    if not account.is_active:
+        return "inactive"  # ModelBackend refuses inactive users even with the right password
+    return "no_panel_access"
+
+
 class LoginIn(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(max_length=128, trim_whitespace=False)
@@ -88,8 +114,10 @@ class LoginView(APIView):
         data.is_valid(raise_exception=True)
         user = authenticate(request, **data.validated_data)
         if user is None or not is_panel_user(user):
-            # One answer for a wrong password, an unknown name and a tenant: nothing to learn from it.
-            return Response({"detail": "Login yoki parol noto'g'ri."}, status=status.HTTP_400_BAD_REQUEST)
+            # The developer asked (2026-12-19) for the reason of a failed login, not one shared answer; see
+            # docs/decisions.md. Password guessing stays limited to 10 tries per IP in 15 min (config/ratelimit.py).
+            code = login_failure(data.validated_data["username"], data.validated_data["password"], user)
+            return Response({"code": code, "detail": LOGIN_FAILURES[code]}, status=status.HTTP_400_BAD_REQUEST)
         login(request, user)  # a new session id; not verified until the code step
         return Response({"otp": "required" if has_totp(user) else "setup"})
 
@@ -141,7 +169,7 @@ class OtpConfirmView(PanelView):
         if has_totp(user) or device is None:
             return Response({"detail": "Avval QR kodni oling."}, status=status.HTTP_409_CONFLICT)
         if not device.verify_token(clean_code(data.validated_data["code"])):
-            return Response({"detail": "Kod noto'g'ri."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"code": "wrong_code", "detail": "Kod noto'g'ri."}, status=status.HTTP_400_BAD_REQUEST)
         device.confirmed = True
         device.save(update_fields=["confirmed"])
         codes = new_recovery_codes(user)
@@ -172,7 +200,7 @@ class OtpVerifyView(PanelView):
                 changes = {"recovery_code": [None, "used"]} if isinstance(device, StaticDevice) else {}
                 record(user, AuditEntry.LOGIN, user, changes=changes)
                 return Response({"detail": "ok"})
-        return Response({"detail": "Kod noto'g'ri."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"code": "wrong_code", "detail": "Kod noto'g'ri."}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class RecoveryCodesView(PanelView):

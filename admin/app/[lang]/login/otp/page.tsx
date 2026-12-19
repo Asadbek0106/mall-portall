@@ -8,6 +8,7 @@ import { usePageTitle, useLang } from "../../../../components/Session";
 import Button from "../../../../components/ui/Button";
 import { TextField } from "../../../../components/ui/Field";
 import { api, ApiError } from "../../../../lib/api";
+import { authErrorText } from "../../../../lib/authErrors";
 import { safeNext } from "../../../../lib/nav";
 
 function OtpForm() {
@@ -28,10 +29,10 @@ function OtpForm() {
       router.replace(next);
     } catch (err) {
       setBusy(false);
-      if (!(err instanceof ApiError)) return setError(t.errors.network);
+      if (!(err instanceof ApiError)) return setError(authErrorText(err, t.auth.errors));
       if (err.status === 403) return router.replace(`/${lang}/login`); // the password step expired
       if (err.status === 409) return router.replace(`/${lang}/login/setup?next=${encodeURIComponent(next)}`);
-      setError(err.status === 429 ? t.auth.tooMany : t.auth.wrongCode);
+      setError(authErrorText(err, t.auth.errors));
     }
   }
 

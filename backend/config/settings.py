@@ -54,6 +54,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "config.ratelimit.AdminLoginRateLimitMiddleware",
+    # /api/ + database down -> JSON 503 {"code": "database_unavailable"} instead of an HTML 500 (config/errors.py).
+    "config.errors.ApiDatabaseErrorMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

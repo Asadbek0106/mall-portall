@@ -123,7 +123,7 @@ class AccessMatrixTests(Base):
     def test_a_tenant_cannot_log_in(self):
         response = self.client.post(API + "auth/login", {"username": "tenant", "password": PASSWORD}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["detail"], "Login yoki parol noto'g'ri.")  # same as a wrong password
+        self.assertEqual(response.json()["code"], "no_panel_access")
 
     def test_a_tenant_session_from_django_admin_is_refused(self):
         self.client.force_login(self.tenant)
@@ -184,10 +184,21 @@ class LoginTests(Base):
         self.assertEqual(second.post(API + "auth/otp/verify", {"code": code}, content_type="application/json").status_code, 400)
         self.assertEqual(StaticDevice.objects.get(user=self.manager).token_set.count(), 9)
 
-    def test_wrong_password_and_unknown_user_get_the_same_answer(self):
-        a = self.login(self.client, password="wrong").json()
-        b = self.login(self.client, username="nobody").json()
-        self.assertEqual(a, b)
+    def test_a_failed_login_says_why(self):
+        # Developer's request 2026-12-19: the reason, not one shared answer (docs/decisions.md).
+        self.assertEqual(self.login(self.client, password="wrong").json()["code"], "wrong_password")
+        self.assertEqual(self.login(self.client, username="nobody").json()["code"], "unknown_user")
+        self.manager.is_active = False
+        self.manager.save()
+        self.assertEqual(self.login(self.client).json()["code"], "inactive")
+        self.assertEqual(self.login(self.client, password="wrong").json()["code"], "wrong_password")  # no hint without the password
+        self.assertFalse(self.client.session.get("_auth_user_id"))
+
+    def test_a_wrong_code_says_so(self):
+        TOTPDevice.objects.create(user=self.manager, name="Authenticator", confirmed=True)
+        self.login(self.client)
+        response = self.client.post(API + "auth/otp/verify", {"code": "000000"}, content_type="application/json")
+        self.assertEqual((response.status_code, response.json()["code"]), (400, "wrong_code"))
 
     def test_login_needs_the_csrf_token(self):
         client = Client(enforce_csrf_checks=True)

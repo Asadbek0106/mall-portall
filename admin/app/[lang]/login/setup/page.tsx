@@ -10,6 +10,7 @@ import { TextField } from "../../../../components/ui/Field";
 import { Loading } from "../../../../components/ui/Loading";
 import { useToast } from "../../../../components/ui/Toast";
 import { api, ApiError } from "../../../../lib/api";
+import { authErrorText } from "../../../../lib/authErrors";
 import { safeNext } from "../../../../lib/nav";
 
 type Setup = { otpauth_url: string; qr_svg: string };
@@ -45,7 +46,7 @@ function SetupForm() {
       });
       setCodes(out.recovery_codes);
     } catch (err) {
-      setError(err instanceof ApiError ? (err.status === 429 ? t.auth.tooMany : t.auth.wrongCode) : t.errors.network);
+      setError(authErrorText(err, t.auth.errors));
     }
     setBusy(false);
   }

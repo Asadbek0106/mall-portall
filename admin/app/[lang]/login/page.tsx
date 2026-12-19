@@ -7,7 +7,8 @@ import AuthCard from "../../../components/AuthCard";
 import { usePageTitle, useLang } from "../../../components/Session";
 import Button from "../../../components/ui/Button";
 import { TextField } from "../../../components/ui/Field";
-import { api, ApiError } from "../../../lib/api";
+import { api } from "../../../lib/api";
+import { authErrorText } from "../../../lib/authErrors";
 import { safeNext } from "../../../lib/nav";
 
 function LoginForm() {
@@ -30,7 +31,7 @@ function LoginForm() {
       });
       router.replace(`/${lang}/login/${otp === "setup" ? "setup" : "otp"}?next=${encodeURIComponent(next)}`);
     } catch (err) {
-      setError(err instanceof ApiError ? (err.status === 429 ? t.auth.tooMany : t.auth.wrong) : t.errors.network);
+      setError(authErrorText(err, t.auth.errors));
       setBusy(false);
     }
   }
