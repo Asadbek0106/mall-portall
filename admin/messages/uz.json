@@ -134,7 +134,8 @@
     "forbidden": "Bu boʻlimga ruxsatingiz yoʻq.",
     "loadError": "Maʼlumotni yuklab boʻlmadi. Sahifani yangilang yoki birozdan keyin urinib koʻring.",
     "retry": "Qayta urinish",
-    "back": "Orqaga"
+    "back": "Orqaga",
+    "account": "Hisobim"
   },
   "auth": {
     "title": "Boshqaruv paneliga kirish",
@@ -836,5 +837,48 @@
       "unknown": "topilmadi: {list}",
       "bad_flag": "ha/yoʻq yoki 1/0 boʻlsin"
     }
+  },
+  "passwordErrors": {
+    "rules": {
+      "password_too_short": "Parol juda qisqa: kamida {min} belgi boʻlsin.",
+      "password_too_common": "Bu parol juda keng tarqalgan, uni oson topishadi. Boshqasini tanlang.",
+      "password_entirely_numeric": "Parol faqat raqamlardan iborat boʻlmasin.",
+      "password_too_similar": "Parol {field}ga juda oʻxshash.",
+      "password_required": "Parolni kiriting.",
+      "wrong_old_password": "Joriy parol notoʻgʻri."
+    },
+    "fields": {
+      "username": "login",
+      "first_name": "ism",
+      "last_name": "familiya",
+      "email": "email",
+      "other": "akkaunt maʼlumotlari"
+    }
+  },
+  "account": {
+    "title": "Hisobim",
+    "who": "Akkaunt",
+    "name": "Ism",
+    "username": "Login",
+    "role": "Rol",
+    "passwordTitle": "Parolni oʻzgartirish",
+    "passwordText": "Yangi paroldan keyin shu oynadagi kirish saqlanadi, boshqa qurilmalardagi kirishlar tugaydi.",
+    "oldPassword": "Joriy parol",
+    "newPassword": "Yangi parol",
+    "newPasswordHint": "Kamida 8 belgi, oddiy yoki faqat raqamli boʻlmasin.",
+    "repeatPassword": "Yangi parolni takrorlang",
+    "changePassword": "Parolni oʻzgartirish",
+    "mismatch": "Ikki parol bir xil emas.",
+    "sameAsOld": "Yangi parol joriy paroldan farq qilsin.",
+    "passwordChanged": "Parol oʻzgartirildi.",
+    "codesTitle": "Tiklash kodlari",
+    "codesText": "Telefon yoʻqolsa, ilova kodi oʻrniga tiklash kodi bilan kirasiz. Har bir kod bir marta ishlaydi. Kodlar tugab qolsa yoki birov koʻrgan boʻlishi mumkin boʻlsa, yangilarini oling.",
+    "codesRenew": "Yangi tiklash kodlarini olish",
+    "codesConfirmTitle": "Yangi tiklash kodlarini olasizmi?",
+    "codesConfirmText": "Eski 10 ta kod darhol ishlamay qoladi. Yangi kodlar faqat bir marta koʻrsatiladi.",
+    "codesConfirm": "Yangi kodlarni olish",
+    "codesRenewed": "Yangi tiklash kodlari tayyor.",
+    "codesOnce": "Kodlarni hozir saqlab qoʻying (qogʻozga yozing): bu sahifadan chiqqach ular boshqa koʻrsatilmaydi.",
+    "codesHide": "Saqladim, yashirish"
   }
 }

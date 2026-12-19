@@ -40,9 +40,10 @@ export function can(permissions: string[], perm: string): boolean {
 }
 
 /** The menu item for a path: /uz/stores/12 -> "stores". */
-export function activeKey(pathname: string): NavKey {
+/** The sidebar item of a path; null for pages outside the sidebar (e.g. /account, opened from the header). */
+export function activeKey(pathname: string): NavKey | null {
   const section = pathname.split("/")[2] ?? "";
-  return (NAV.find((item) => item.path === `/${section}`)?.key ?? "dashboard") as NavKey;
+  return NAV.find((item) => item.path === (section ? `/${section}` : ""))?.key ?? null;
 }
 
 /** Where to go after login: only a path inside this panel (no //evil.example, no https://...). */

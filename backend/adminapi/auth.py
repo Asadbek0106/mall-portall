@@ -27,6 +27,7 @@ from rest_framework.views import APIView
 from audit.models import AuditEntry
 from audit.services import record
 
+from .passwords import password_problems
 from .permissions import PanelUser, PanelUserBeforeOtp, is_panel_user, role_of
 
 User = get_user_model()
@@ -224,11 +225,11 @@ class PasswordView(PanelView):
         data = PasswordIn(data=request.data)
         data.is_valid(raise_exception=True)
         if not user.check_password(data.validated_data["old_password"]):
-            return Response({"old_password": ["Joriy parol noto'g'ri."]}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"old_password": ["wrong_old_password"]}, status=status.HTTP_400_BAD_REQUEST)
         try:
             validate_password(data.validated_data["new_password"], user)
         except DjangoValidationError as error:
-            return Response({"new_password": list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"new_password": password_problems(error)}, status=status.HTTP_400_BAD_REQUEST)
         user.set_password(data.validated_data["new_password"])
         user.save(update_fields=["password"])
         update_session_auth_hash(request, user)  # this session stays; other sessions of the user end

@@ -35,6 +35,7 @@ describe("menu by role (only hides; the server checks)", () => {
     expect(activeKey("/ru/moderation")).toBe("moderation");
     expect(activeKey("/uz")).toBe("dashboard");
     expect(activeKey("/uz/floors/3")).toBe("floors");
+    expect(activeKey("/uz/account")).toBeNull(); // opened from the header, not a sidebar item
   });
 });
 

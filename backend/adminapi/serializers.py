@@ -16,6 +16,7 @@ from catalog.models import Building, Category, Floor, Store, StorePhoto, Zone
 from mallinfo.models import HomeBanner, MallInfo
 from promotions.models import Promotion
 
+from .passwords import password_problems
 from .permissions import role_of
 
 User = get_user_model()
@@ -282,11 +283,11 @@ class UserSerializer(serializers.ModelSerializer):
     def validate(self, data):
         if self.instance is None:
             if not data.get("password"):
-                raise serializers.ValidationError({"password": "Boshlang'ich parol kerak."})
+                raise serializers.ValidationError({"password": "password_required"})
             try:
                 validate_password(data["password"], User(username=data.get("username", "")))
             except DjangoValidationError as error:
-                raise serializers.ValidationError({"password": list(error.messages)})
+                raise serializers.ValidationError({"password": password_problems(error)})
         return data
 
     def apply_role(self, user, role):

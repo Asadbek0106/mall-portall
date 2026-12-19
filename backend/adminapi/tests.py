@@ -248,6 +248,19 @@ class LoginTests(Base):
         entry = AuditEntry.objects.get(action=AuditEntry.PASSWORD)
         self.assertNotIn("Yangi", str(entry.changes))  # the password itself is never logged
 
+    def test_password_rule_failures_come_as_codes_for_the_panel_to_translate(self):
+        # Django's messages are English in the uz locale ("This password is too common."); gap review #12.
+        client = verified_client(self.manager)
+        url = API + "auth/password"
+        wrong_old = client.post(url, {"old_password": "x", "new_password": "Yangi-parol-77!"}, content_type="application/json")
+        self.assertEqual(wrong_old.json(), {"old_password": ["wrong_old_password"]})
+        short = client.post(url, {"old_password": PASSWORD, "new_password": "1234"}, content_type="application/json").json()
+        self.assertIn("password_too_short:8", short["new_password"])
+        self.assertIn("password_entirely_numeric", short["new_password"])
+        self.assertIn("password_too_common", short["new_password"])
+        similar = client.post(url, {"old_password": PASSWORD, "new_password": "manager2026"}, content_type="application/json").json()
+        self.assertIn("password_too_similar:username", similar["new_password"])
+
 
 @override_settings(MEDIA_ROOT=MEDIA)
 class ContentTests(Base):
@@ -438,7 +451,11 @@ class UserAdminTests(Base):
 
     def test_weak_initial_password_is_refused(self):
         body = {"username": "new", "role": "analyst", "password": "12345"}
-        self.assertEqual(self.api.post(API + "users", body, content_type="application/json").status_code, 400)
+        response = self.api.post(API + "users", body, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password_too_short:8", response.json()["password"])
+        no_password = self.api.post(API + "users", {"username": "new2", "role": "analyst"}, content_type="application/json")
+        self.assertEqual(no_password.json()["password"], ["password_required"])
 
     def test_tenants_are_not_listed(self):
         names = [u["username"] for u in self.api.get(API + "users").json()["results"]]

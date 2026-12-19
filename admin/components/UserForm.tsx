@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { fill } from "../lib/i18n";
+import { withPasswordErrors } from "../lib/passwordErrors";
 import type { PanelUserRow, Role } from "../lib/types";
 import { usePageTitle, useSession } from "./Session";
 import Badge from "./ui/Badge";
@@ -72,7 +73,7 @@ export default function UserForm({ id }: { id: number | null }) {
         router.replace(`/${lang}/users/${saved.id}`);
       }
     } catch (err) {
-      setErrors(handleError(err));
+      setErrors(withPasswordErrors(handleError(err), err, ["password"], t.passwordErrors));
     }
     setSaving(false);
   }

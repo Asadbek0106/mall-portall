@@ -70,10 +70,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
             ☰ {t.nav.menu}
           </button>
           <div className="topbar__end">
-            <span className="topbar__user">
+            <Link
+              href={`/${lang}/account`}
+              className="topbar__user"
+              aria-current={pathname.split("/")[2] === "account" ? "page" : undefined}
+              aria-label={`${t.shell.account}: ${name}`}
+            >
               <strong>{name}</strong>
               {me.role && <Badge tone="accent">{t.shell.roles[me.role]}</Badge>}
-            </span>
+            </Link>
             <ThemeSwitch t={t.theme} />
             <LangSwitch lang={lang} t={t.lang} />
             <Button size="sm" variant="ghost" onClick={logout}>
