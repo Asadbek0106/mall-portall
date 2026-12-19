@@ -1,5 +1,6 @@
 import { Inter, Lora } from "next/font/google";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import type { ReactNode } from "react";
 
 import { ToastProvider } from "../../components/ui/Toast";
@@ -26,11 +27,15 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const t = getDictionary(lang);
   return (
     <html lang={lang} className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
-      <head>
-        {/* Sets light or dark before the first paint (lib/theme.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body>
+        {/*
+          Sets light or dark before the first paint (lib/theme.ts). next/script with beforeInteractive puts it into
+          the server HTML only: a plain <script> here was re-created by React when the [lang] layout re-rendered in
+          the browser (switching uz/ru), and React 19 never runs such scripts and warns about them.
+        */}
+        <Script id="theme" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
         <a href="#main" className="visually-hidden">
           {t.skipToContent}
         </a>
