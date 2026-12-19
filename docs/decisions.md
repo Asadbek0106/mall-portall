@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-19 — Demo records carry a non-editable is_demo flag set only by seed_demo
+Why: PRD A9 says invented data is labelled DEMO in the staff panel. A flag on Store, Promotion and MallInfo (editable=False, read-only in the API) is set by `manage.py seed_demo` and never by the panel, so staff cannot hide that a record is invented; an edited demo record stays DEMO because its origin is still invented. `/api/admin/auth/me` returns `demo_data` so the topbar and dashboard warn while any demo record exists.
+Rejected: guessing from names or phone patterns (fragile, could mark real shops); a global "demo mode" setting (cannot tell demo rows from real rows once staff add real ones); letting staff clear the flag (the label would stop meaning "invented").
+Revisit when: real data replaces the demo set (delete the demo rows, the label disappears with them) or the stakeholder wants a "mark as real" action.
+
+## 2026-12-19 — Password rule failures reach the panel as codes, translated in the admin app
+Why: Django's validator messages came out in English ("This password is too common."); Django's own uz locale does not translate them (checked in the backend container with gettext), and the panel language lives in the URL, not in Accept-Language. The API now returns codes (`password_too_short:8`, `password_too_common`, `password_entirely_numeric`, `password_too_similar:<field>`, `wrong_old_password`, `password_required`), and admin/lib/passwordErrors.ts turns them into uz/ru text, the same pattern as login errors and the store import cell errors. Unknown validator codes fall back to Django's message so nothing is hidden.
+Rejected: LocaleMiddleware plus our own uz .po file for Django's strings (a second translation system next to the panel's messages/*.json, and the API would need the page language on every request); showing Django's text as is (the developer reported it as a bug).
+Revisit when: a new password validator is added to AUTH_PASSWORD_VALIDATORS (add its code to adminapi/passwords.py and both message files).
+
 ## 2026-12-19 — The staff panel login says why it failed (developer's override)
 Why: the developer asked (2026-12-19) for the reason in the page language: unknown login, wrong password, blocked account, no panel access, wrong code, database unreachable, server down. Until now the code (adminapi/auth.py, with a test) gave one answer for a wrong password, an unknown login and a tenant, so nobody could learn which logins exist. This override is recorded per AGENTS.md (developer's instruction > rules).
 Risk accepted: anyone can now check whether a login exists (user enumeration). Kept in place: 10 login POSTs per IP in 15 minutes (config/ratelimit.py), the TOTP second factor, "blocked" is only said after the right password.

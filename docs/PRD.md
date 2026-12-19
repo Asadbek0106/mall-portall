@@ -28,6 +28,38 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 | M4 | Mobil sifat | Mobil Lighthouse Performance ≥ 80 (TZ); 360 px da gorizontal skroll yo'q | Lighthouse, brauzer qurilma rejimi |
 | M5 | Kontent to'liqligi | Demo do'konlarning 100% ida nom, kategoriya, qavat, zona, telefon bor | Admin paneldagi hisobot yoki skript |
 
+### Mezonlarni o'lchash (2026-12-19, lokal, deploydan oldin)
+
+**M4 — mobil Lighthouse (o'lchandi).** Lighthouse 12.8.2, `--form-factor=mobile`, standart simulyatsiya (sekin 4G, CPU sekinlashtirilgan). Frontend'ning **production build**i (Dockerfile `prod` bosqichi) loyiha Docker tarmog'ida ishga tushirildi; Lighthouse va Chromium vaqtinchalik konteynerda. Har sahifa 3 marta, jadvalda mediana (qavsda 3 ta o'lchov). Kod: commit `41cd436`, demo ma'lumot.
+
+| Sahifa | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| `/uz` | **89** (81, 89, 91) | 100 | 76 | 100 | 3.4 s | 188 ms | 0 |
+| `/uz/stores` | **85** (90, 85, 77) | 100 | 76 | 100 | 3.6 s | 257 ms | 0.026 |
+| `/uz/stores/bahor-beauty` | **88** (88, 89, 81) | 100 | 76 | 100 | 3.4 s | 214 ms | 0 |
+| `/uz/map` | **90** (94, 89, 90) | 100 | 76 | 100 | 3.6 s | 108 ms | 0.047 |
+| `/uz/promotions` | **90** (88, 94, 90) | 100 | 76 | 100 | 3.4 s | 142 ms | 0 |
+| `/uz/about` | **89** (89, 87, 89) | 100 | 76 | 100 | 3.4 s | 171 ms | 0 |
+
+- Natija: 6 sahifaning hammasida mediana ≥ 80 — M4 lokal o'lchovda bajarildi. Bitta o'lchov 77 gacha tushdi (`/uz/stores`), ya'ni chegara yaqin: LCP 3.4–3.6 s (yaxshi chegara 2.5 s), LCP elementi bosh sahifada hero matni.
+- Best practices 76 sababi: HTTPS yo'q (2 audit, lokal `http` ga xos, deployda yo'qoladi) va `/favicon.ico` 404. Favicon keyin tuzatildi (`app/icon.svg`, commit `2ceae9f`); qayta o'lchanmadi.
+- Cheklov: bu haqiqiy tarmoq va CDN emas. Jonli URL da qayta o'lchash TODOS da qoldi. `/uz/3d` o'lchanmadi.
+
+**Ekran o'qigich (qisman tekshirildi).** Haqiqiy ekran o'qigich (NVDA, TalkBack) bilan sinov **qilinmadi**: buning uchun odam ovozni eshitishi kerak. Brauzerda (375 px) tekshirilgani: 5 sahifada (`/uz`, `/uz/stores`, do'kon sahifasi, `/uz/map`, `/uz/promotions`) `lang="uz"`, sahifa nomi, bitta `h1`, landmark'lar (header, nav, main, footer, qidiruv formasi), `alt`siz rasm 0, nomsiz tugma/havola/maydon 0; xaritada SVG `role="group"` va nomi bor, `aria-live` holat bor. Klaviatura: birinchi Tab — "Asosiy mazmunga oʻtish" (ko'rinadigan 2.4 px fokus chizig'i), Enter fokusni `main` ga o'tkazadi, keyingi Tab — qidiruv maydoni. Qolgani: dasturchi NVDA (Windows, bepul) yoki TalkBack bilan quyidagi M1 vazifalarini ko'zni yumib bajarib, qiyin joylarni yozadi.
+
+**M1 — do'kon topish sinovi (protokol tayyor, sinov o'tkazilmagan).** Buni faqat haqiqiy odamlar bilan o'tkazish mumkin; natija to'qib yozilmaydi.
+- Qatnashchilar: 3–5 kishi, saytni avval ko'rmagan, o'z telefonida. Sinovchi faqat vazifani o'qiydi, yordam bermaydi.
+- Boshlanish: bosh sahifa (`/uz`) ochiq. Vaqt vazifa o'qilgach boshlanadi, do'kon kartochkasi ochilib, qavati aytilganda to'xtaydi. Bosish = ekranga har bir tegish (skroll va matn yozish sanalmaydi, alohida belgilanadi).
+- Vazifalar: 1) "Bahor Tech do'koni qaysi qavatda?" 2) "Kosmetika do'konlaridan birini toping va telefon raqamini ayting." 3) "Hozir qaysi aksiyalar bor? Bittasining do'konini oching."
+- Muvaffaqiyat: vazifa ≤ 30 s va ≤ 3 bosishda bajarilsa. M1 bajarildi = qatnashchilarning kamida 80% ida 1-vazifa muvaffaqiyatli.
+- Oldindan o'z tekshiruvim (odam sinovi emas): 375 px da 1-vazifa — qidiruv maydoniga tegish, yozish, "Qidirish", natijaga tegish = 3 bosish + 1 skroll. Kuzatuv: natija bino kartochkalari va filtr ostida, birinchi ekrandan pastda qoladi — sinovda shu joyni kuzating.
+
+| # | Sana | Telefon | Vazifa | Vaqt (s) | Bosish | Muvaffaqiyat | Izoh (qayerda qiynaldi) |
+|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+
 **Keyingi bosqich KPI lari (TZ, hozir o'lchanmaydi):** qidiruv → kartochka, kartochka → aloqa bosishi, aksiya ko'rishlari, QR o'tishlari. Sayt ko'rishlari real tashrif sifatida sanalmaydi (TZ).
 
 ## 3. Foydalanuvchilar (personas)

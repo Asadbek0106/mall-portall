@@ -1,13 +1,11 @@
 ## Now
-Phase 4: the 9 gaps from the 2026-12-18 review are fixed (1.7.0); 1.7.1 adds login error reasons and the theme script fix (local tags, not pushed).
-Next: the 4 minor gaps (Account page, DEMO label, uz password errors, Lighthouse + M1 + screen reader test), then Phase 5 deploy.
+Phase 4: 1.8.0 closes the 4 minor gaps: My account page, DEMO label, uz/ru password errors, local mobile Lighthouse (median 85–90).
+Waiting on the developer: the M1 test with 3–5 people and a real screen reader pass (protocol in docs/PRD.md). Next: Phase 5 deploy.
 
 ## Open
-- [ ] Measure mobile Lighthouse (PRD M4) and run the M1 user test
-- [ ] Admin: Account page (own password, new recovery codes)
-- [ ] Admin: DEMO label for demo data in the panel
+- [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
+- [ ] Developer: screen reader pass with NVDA (Windows) or TalkBack (Android) on the 5 public pages; write what was hard
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
-- [ ] Admin: password validator errors come back in English from Django (uz translation missing) — translate in Stage 14
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
 - [ ] Independent review of the public endpoints (/api/events, /api/telegram/*) and the tenant cabinet before deploy
@@ -30,6 +28,10 @@ Next: the 4 minor gaps (Account page, DEMO label, uz password errors, Lighthouse
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Admin: My account page (own password, new recovery codes) (1.8.0)
+- [x] Admin: DEMO label for seed_demo data (PRD A9) (1.8.0)
+- [x] Admin: password rule errors in uz/ru (1.8.0)
+- [x] Mobile Lighthouse of the production build measured locally; accessibility tree and keyboard checked (1.8.0)
 - [x] Login says why it failed (uz/ru), database/server errors shown as such (1.7.1)
 - [x] Theme script console error after switching the panel language (1.7.1)
 - [x] Fix: Django /admin/ needs a two-factor code for superadmins and refuses panel roles (1.7.0)

@@ -31,6 +31,8 @@ cabinet shows them only their own store. Roles and their permissions live in `ba
    Microsoft Authenticator, Aegis…) and type the 6-digit code.
 3. The panel then shows 10 recovery codes once. Keep them on paper; each works one time if the phone is lost.
 4. Every later login asks for the password and a fresh code from the app. A session lasts 8 hours.
+5. To change your own password or get new recovery codes, click your name in the top bar (**My account**).
+   New codes replace the old ones and are shown once. Changing the password ends your sessions on other devices.
 
 The Django admin at `/admin/` is not for daily work: it opens only for a superadmin with a two-factor code,
 and for tenants (their store cabinet). Content managers and analysts are sent to this panel.
@@ -54,6 +56,9 @@ and for tenants (their store cabinet). Content managers and analysts are sent to
   privacy page and no link to it.
 - **Reports:** Analytics → pick day, week or month and a channel (site, Mini App, bot) → *Download CSV*.
   "Page views" count opened pages, not people and not mall visitors: no cookie or id is stored.
+- **DEMO label:** stores, promotions and mall info created by `manage.py seed_demo` carry a DEMO label
+  (and the top bar shows DEMO) because they are invented. Staff cannot remove the label; it goes away when the
+  demo records are deleted and real ones are entered.
 
 ## Develop
 

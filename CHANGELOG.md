@@ -17,6 +17,20 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-19 — Account page, DEMO label, translated password errors, PRD measurements (1.8.0)
+Source: developer, 2026-12-19 ("mana qolgan 4 ta kichik bukarni tuzat", items 10–13)
+
+### Added
+- Staff panel "My account" page: change your own password and get new recovery codes (shown once); the name in the top bar opens it.
+- DEMO label in the staff panel for invented seed_demo data: next to stores, promotions and mall info, in the top bar, and a dashboard notice while demo data exists.
+- PRD measurement section: mobile Lighthouse results of the production build (median Performance 85–90 on 6 pages), accessibility tree and keyboard check, and the M1 user test protocol with an empty results table.
+
+### Fixed
+- The public site and the staff panel have a tab icon; browsers no longer log a 404 for /favicon.ico.
+
+### Changed
+- Password rule errors (too short, too common, only digits, too similar to the login or name, wrong current password) show in Uzbek or Russian instead of Django's English text.
+
 ## 2026-12-19 — Login error reasons and theme script fix (1.7.1)
 Source: developer, 2026-12-19 ("xatolik bo'lsa … xatolik sababini ko'rsatsin kerakli tilda"; console error screenshot)
 

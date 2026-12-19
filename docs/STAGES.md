@@ -86,8 +86,8 @@
 **Vazifalar:**
 - [ ] Dizaynni silliqlash (premium, minimalistik) va tezlik: rasmlar, shriftlar
 - [ ] SEO: meta-teglar, `sitemap.xml`, har do'kon uchun URL (F14, vaqt bo'lsa)
-- [x] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn): WCAG 2.1 AA, 7 sahifa 360 px da, topilganlar tuzatildi (2026-12-16); ekran o'qigich (NVDA/TalkBack) bilan qo'lda sinov qoldi
-- [ ] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish
+- [x] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn): WCAG 2.1 AA, 7 sahifa 360 px da, topilganlar tuzatildi (2026-12-16); ekran o'qigich (NVDA/TalkBack) bilan qo'lda sinov qoldi; accessibility tree va klaviatura 5 sahifada tekshirildi (2026-12-19)
+- [x] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish: production build lokal, 6 sahifa mediana 85–90 (2026-12-19, PRD "Mezonlarni o'lchash"); jonli URL da qayta o'lchash qoldi
 - [x] Admin login urinishlariga cheklov (IP ga 15 daqiqada 10) va API throttling (120/min), testlar bilan (2026-12-16)
 - [ ] Xavfsizlik: CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
 - [ ] Mustaqil ko'rib chiqish: auth va ommaviy endpointlar diff ini yangi sessiya yoki boshqa vosita bilan tekshirib, natijani yozish (AGENTS.md)
@@ -95,7 +95,7 @@
 - [ ] 2FA ni qo'shish MVP dan keyin (qaror: login/parol hozircha)
 **Tayyor deb hisoblanadi:**
 - [ ] Jonli URL README da; `/health` ishlaydi; testlar o'tadi
-- [ ] PRD M1–M5 mezonlari tekshirilgan va natija yozilgan
+- [ ] PRD M1–M5 mezonlari tekshirilgan va natija yozilgan (M4 lokal o'lchandi; M1 protokoli PRD da, 3–5 kishi bilan sinov qoldi)
 - [ ] VERSION = 1.0.0, CHANGELOG, tag `v1.0.0`
 
 ## Qo'shimcha — 3D do'kon tanlash demosi (dasturchi talabi, 2026-12-16)

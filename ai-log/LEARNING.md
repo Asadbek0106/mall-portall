@@ -351,3 +351,27 @@
 - **Muqobil:** `<html>` ni statik `app/layout.tsx` ga ko'chirish (lekin u `lang` atributini bilmaydi).
 - **Tekshiruv savoli:** Nega `/uz/stores` → `/uz/promotions` o'tishida bu xato chiqmaydi, `/uz` → `/ru` da esa chiqardi?
 - **Holat:** needs review
+
+## 2026-12-19 — Parol xatolari: matn emas, kod qaytarish (i18n)
+- **Faza / stage:** 4 / 1.8.0
+- **Qaror / vaziyat:** Django parol validatori inglizcha matn qaytarardi ("This password is too common."). Django'ning `uz` tarjimasida bu matn yo'q (konteynerda gettext bilan tekshirildi). Endi API kod qaytaradi (`password_too_short:8`, `password_too_common` ...), panel uni uz/ru matnga aylantiradi (`admin/lib/passwordErrors.ts`).
+- **Nega:** Panel tili URL da (`/uz`, `/ru`), API esa tilni bilmaydi. Kod — tilga bog'liq emas; tarjima bitta joyda (messages/*.json) turadi. Login xatolari va do'kon importi ham shu usulda.
+- **Muqobil:** Django `LocaleMiddleware` + o'zimizning `.po` fayl — ikkinchi tarjima tizimi paydo bo'ladi va har so'rovda til yuborish kerak bo'ladi.
+- **Tekshiruv savoli:** Yangi validator (masalan "katta harf bo'lsin") qo'shsak, qaysi ikki joyni o'zgartirish kerak?
+- **Holat:** needs review
+
+## 2026-12-19 — DEMO belgisi: tahrirlab bo'lmaydigan `is_demo` maydon
+- **Faza / stage:** 4 / 1.8.0
+- **Qaror / vaziyat:** Store, Promotion, MallInfo ga `is_demo = BooleanField(editable=False)` qo'shildi. Uni faqat `manage.py seed_demo` `True` qiladi; API da read-only. Panel ro'yxat, forma, kontent sahifasi va topbar da "DEMO" belgisini ko'rsatadi.
+- **Nega:** Belgi "bu yozuv o'ylab topilgan" degani. Xodim uni o'chira olsa, belgi ma'nosini yo'qotadi. Tahrirlangan demo yozuv ham demo bo'lib qoladi.
+- **Muqobil:** Nom yoki telefon shabloni bo'yicha taxmin qilish (haqiqiy do'konni ham belgilab qo'yishi mumkin); umumiy "demo rejim" sozlamasi (haqiqiy va demo yozuvlarni ajrata olmaydi).
+- **Tekshiruv savoli:** Nega `is_demo` ni serializer'da `read_only` qilish yetarli emas va modelda ham `editable=False` qo'ydik?
+- **Holat:** needs review
+
+## 2026-12-19 — Lighthouse'ni dev server'da emas, production build'da o'lchash
+- **Faza / stage:** 4 / 1.8.0
+- **Qaror / vaziyat:** `docker compose` dagi frontend `npm run dev` (dev rejim) da ishlaydi. Lighthouse uchun Dockerfile'ning `prod` bosqichidan alohida image qurildi va o'sha tarmoqda ishga tushirildi; Lighthouse + Chromium vaqtinchalik konteynerda ishladi.
+- **Nega:** Dev rejim kodni siqmaydi, har so'rovda kompilyatsiya qiladi — ball haqiqiydan ancha past chiqadi va hech narsani anglatmaydi.
+- **Muqobil:** Deploydan keyin jonli URL da o'lchash (eng to'g'ri, chunki haqiqiy tarmoq va CDN bo'ladi) — bu TODOS da qoldi.
+- **Tekshiruv savoli:** Nega bir sahifani bir marta emas, 3 marta o'lchab, medianani olamiz?
+- **Holat:** needs review
