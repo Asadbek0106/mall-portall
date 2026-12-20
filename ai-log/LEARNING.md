@@ -383,3 +383,27 @@
 - **Tuzatish (hali qilinmagan):** `DEFAULT_AUTHENTICATION_CLASSES = [SessionAuthentication]` va Basic header 401/403 qaytarishini tekshiruvchi test.
 - **Tekshiruv savoli:** Nega rate limit'ni "login sahifasiga" emas, "parol tekshiriladigan har bir joyga" qo'yish kerak?
 - **Holat:** needs review
+
+## 2026-12-20 — Rate limit hisoblagichi qayerda turishi kerak (LocMem → DatabaseCache)
+- **Faza / stage:** 4 / 1.9.0
+- **Qaror / vaziyat:** Login limiti hisoblagichi `LocMemCache` da edi — har gunicorn worker'ning o'z xotirasi. 2 worker = 10 emas, ~20 urinish; qayta ishga tushsa hisob nolga tushadi. Endi `DatabaseCache` (`cache_table` jadvali, migratsiya yaratadi).
+- **Nega:** Bazani hamma worker ko'radi va u qayta ishga tushishdan keyin ham saqlanadi. Redis kerak emas (yangi servis, pul).
+- **Muqobil:** Redis — ko'p mashina va katta trafikda. Login bo'yicha hisob (per-username) — rad etildi: boshqalar xodimni ataylab bloklab qo'yishi mumkin.
+- **Tekshiruv savoli:** Nega "bitta process ichida" yozilgan test LocMemCache bilan ham o'tib ketardi?
+- **Holat:** needs review
+
+## 2026-12-20 — HSTS: nega bir soatdan boshlaymiz
+- **Faza / stage:** 4 / 1.9.0
+- **Qaror / vaziyat:** `Strict-Transport-Security: max-age=3600` (env `HSTS_SECONDS`). Brauzer shu vaqt davomida saytga faqat https bilan kiradi. Deploydan keyin hammasi https da ishlasa — 1 yil.
+- **Nega:** HSTS'ni brauzer eslab qoladi va uni tezda qaytarib bo'lmaydi. Xato bo'lsa (masalan, bir subdomen https siz), katta qiymat foydalanuvchilarni uzoq vaqt to'sib qo'yadi.
+- **Muqobil:** Darhol 1 yil + includeSubDomains + preload — domen bizniki ekani ham hali noma'lum (#15).
+- **Tekshiruv savoli:** `HSTS_SECONDS=0` qo'ysak, oldin saytga kirgan brauzerlarda nima bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-20 — Content Security Policy'ning "xavfsiz qismi"
+- **Faza / stage:** 4 / 1.9.0
+- **Qaror / vaziyat:** CSP'da faqat `object-src 'none'; base-uri 'self'; form-action 'self'` (+ panelda `frame-ancestors 'none'`). `script-src` qo'yilmadi.
+- **Nega:** Next.js sahifaga inline skriptlar qo'yadi; `script-src` ularni nonce'siz bloklaydi va sayt buziladi. Qo'yilgan qismlar hech narsani buzmaydi, lekin plugin, begona `<base>` va begona forma manzilini yopadi. Ommaviy saytda framing ochiq qoldi — u Telegram Mini App sifatida ham ishlaydi.
+- **Muqobil:** To'liq CSP nonce bilan (Next.js middleware har so'rovga nonce beradi) — kattaroq ish.
+- **Tekshiruv savoli:** Nega admin panelga `frame-ancestors 'none'` qo'ydik-u, ommaviy saytga qo'ymadik?
+- **Holat:** needs review

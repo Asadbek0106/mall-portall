@@ -1,7 +1,7 @@
 ## Now
 Phase 4: 1.8.0 closes the 4 minor gaps: My account page, DEMO label, uz/ru password errors, local mobile Lighthouse (median 85–90).
-Deploy readiness check (2026-12-19): not ready. 3 blockers: DRF Basic auth (HIGH, confirmed), /media not served without DEBUG (#46), hosting choice/accounts (#15, #19, #20).
-Next: fix the HIGH finding, decide file storage, then Phase 5. M1 test and screen reader pass still wait on the developer.
+1.9.0 (2026-12-20): all review findings fixed except L4 (question #52); panel checked at 375/768 px. Stage 14/15 leftovers listed in Open.
+Before Phase 5 the developer decides: file storage (#46) and hosting/accounts (#15, #19, #20); M1 test and screen reader pass are theirs too.
 
 ## Open
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
@@ -9,14 +9,13 @@ Next: fix the HIGH finding, decide file storage, then Phase 5. M1 test and scree
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
-- [ ] Deploy blocker (HIGH, confirmed): DRF default auth includes HTTP Basic, so passwords can be guessed on /api/stores without any limit (140 wrong tries in a minute, no 429); set DEFAULT_AUTHENTICATION_CLASSES to Session only and add a test
 - [ ] Deploy blocker: uploaded files (/media/) are not served with DEBUG=false; decide storage (OPEN_QUESTIONS #46, R2 or Railway volume) and serve it
 - [ ] Deploy blocker: hosting accounts and choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
-- [ ] Security (MEDIUM): floor plan SVG uploaded via Django /admin/ skips clean_svg and is rendered raw on /map (catalog/admin.py FloorAdmin)
-- [ ] Security (MEDIUM): login limiter behind Vercel+Railway may see Vercel's IP; LocMemCache with 2 gunicorn workers gives ~20 tries, not 10; check X-Forwarded-For after deploy, use a shared cache
-- [ ] Security (LOW): HSTS + SSL redirect on the backend (check --deploy W004/W008), security headers on the public site, CSP on admin
-- [ ] Security (LOW): XLSX import has no column bound (cell r="ZZZZZZZZ1" can exhaust memory); recovery codes renew without asking the password again
-- [ ] Security (LOW): Mini App language endpoint shares one 120/min bucket for all users (calls come from the Next server)
+- [ ] After deploy: check X-Forwarded-For / REMOTE_ADDR on Railway and set NUM_PROXIES so the login limit sees the visitor, not Vercel (docs/DEPLOY.md step 4)
+- [ ] After deploy: raise HSTS_SECONDS to 31536000 once the live site works over https
+- [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52); tenants log in to /admin/ with a password only (#40, #47)
+- [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
+- [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
 - [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
@@ -36,6 +35,8 @@ Next: fix the HIGH finding, decide file storage, then Phase 5. M1 test and scree
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Independent security review findings fixed: Basic auth, /admin/ SVG plan, shared rate-limit cache, recovery codes need the password, XLSX column bound, Mini App limit, HSTS/HTTPS redirect, security headers (1.9.0)
+- [x] Panel at 375/768 px: no horizontal scroll, all controls named; phone top bar no longer sticky (1.9.0)
 - [x] Admin: My account page (own password, new recovery codes) (1.8.0)
 - [x] Admin: DEMO label for seed_demo data (PRD A9) (1.8.0)
 - [x] Admin: password rule errors in uz/ru (1.8.0)

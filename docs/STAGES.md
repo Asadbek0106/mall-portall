@@ -59,7 +59,7 @@
 - [x] Inline SVG komponenti, zona ↔ do'kon bog'lanishi (API dagi `zone.code`)
 - [x] Qavat almashtirgich; tanlangan do'konning qavati avtomatik ochiladi
 - [x] Zonani ajratish va qizil pin (mijoz "qizil nuqta" degan; dasturchi qarori: pin, uchi zona ichida)
-- [ ] svg-pan-zoom: sensor, chimchilab kattalashtirish, tugmalar (TEKSHIRILADI: sensor va React bilan ishlashi)
+- [x] svg-pan-zoom: sensor, chimchilab kattalashtirish, tugmalar — kutubxona o'rniga o'z kodimiz (`lib/mapView.ts`, `FloorMap.tsx`: sudrash, ikki barmoq, tugmalar; 2026-12-20 kodda tekshirildi); haqiqiy telefonda chimchilash deploydan keyin
 - [x] Do'kon kartochkasidan va ro'yxatdan "Xaritada ko'rish"; xaritadagi zona bosilsa do'kon kartochkasi
 - [x] Rangga tayanmaslik: tanlangan do'kon nomi va qavati matn sifatida ham chiqadi; klaviatura bilan zonani tanlash
 - [x] Testlar: har bir demo do'kon aynan bitta zonaga; zonasiz do'kon xatosiz ishlaydi; noto'g'ri do'kon ajratilmaydi (PRD M2)
@@ -85,14 +85,14 @@
 **Maqsad:** demo mijozga ko'rsatishga tayyor: tez, xavfsiz, hujjatlashtirilgan.
 **Vazifalar:**
 - [ ] Dizaynni silliqlash (premium, minimalistik) va tezlik: rasmlar, shriftlar
-- [ ] SEO: meta-teglar, `sitemap.xml`, har do'kon uchun URL (F14, vaqt bo'lsa)
+- [x] SEO: meta-teglar, `sitemap.xml`, har do'kon uchun URL (F14) — `app/sitemap.ts`, `robots.ts`, har sahifada `generateMetadata`, JSON-LD (2026-12-20 tekshirildi)
 - [x] Accessibility tekshiruvi (klaviatura, kontrast, alt-matn): WCAG 2.1 AA, 7 sahifa 360 px da, topilganlar tuzatildi (2026-12-16); ekran o'qigich (NVDA/TalkBack) bilan qo'lda sinov qoldi; accessibility tree va klaviatura 5 sahifada tekshirildi (2026-12-19)
 - [x] Mobil Lighthouse Performance ≥ 80 (PRD M4), natijani yozish: production build lokal, 6 sahifa mediana 85–90 (2026-12-19, PRD "Mezonlarni o'lchash"); jonli URL da qayta o'lchash qoldi
 - [x] Admin login urinishlariga cheklov (IP ga 15 daqiqada 10) va API throttling (120/min), testlar bilan (2026-12-16)
-- [ ] Xavfsizlik: CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi
+- [x] Xavfsizlik: CORS va muhit o'zgaruvchilari tekshiruvi, maxfiy kalit `NEXT_PUBLIC_` da emasligi — CORS yo'q (brauzer Django ga bormaydi), `NEXT_PUBLIC_` da maxfiy narsa yo'q, git tarixida kalit yo'q (2026-12-19); HSTS, HTTPS yo'naltirish, xavfsizlik sarlavhalari (1.9.0)
 - [x] Mustaqil ko'rib chiqish: auth va ommaviy endpointlar diff ini yangi sessiya yoki boshqa vosita bilan tekshirib, natijani yozish (AGENTS.md) — 2026-12-19, alohida agent: 1 HIGH (DRF Basic auth, tasdiqlandi), 2 MEDIUM, 5 LOW; ro'yxat TODOS da
 - [ ] `docs/DEPLOY.md` (qayta deploy va **rollback**), README skrinshotlari (demo ma'lumot)
-- [ ] 2FA ni qo'shish MVP dan keyin (qaror: login/parol hozircha)
+- [x] 2FA ni qo'shish MVP dan keyin (qaror: login/parol hozircha) — TOTP + tiklash kodlari panelda va `/admin/` da (1.6.0–1.7.0)
 **Tayyor deb hisoblanadi:**
 - [ ] Jonli URL README da; `/health` ishlaydi; testlar o'tadi
 - [ ] PRD M1–M5 mezonlari tekshirilgan va natija yozilgan (M4 lokal o'lchandi; M1 protokoli PRD da, 3–5 kishi bilan sinov qoldi)
@@ -145,7 +145,7 @@ Maqsad: sintetik 4 bino × 3 qavat majmuada majmua → bino → qavat → do'kon
 - [x] Hammasi tasdiqqa tushadi (TZ 5: tasdiqlanmagan ma'lumot chiqmaydi); narx darhol — botdagi qoida bilan bir xil (PRD U9, OPEN_QUESTIONS #9)
 - [x] Superadmin foydalanuvchi sahifasida "Ijarachi do'koni" ni tanlaydi: staff va Ijarachi guruhi o'zi beriladi, olib tashlansa huquq yo'qoladi
 - [x] Testlar: 16 ta (har rolning kirishi, boshqa do'konga POST, tasdiq oqimi, noto'g'ri telefon va sana)
-- [ ] Admin uchun 2FA (TZ 7) — alohida bosqich (OPEN_QUESTIONS #40)
+- [x] Admin uchun 2FA (TZ 7) — TOTP (1.6.0); ijarachi `/admin/` ga hali faqat parol bilan kiradi (OPEN_QUESTIONS #40, #47)
 
 ## Stage 9 — Analitika (TZ 3, 8; dasturchi tanlovi 2026-12-18) · 1.4.0
 **Maqsad:** qidiruv, kartochka, aloqa bosishlari va aksiya ko'rishlari kun/hafta/oy bo'yicha hisobotda.
@@ -184,16 +184,20 @@ Dasturchi 2026-12-18 da ikkiga bo'ldi: **13a** — Do'konlar + Moderatsiya + Aks
 - [x] 13a: Aksiyalar (ro'yxat: holat/do'kon/qidiruv; forma Toshkent vaqtida; banner yuklash; o'chirishni tasdiqlash)
 - [x] 13b (dasturchi tartibida): Qavatlar/xarita (zona → do'kon, SVG reja yuklash va tekshiruv) → Dashboard → Analitika (davr/kanal, grafik + jadval ko'rinishi, CSV) → Kontent (SC ma'lumoti, bannerlar) → Ijarachilar (taklif kodlari, bog'langan akkauntlar) → Foydalanuvchilar (yaratish, rol, bloklash, 2FA ni tiklash, hamma qurilmalardan chiqarish) → Audit (filtrlar, eski → yangi)
 - [x] Grafiklar (dataviz: bitta rang, bitta o'q, jadval ko'rinishi, klaviatura tooltip), matnlar uz/ru
-- [ ] Hisob sahifasi (o'z parolini o'zgartirish, tiklash kodlarini yangilash) — 13b promptida yo'q edi, qilinmadi
-- [ ] Demo ma'lumot belgisi: dev bazada analitika hodisalari 2 ta, soxta hodisa qo'shilmadi; demo ma'lumotni panelda belgilash hali yo'q
+- [x] Hisob sahifasi (o'z parolini o'zgartirish, tiklash kodlarini yangilash) — 1.8.0; kodlar parol bilan (1.9.0)
+- [x] Demo ma'lumot belgisi: panelda DEMO (`is_demo`, faqat seed_demo qo'yadi) — 1.8.0; soxta analitika hodisasi qo'shilmadi
 - [x] Kamchiliklar tekshiruvi (2026-12-18) bo'yicha 9 ta tuzatish (dasturchi topshirig'i 2026-12-19): `/admin/` faqat superadmin + 2FA va ijarachi; 1.0.0–1.7.0 relizlari; admin yuklagan rasm, reja, banner, matn saytda; Kategoriyalar sahifasi; sahifa ko'rishlar analitikada; CSV/Excel import (avval tekshiruv); JSON-LD; maxfiylik siyosati uchun joy (matn buyurtmachidan, OPEN_QUESTIONS #51); `admin/README.md` va README skrinshotlari
 - [ ] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi
 
-## Stage 14 — Admin: tekshirish va sayqal (4-bosqich) · 1.8.0
-- [ ] design-critique (skrinshotlar), accessibility-review (WCAG 2.1 AA), xato/bo'sh/uzun matn holatlari, planshet va telefon
+## Stage 14 — Admin: tekshirish va sayqal (4-bosqich) · 1.9.0
+Eslatma: 1.8.0 versiyasi 2026-12-19 dagi 4 kamchilik tuzatishiga berildi, shuning uchun bu stage 1.9.0.
+- [x] Telefon (375 px) va planshet (768 px): 14 sahifada gorizontal skroll yo'q, nomsiz tugma/havola/maydon 0, `alt` siz rasm 0, takroriy `id` 0, har sahifada bitta `h1` (2026-12-20, brauzerda skript bilan); telefonda topbar 187 px sticky edi → skroll bilan ketadi (1.9.0)
+- [ ] design-critique (skrinshotlar bo'yicha), kontrast o'lchovi (WCAG 2.1 AA), xato/bo'sh/uzun matn holatlari — qilinmadi
 
 ## Stage 15 — Admin: sifat va xavfsizlik (5-bosqich) · 1.9.0
-- [ ] testing-strategy + vitest (komponent, ruxsat), security-review (rollar, CSRF, 2FA, audit, fayl yuklash), `admin/README.md`
+- [x] security-review (rollar, CSRF, 2FA, audit, fayl yuklash): mustaqil ko'rik 2026-12-19, 1 HIGH + 2 MEDIUM + 5 LOW; L4 dan boshqasi 1.9.0 da tuzatildi (L4 — OPEN_QUESTIONS #52)
+- [x] `admin/README.md` (1.7.0, 1.8.0 da yangilandi)
+- [ ] testing-strategy hujjati; vitest hozir 72 test (lib: ruxsat, nav, xatolar, import, tokenlar), komponent testlari yo'q
 
 ## MVP dan keyin (rejalashtirilmagan, buyurtmachi tasdig'i kerak)
 - 2FA, QR navigatsiya, ijarachi uchun kengaytirilgan analitika (TZ 2-bosqich)

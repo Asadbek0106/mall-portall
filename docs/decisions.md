@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-20 — Rate-limit counters in a database cache table, no per-username lockout
+Why: with LocMemCache each of the 2 gunicorn workers counted alone (about 20 login tries instead of 10) and a restart reset the count (independent review 2026-12-19). Django's DatabaseCache is shared by all workers, survives restarts and needs no new service; the table comes from a migration (accounts/0002_cache_table.py), so a deploy only runs `migrate`. Traffic is one mall, so one extra query per throttled request is acceptable.
+Rejected: Redis (a new paid or extra service on Railway for a demo); a per-username counter (would let anyone lock a known staff member out with 10 wrong tries; TOTP already stops a guessed password).
+Revisit when: the backend runs on more than one machine with heavy traffic (then Redis), or a guessed password without TOTP becomes a real risk (tenants in /admin/ log in with a password only).
+
+## 2026-12-20 — HTTPS redirect and HSTS start at one hour; CSP without script rules
+Why: `check --deploy` flagged W004/W008. HSTS cannot be withdrawn quickly once browsers cache it, so it starts at 3600 s (HSTS_SECONDS) as Django's docs advise and is raised to a year after the live site is checked (docs/DEPLOY.md). includeSubDomains/preload stay off until the domain is known (OPEN_QUESTIONS #15); their checks are silenced with that reason. The content security policy only sets object-src, base-uri, form-action (and frame-ancestors 'none' in the panel): Next.js inline scripts would need a nonce for script-src.
+Rejected: a year of HSTS at once (a mistake would lock browsers to https for a year); a full script-src policy (needs per-request nonces in both Next apps; larger change); X-Frame-Options on the public site (it runs as a Telegram Mini App; framing must be checked inside Telegram first).
+Revisit when: the live domain is ours and works over https (raise HSTS, consider includeSubDomains), or Next.js nonce support is added for a full CSP.
+
+## 2026-12-20 — Floor plans upload only through the staff panel; recovery codes need the password
+Why: the independent review (2026-12-19) found that Django /admin/ accepted a raw SVG plan that the public map renders as markup, bypassing clean_svg; the panel already cleans it, so the field is read-only in /admin/. New recovery codes replace the second factor, so an unattended open session must not be enough: the request carries the password, and both in-session password checks share a rate limit.
+Rejected: running clean_svg in a model validator too (two upload paths to keep in sync for one superadmin); renewing codes with a TOTP code instead of the password (a lost phone is the usual reason to renew).
+Revisit when: tenants or other roles get a reason to upload plans in /admin/.
+
 ## 2026-12-19 — Demo records carry a non-editable is_demo flag set only by seed_demo
 Why: PRD A9 says invented data is labelled DEMO in the staff panel. A flag on Store, Promotion and MallInfo (editable=False, read-only in the API) is set by `manage.py seed_demo` and never by the panel, so staff cannot hide that a record is invented; an edited demo record stays DEMO because its origin is still invented. `/api/admin/auth/me` returns `demo_data` so the topbar and dashboard warn while any demo record exists.
 Rejected: guessing from names or phone patterns (fragile, could mark real shops); a global "demo mode" setting (cannot tell demo rows from real rows once staff add real ones); letting staff clear the flag (the label would stop meaning "invented").

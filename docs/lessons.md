@@ -8,6 +8,8 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-20 — A first test for the shared rate-limit cache would have passed with the old LocMemCache too (in one process LocMem instances share data) → Rule: before trusting a new test, ask what it would show with the old code; test the property (the counter is a row in the database), not a proxy for it.
+- 2026-12-20 — The admin top bar wrapped to 4 rows (187 px, 23% of a 375 px screen) and stayed sticky after the DEMO badge was added → Rule: after adding anything to a sticky bar, measure its height at 375 and 768 px.
 - 2026-12-19 — DRF's default authentication (Session + Basic) stayed on the public views, so passwords could be guessed with a Basic header and AnonRateThrottle never counted it (140 wrong tries/min, no 429) → Rule: set DEFAULT_AUTHENTICATION_CLASSES explicitly; every login path, including ones a framework adds, must be rate limited and tested.
 - 2026-12-19 — The new app/icon.svg did not render: its XML comment contained "--" (CSS variable names), which XML forbids inside comments → Rule: open every hand-written SVG in the browser before committing; no "--" inside SVG/XML comments.
 - 2026-12-19 — Merging new panel messages under `demo` replaced the existing string key `demo` (the design-system banner); only `tsc` caught it (Gallery.tsx rendered an object) → Rule: before adding a message group, grep messages/*.json for the key; run `tsc` after every message merge, not only vitest.

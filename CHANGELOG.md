@@ -17,6 +17,26 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-20 — Security fixes from the independent review, phone layout of the panel (1.9.0)
+Source: developer, 2026-12-20 ("4 faza yakuni uchun loyhani toliq tekshirib chiqqat barcha kamchiliklarni to'girla")
+
+### Added
+- Security headers on the public site and the staff panel: HSTS, nosniff, referrer and permissions policies, a content security policy without script rules.
+- The backend sends plain http to https in production; HSTS starts at one hour (HSTS_SECONDS).
+
+### Changed
+- New recovery codes ask for the password again.
+- Password checks inside a signed-in session (password change, new recovery codes) have the same rate limit as the login.
+- Rate-limit counters are shared by all backend workers and survive restarts (database cache table, created by `migrate`).
+- The Mini App language check has its own limit, so site traffic cannot block Mini App users.
+- On phones the staff panel's top bar scrolls away with the page instead of covering a quarter of the screen.
+
+### Fixed
+- Passwords could be checked without any limit through an HTTP Basic header on the public API.
+- A floor plan uploaded through Django /admin/ skipped the SVG cleaner; the plan is now uploaded only in the staff panel.
+- An Excel file with a far-away cell reference could exhaust the server's memory; files past column 50 are refused.
+- Duplicate "HomeBanner" name in the OpenAPI schema.
+
 ## 2026-12-19 — Account page, DEMO label, translated password errors, PRD measurements (1.8.0)
 Source: developer, 2026-12-19 ("mana qolgan 4 ta kichik bukarni tuzat", items 10–13)
 
