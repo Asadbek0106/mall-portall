@@ -31,7 +31,7 @@ export default function ThemeSwitch({ t }: { t: { label: string; light: string; 
 
   return (
     <label className="row">
-      <span className="field__label">{t.label}</span>
+      <span className="field__label theme-switch__label">{t.label}</span>
       <select className="select" style={{ width: "auto" }} value={choice} onChange={(e) => change(e.target.value as ThemeChoice)}>
         <option value="system">{t.system}</option>
         <option value="light">{t.light}</option>
