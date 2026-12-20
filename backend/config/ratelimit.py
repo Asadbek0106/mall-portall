@@ -3,7 +3,7 @@
 Covers the Django admin login page and the staff panel's password and two-factor steps
 (settings.PANEL_RATE_LIMITED_POSTS). Neither has a limit of its own. Every POST to the login page counts (success or not):
 after ADMIN_LOGIN_MAX_ATTEMPTS in ADMIN_LOGIN_WINDOW seconds the IP gets HTTP 429 until the window ends.
-Counts live in Django's cache (LocMemCache: per process; see docs/decisions.md).
+Counts live in Django's cache (a database table shared by all workers; see docs/decisions.md).
 """
 from django.conf import settings
 from django.core.cache import cache

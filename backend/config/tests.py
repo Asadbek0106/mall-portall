@@ -61,6 +61,38 @@ class RevalidateTests(TestCase):
         urlopen.assert_not_called()
 
 
+class NoBasicAuthTests(TestCase):
+    """HTTP Basic must not work anywhere: it would be a password check outside the login rate limit."""
+
+    def setUp(self):
+        cache.clear()
+        from django.contrib.auth import get_user_model
+
+        self.user = get_user_model().objects.create_user("tenant1", password="Right-pass-123", is_staff=True)
+
+    def basic(self, password):
+        import base64
+
+        token = base64.b64encode(f"tenant1:{password}".encode()).decode()
+        return {"HTTP_AUTHORIZATION": f"Basic {token}"}
+
+    def test_a_basic_header_is_ignored_on_public_endpoints(self):
+        wrong = self.client.get("/api/stores", **self.basic("wrong"))
+        right = self.client.get("/api/stores", **self.basic("Right-pass-123"))
+        # Same answer for a wrong and a right password: nothing to learn from it.
+        self.assertEqual((wrong.status_code, right.status_code), (200, 200))
+
+    def test_a_right_basic_password_opens_nothing_private(self):
+        from django.conf import settings
+
+        paths = ["/api/admin/dashboard", "/api/admin/stores"]
+        if not settings.API_DOCS_PUBLIC:  # in DEBUG the schema is public on purpose (API_DOCS_PUBLIC)
+            paths.append("/api/schema/")
+        for path in paths:
+            response = self.client.get(path, **self.basic("Right-pass-123"))
+            self.assertIn(response.status_code, (401, 403), path)
+
+
 class ApiThrottleTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -89,6 +121,16 @@ class AdminLoginRateLimitTests(TestCase):
             self.post_login()
         self.assertEqual(self.post_login(ip="198.51.100.9").status_code, 200)
         self.assertEqual(self.client.get("/admin/login/", REMOTE_ADDR="203.0.113.7").status_code, 200)
+
+    def test_the_count_is_shared_with_other_worker_processes(self):
+        from django.db import connection
+
+        for _ in range(3):
+            self.post_login()
+        # The counter is a row in the database, which every gunicorn worker reads (a per-process cache would not be).
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT COUNT(*) FROM cache_table WHERE cache_key LIKE %s", ["%admin-login:203.0.113.7"])
+            self.assertEqual(cursor.fetchone()[0], 1)
 
     @override_settings(REST_FRAMEWORK={"NUM_PROXIES": 0})
     def test_a_faked_forwarded_header_does_not_reset_the_count(self):

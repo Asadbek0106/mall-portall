@@ -438,6 +438,21 @@ class MiniAppViewTests(TestCase):
     def test_off_without_a_token(self):
         self.assertEqual(self.post(init_data()).status_code, 404)
 
+    def test_the_shared_anonymous_limit_does_not_block_mini_app_users(self):
+        # All calls come from the Next.js server's address; the public 120/min limit would block every Mini App
+        # user once the site's own pages used it up. Only the separate "miniapp" ceiling applies.
+        from unittest import mock
+
+        from django.core.cache import cache
+        from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
+
+        cache.clear()
+        with mock.patch.object(AnonRateThrottle, "THROTTLE_RATES", {"anon": "1/min"}), \
+                mock.patch.object(ScopedRateThrottle, "THROTTLE_RATES", {"miniapp": "3/min"}):
+            self.client.get("/api/stores")  # the site's own call uses up the public limit
+            codes = [self.post(init_data()).status_code for _ in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+
 
 class MenuButtonTests(TestCase):
     """TZ 4: the map opens as a Mini App from the bot's menu button."""

@@ -832,6 +832,7 @@
       "unknown_columns": "Notanish ustunlar: {list}. Ustun nomlarini roʻyxatdagidek yozing.",
       "slug_column_required": "slug ustuni yoʻq: u doʻkonni topish uchun kerak.",
       "duplicate_columns": "Bir ustun nomi ikki marta yozilgan.",
+      "too_many_columns": "Ustun juda koʻp (50 tagacha). Shablondagi ustunlarni qoldiring.",
       "too_many_rows": "Qator juda koʻp (1000 tagacha). Faylni boʻlib yuklang.",
       "not_utf8": "CSV UTF-8 kodlashda emas. Excelda «CSV UTF-8» sifatida saqlang.",
       "bad_excel": "Excel faylni oʻqib boʻlmadi. .xlsx sifatida qayta saqlab koʻring."
@@ -881,6 +882,7 @@
     "codesRenew": "Yangi tiklash kodlarini olish",
     "codesConfirmTitle": "Yangi tiklash kodlarini olasizmi?",
     "codesConfirmText": "Eski 10 ta kod darhol ishlamay qoladi. Yangi kodlar faqat bir marta koʻrsatiladi.",
+    "codesPasswordHint": "Kodlar ikkinchi qadamni almashtiradi, shuning uchun parolingizni qayta kiriting.",
     "codesConfirm": "Yangi kodlarni olish",
     "codesRenewed": "Yangi tiklash kodlari tayyor.",
     "codesOnce": "Kodlarni hozir saqlab qoʻying (qogʻozga yozing): bu sahifadan chiqqach ular boshqa koʻrsatilmaydi.",

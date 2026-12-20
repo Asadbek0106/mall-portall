@@ -107,5 +107,18 @@ class StoreImportTests(Base):
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(response.json()["file_error"], error)
 
+    def test_a_far_away_cell_reference_is_refused_without_building_a_huge_row(self):
+        upload = xlsx_file([["slug"], ["x"]])
+        with zipfile.ZipFile(io.BytesIO(upload.read())) as src:
+            parts = {name: src.read(name) for name in src.namelist()}
+        parts["xl/worksheets/sheet1.xml"] = parts["xl/worksheets/sheet1.xml"].replace(
+            b'<c r="A2"', b'<c r="ZZZZZZZZ2"')  # column index ~2 * 10**11
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as z:
+            for name, data in parts.items():
+                z.writestr(name, data)
+        response = self.post(SimpleUploadedFile("big.xlsx", buffer.getvalue()))
+        self.assertEqual((response.status_code, response.json()["file_error"]), (400, "too_many_columns"))
+
     def test_only_roles_that_add_and_change_stores_may_import(self):
         self.assertEqual(self.post(csv_file("slug\nx\n"), user=self.analyst).status_code, 403)

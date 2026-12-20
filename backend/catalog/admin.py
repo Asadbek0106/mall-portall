@@ -27,6 +27,9 @@ class FloorAdmin(TabbedTranslationAdmin):
     list_display = ("building", "number", "name", "svg_file")
     list_filter = ("building",)
     inlines = [ZoneInline]
+    # The plan is uploaded only in the staff panel, which cleans the SVG (adminapi/uploads.py clean_svg). An upload
+    # here would skip that and reach every visitor of /map as raw markup (independent review 2026-12-19).
+    readonly_fields = ("plan",)
 
 
 @admin.register(Category)

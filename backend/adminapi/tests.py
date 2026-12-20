@@ -261,6 +261,18 @@ class LoginTests(Base):
         similar = client.post(url, {"old_password": PASSWORD, "new_password": "manager2026"}, content_type="application/json").json()
         self.assertIn("password_too_similar:username", similar["new_password"])
 
+    def test_new_recovery_codes_need_the_password_again(self):
+        from django_otp.plugins.otp_static.models import StaticToken
+
+        client = verified_client(self.manager)
+        url = API + "auth/recovery-codes"
+        self.assertEqual(client.post(url, {}, content_type="application/json").status_code, 400)
+        wrong = client.post(url, {"password": "x"}, content_type="application/json")
+        self.assertEqual((wrong.status_code, wrong.json()), (400, {"password": ["wrong_old_password"]}))
+        self.assertFalse(StaticToken.objects.filter(device__user=self.manager).exists())
+        right = client.post(url, {"password": PASSWORD}, content_type="application/json")
+        self.assertEqual(len(right.json()["recovery_codes"]), 10)
+
 
 @override_settings(MEDIA_ROOT=MEDIA)
 class ContentTests(Base):

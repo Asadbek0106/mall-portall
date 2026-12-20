@@ -135,16 +135,30 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Plain http is sent to https. /health stays reachable over http for the host's internal health check.
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_REDIRECT_EXEMPT = [r"^health$"]
+    # HSTS starts at one hour, as Django's docs advise; raise HSTS_SECONDS to 31536000 once the live site works over
+    # https (docs/DEPLOY.md). No includeSubDomains: other subdomains of the domain are not ours to promise.
+    SECURE_HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "3600"))
+    # Deliberately off until the domain is known and ours (OPEN_QUESTIONS #15): includeSubDomains and preload would
+    # bind every subdomain to https for a long time, which cannot be undone quickly.
+    SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    # Session only. DRF's default also turns on HTTP Basic, which let anyone check passwords on any public endpoint
+    # with an "Authorization: Basic" header, outside the login rate limit (independent review 2026-12-19).
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "120/min",
         # /api/events comes from the Next.js server (one address for every visitor), which limits each visitor
         # itself (frontend/app/api/events/route.ts). This is only a ceiling against floods.
         "events": "600/min",
+        # /api/telegram/miniapp: same reason as events (all calls come from the Next.js server).
+        "miniapp": "600/min",
     },
     # How many proxies sit in front of the app. 0 = trust REMOTE_ADDR (local). On Railway set NUM_PROXIES=1,
     # otherwise all visitors share the proxy's address. Never leave it unset: then X-Forwarded-For can be faked.
@@ -174,9 +188,10 @@ SPECTACULAR_SETTINGS = {
     "REDOC_DIST": "SIDECAR",
 }
 
-# Rate limits keep counters in the cache. LocMemCache is per process (each gunicorn worker counts alone);
-# enough for one small instance. Switch to Redis if the backend runs on several machines.
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+# Rate limits (login, two-factor, bot, API throttling) keep counters in the cache. A table in the database is shared
+# by every gunicorn worker and survives restarts; a per-process LocMemCache let each worker count alone (2 workers =
+# 20 login tries instead of 10). The table is created by accounts/migrations/0002_cache_table.py.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache_table"}}
 
 # Admin login: at most 10 POSTs per IP in 15 minutes (config/ratelimit.py).
 ADMIN_LOGIN_PATH = "/admin/login/"
@@ -187,6 +202,9 @@ PANEL_RATE_LIMITED_POSTS = {
     "/api/admin/auth/login": "panel-login",
     "/api/admin/auth/otp/verify": "panel-otp",
     "/api/admin/auth/otp/confirm": "panel-otp",
+    # Both check the current password inside a signed-in session: a stolen session must not guess it freely.
+    "/api/admin/auth/password": "panel-password",
+    "/api/admin/auth/recovery-codes": "panel-password",
 }
 # Name shown next to the code in the authenticator app.
 OTP_TOTP_ISSUER = "Asadbek admin"

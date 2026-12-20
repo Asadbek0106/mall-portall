@@ -8,7 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .handlers import handle_update
@@ -51,7 +51,10 @@ class MiniAppSession(APIView):
     """
 
     authentication_classes = []
-    throttle_classes = [AnonRateThrottle]
+    # Calls come from the Next.js server (one address for every visitor), which limits each visitor itself
+    # (frontend/app/api/miniapp/route.ts). This is only a ceiling against floods, like /api/events.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "miniapp"
 
     @extend_schema(
         request=inline_serializer("MiniAppIn", {"init_data": serializers.CharField(max_length=4096)}),

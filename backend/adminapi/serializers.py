@@ -4,6 +4,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from accounts.roles import ANALYST, CONTENT_MANAGER
@@ -195,6 +196,8 @@ class AdminMallInfoSerializer(serializers.ModelSerializer):
         extra_kwargs = {"address_uz": {"required": True, "allow_blank": False}, "working_hours_uz": {"required": True, "allow_blank": False}}
 
 
+# The public API has its own HomeBannerSerializer; a separate schema name keeps both in the OpenAPI schema.
+@extend_schema_serializer(component_name="AdminHomeBanner")
 class HomeBannerSerializer(FileUrlMixin, serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
 

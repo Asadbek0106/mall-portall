@@ -35,6 +35,8 @@ COLUMNS = [
 MAX_BYTES = 2 * 1024 * 1024
 MAX_UNZIPPED = 20 * 1024 * 1024
 MAX_ROWS = 1000
+# A cell reference like ZZZZZZZZ1 would otherwise make a row list of billions of items.
+MAX_COLUMNS = 50
 TRUE = {"1", "yes", "true", "ha", "да"}
 FALSE = {"0", "no", "false", "yoʻq", "yo'q", "yoq", "нет"}
 
@@ -121,7 +123,10 @@ def _xlsx(upload):
                     value = str(int(number)) if number.is_integer() else v  # 9.98901234567E+11 -> 998901234567
                 else:
                     value = v
-                cells[_column(ref) if ref else len(cells)] = value
+                column = _column(ref) if ref else len(cells)
+                if column >= MAX_COLUMNS:
+                    raise FileProblem("too_many_columns")
+                cells[column] = value
             table.append([cells.get(i, "") for i in range(max(cells) + 1)] if cells else [])
         return table
     except FileProblem:

@@ -272,6 +272,28 @@ class ChangeLogAdminTests(TestCase):
         self.assertTrue(LogEntry.objects.filter(pk=entry.pk).exists())
 
 
+class FloorPlanAdminTests(TestCase):
+    """An SVG plan reaches the public map as markup, so it may only come in through the panel's cleaner."""
+
+    def test_django_admin_cannot_upload_a_plan(self):
+        from django.contrib.auth.models import User
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from .models import Building, Floor
+
+        floor = Floor.objects.create(building=Building.objects.create(code="T", name="T"), number=9, name="9",
+                                     svg_file="floor-1.svg")
+        login_verified(self.client, User.objects.create_superuser("boss", password=None))
+        url = f"/admin/catalog/floor/{floor.pk}/change/"
+        self.assertNotContains(self.client.get(url), 'name="plan"')
+        evil = SimpleUploadedFile("p.svg", b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
+                                  content_type="image/svg+xml")
+        self.client.post(url, {"building": floor.building_id, "number": 9, "name_uz": "9", "svg_file": "floor-1.svg",
+                               "plan": evil, "zones-TOTAL_FORMS": 0, "zones-INITIAL_FORMS": 0})
+        floor.refresh_from_db()
+        self.assertFalse(floor.plan)
+
+
 class SeedApostropheTests(TestCase):
     """Uzbek Latin uses the letters ʻ (oʻ, gʻ) and ʼ (tutuq belgisi), never the ASCII quote.
     Mixed apostrophes look sloppy next to the UI texts and break exact search matches."""

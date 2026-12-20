@@ -103,18 +103,28 @@ function RecoveryCodes() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  function close() {
+    setConfirm(false);
+    setPassword("");
+    setError("");
+  }
 
   async function renew() {
+    if (!password) return setError(t.form.requiredError);
     setBusy(true);
     try {
-      const out = await api<{ recovery_codes: string[] }>("auth/recovery-codes", { method: "POST" });
+      const out = await api<{ recovery_codes: string[] }>("auth/recovery-codes", { method: "POST", body: { password } });
       setCodes(out.recovery_codes);
       toast("success", a.codesRenewed);
+      close();
     } catch (err) {
-      handleError(err);
+      const errors = withPasswordErrors(handleError(err), err, ["password"], t.passwordErrors);
+      if (errors.password) setError(errors.password);
     }
     setBusy(false);
-    setConfirm(false);
   }
 
   return (
@@ -145,11 +155,11 @@ function RecoveryCodes() {
       )}
       <Modal
         open={confirm}
-        onClose={() => setConfirm(false)}
+        onClose={close}
         title={a.codesConfirmTitle}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirm(false)}>
+            <Button variant="ghost" onClick={close}>
               {t.actions.cancel}
             </Button>
             <Button variant="primary" onClick={renew} loading={busy} loadingLabel={t.actions.saving}>
@@ -159,6 +169,15 @@ function RecoveryCodes() {
         }
       >
         <p>{a.codesConfirmText}</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            renew();
+          }}
+          noValidate
+        >
+          <TextField label={a.oldPassword} hint={a.codesPasswordHint} type="password" autoComplete="current-password" required requiredLabel={t.form.required} value={password} error={error || undefined} onChange={(e) => { setPassword(e.target.value); setError(""); }} maxLength={128} />
+        </form>
       </Modal>
     </section>
   );

@@ -207,10 +207,21 @@ class OtpVerifyView(PanelView):
         return Response({"code": "wrong_code", "detail": "Kod noto'g'ri."}, status=status.HTTP_400_BAD_REQUEST)
 
 
+class RecoveryCodesIn(serializers.Serializer):
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+
 class RecoveryCodesView(PanelView):
-    @extend_schema(request=None, responses=inline_serializer("NewRecoveryCodes", {"recovery_codes": serializers.ListField(child=serializers.CharField())}))
+    """New codes replace a second factor, so they need the password again: an unattended open session is not enough
+    (independent review 2026-12-19)."""
+
+    @extend_schema(request=RecoveryCodesIn, responses=inline_serializer("NewRecoveryCodes", {"recovery_codes": serializers.ListField(child=serializers.CharField())}))
     @transaction.atomic
     def post(self, request):
+        data = RecoveryCodesIn(data=request.data)
+        data.is_valid(raise_exception=True)
+        if not request.user.check_password(data.validated_data["password"]):
+            return Response({"password": ["wrong_old_password"]}, status=status.HTTP_400_BAD_REQUEST)
         codes = new_recovery_codes(request.user)
         record(request.user, AuditEntry.OTP, request.user, changes={"recovery_codes": [None, "renewed"]})
         return Response({"recovery_codes": codes})

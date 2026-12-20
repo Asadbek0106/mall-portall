@@ -18,7 +18,7 @@ describe("store import texts", () => {
     expect(cellErrorText("Bu maydon majburiy.", t)).toBe("Bu maydon majburiy.");
   });
   it("has a text for every backend code", () => {
-    for (const key of ["file_required", "too_large", "bad_type", "empty", "unknown_columns", "slug_column_required", "duplicate_columns", "too_many_rows", "not_utf8", "bad_excel"]) {
+    for (const key of ["file_required", "too_large", "bad_type", "empty", "unknown_columns", "slug_column_required", "duplicate_columns", "too_many_rows", "too_many_columns", "not_utf8", "bad_excel"]) {
       expect(t.fileErrors).toHaveProperty(key);
     }
     for (const key of ["required", "repeated", "unknown", "bad_flag"]) expect(t.cellErrors).toHaveProperty(key);
