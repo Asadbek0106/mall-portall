@@ -407,3 +407,11 @@
 - **Muqobil:** To'liq CSP nonce bilan (Next.js middleware har so'rovga nonce beradi) — kattaroq ish.
 - **Tekshiruv savoli:** Nega admin panelga `frame-ancestors 'none'` qo'ydik-u, ommaviy saytga qo'ymadik?
 - **Holat:** needs review
+
+## 2026-12-21 — Productionda birinchi superadmin va rollar
+- **Faza / stage:** 5
+- **Qaror / vaziyat:** Rollar kodda (`roles.py`), har `migrate` dan keyin o'zi yangilanadi. Birinchi superadmin bir marta `railway ssh` → `createsuperuser`; qolgan xodimlar panel orqali. `migrate` Railway pre-deploy command'da.
+- **Nega:** Kodda turgan ruxsatlar test qilinadi va har deployda bir xil bo'ladi; qo'lda belgilangan ruxsat esdan chiqadi. Parol terminalda teriladi va hech qayerda (env, git, log) qolmaydi.
+- **Muqobil:** `DJANGO_SUPERUSER_PASSWORD` o'zgaruvchisi bilan `createsuperuser --noinput` — parol dashboard'da qoladi; ruxsatlarni `/admin/` da qo'lda berish — keyingi deployda o'chadi.
+- **Tekshiruv savoli:** Nega `railway run python manage.py createsuperuser` serverdagi konteynerda emas, kompyuteringizda ishlaydi va bu nimaga ta'sir qiladi?
+- **Holat:** needs review
