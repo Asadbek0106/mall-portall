@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Uploaded files on a Railway volume, served by Django (developer's decision)
+Why: the developer chose Railway for now and a bigger server later (2026-12-21). A volume needs no new service or package; Django serves `/media/` itself when `SERVE_MEDIA=true` (tested: files under MEDIA_ROOT only, `..` paths refused). Railway facts (docs.railway.com/reference/volumes, guides/volumes, read 2026-12-21): volumes are mounted as root, so an image with a non-root user needs `RAILWAY_RUN_UID=0`; size 0.5 GB on Free/Trial, 5 GB on Hobby; no replicas with a volume and a short downtime on each redeploy; not mounted at build or pre-deploy time.
+Rejected: Cloudflare R2 (another account and two packages, django-storages and boto3; better at scale); keeping files in the container (lost on every redeploy).
+Revisit when: moving to the bigger server, files pass ~0.4 GB, or the redeploy downtime matters (then object storage or a CDN).
+Trade-off accepted: with `RAILWAY_RUN_UID=0` the backend process runs as root on Railway, which undoes the `appuser` hardening of the Dockerfile there.
+
 ## 2026-12-21 — Phase 4 closed with listed leftovers; Phase 5 (deploy) starts (developer's decision)
 Why: the developer asked (2026-12-21) to move to deploy if the remaining gaps do not block it. Checked: none of them stops the site or the panel from running. Stage 14 rest (design critique, contrast, error/empty/long text states), Stage 15 rest (testing-strategy note, component tests), OPEN_QUESTIONS #52 (first staff login) and the M1 user test / screen reader pass stay open in TODOS. Recorded as the developer's override of "finish every stage before the next phase" (AGENTS.md precedence).
 Not blocking but limiting: until file storage is decided (#46), files uploaded in the panel are not served in production (DEBUG=false); demo plans come from frontend/public/maps and still work.

@@ -414,4 +414,12 @@
 - **Nega:** Kodda turgan ruxsatlar test qilinadi va har deployda bir xil bo'ladi; qo'lda belgilangan ruxsat esdan chiqadi. Parol terminalda teriladi va hech qayerda (env, git, log) qolmaydi.
 - **Muqobil:** `DJANGO_SUPERUSER_PASSWORD` o'zgaruvchisi bilan `createsuperuser --noinput` — parol dashboard'da qoladi; ruxsatlarni `/admin/` da qo'lda berish — keyingi deployda o'chadi.
 - **Tekshiruv savoli:** Nega `railway run python manage.py createsuperuser` serverdagi konteynerda emas, kompyuteringizda ishlaydi va bu nimaga ta'sir qiladi?
+- **Holat:** needs review — javob (2026-12-21): "lokalda, faqat mening kompyuterimda". Yarmi to'g'ri: buyruq lokalda ishlaydi, lekin Railway'ning `DATABASE_URL` i bilan, shuning uchun yozuv production bazasiga tushadi; ta'siri — kompyuterda Python/paketlar kerak.
+
+## 2026-12-21 — Fayllar Railway diskida: volume va `RAILWAY_RUN_UID=0`
+- **Faza / stage:** 5
+- **Qaror / vaziyat:** Dasturchi qarori: fayllar hozircha Railway volume'da. Django `/media/` ni o'zi beradi (`SERVE_MEDIA=true`). Railway diski `root` nomidan ulanadi, image esa `appuser` bilan ishlaydi → `RAILWAY_RUN_UID=0`.
+- **Nega:** Yangi servis va paket kerak emas; kichik demo uchun yetarli. Konteyner fayl tizimi har deployda yangidan quriladi, shuning uchun disk alohida bo'lishi shart.
+- **Muqobil:** Cloudflare R2 (S3-mos saqlash) — kattalashganda; serverni ko'chirganda fayllar `/app/media` dan arxiv qilib olinadi.
+- **Tekshiruv savoli:** Volume ulanmagan bo'lsa, panelda yuklangan rasm keyingi deploydan keyin nima bo'ladi va nega?
 - **Holat:** needs review

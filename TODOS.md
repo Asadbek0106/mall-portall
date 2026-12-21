@@ -1,6 +1,6 @@
 ## Now
 Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
-Next: developer decides file storage (#46), creates the Neon/Railway/Vercel accounts and pushes main; then backend deploy and /health.
+Files: Railway volume, served by Django (#46 decided 2026-12-21). Next: developer creates the Neon/Railway/Vercel accounts and pushes main; then backend deploy (docs/DEPLOY.md) and /health.
 
 ## Open
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
