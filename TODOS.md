@@ -1,8 +1,14 @@
 ## Now
 Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
-Files: Railway volume, served by Django (#46 decided 2026-12-21). Next: developer creates the Neon/Railway/Vercel accounts and pushes main; then backend deploy (docs/DEPLOY.md) and /health.
+Backend is live on Railway (2026-12-21, 1.9.0 code, /health 200, empty database); results in docs/DEPLOY.md.
+Next: Railway settings (APP_VERSION, volume, API docs), first superadmin, then frontend and admin on Vercel.
 
 ## Open
+- [ ] Railway: set APP_VERSION=1.9.0 (/health shows "dev")
+- [ ] Railway: volume at /app/media + MEDIA_ROOT, SERVE_MEDIA=true, RAILWAY_RUN_UID=0
+- [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
+- [ ] Railway: first superadmin via railway ssh + createsuperuser, 2FA
+- [ ] Deploy frontend and admin to Vercel (API_URL = backend URL), add admin domain to CSRF_TRUSTED_ORIGINS
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
 - [ ] Developer: screen reader pass with NVDA (Windows) or TalkBack (Android) on the 5 public pages; write what was hard
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready

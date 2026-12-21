@@ -2,8 +2,8 @@
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
 
-- **Jonli havola:**
-- **Hosting:**
+- **Jonli havola:** backend — https://mall-portall-production.up.railway.app (`/health`); sayt va admin panel — hali deploy qilinmagan (Vercel)
+- **Hosting:** backend Railway (dasturchi deploy qildi, 2026-12-21); frontend va admin — Vercel (reja); baza — Neon (qaror 2026-12-15)
 - **Kerakli environment o'zgaruvchilar:** (`.env.example` ga qarang, haqiqiy qiymatlarni yozmang)
 
 ## Qadamlar
@@ -25,6 +25,21 @@
 5. Tekshirish: admin domenida kirish → 2FA ulash → Do'konlar ro'yxati ochiladi; begona `Origin` bilan POST 403 qaytaradi.
 
 **Orqaga qaytarish:** admin loyihasini Vercel'da oldingi deploy'ga "Promote" qiling; backendga tegmaydi. Admin API'ni yopish kerak bo'lsa, `CSRF_TRUSTED_ORIGINS` dan admin domenini olib tashlang (o'qish ishlaydi, yozish to'xtaydi).
+
+## Backend tekshiruvi — 2026-12-21 (tashqaridan, faqat GET so'rovlar)
+| Tekshiruv | Natija |
+|---|---|
+| `GET /health` | 200 `{"status": "ok", "version": "dev"}` — `APP_VERSION` qo'yilmagan |
+| Kod versiyasi | 1.9.0 (sxemada `AdminHomeBanner` bor) |
+| `DEBUG` | o'chiq: 404 oddiy "Not Found" sahifa, HSTS sarlavhasi bor |
+| http → https | 301; HSTS `max-age=3600`, nosniff, `X-Frame-Options: DENY` |
+| HTTP Basic sarlavhasi | e'tiborsiz (200), 1.9.0 tuzatishi ishlaydi |
+| `/static/` (WhiteNoise) | 200 |
+| `/admin/login/` | 200 |
+| `/api/docs/`, `/api/schema/` | 200 hammaga — Railway'da `API_DOCS_PUBLIC=true` qo'yilgan bo'lishi kerak (standart: faqat xodimlar) |
+| Ma'lumot | baza bo'sh: `/api/stores` `[]`, `/api/floors` `[]`, `/api/mall` 404 "not filled in yet"; jadvallar bor (migrate ishlagan) |
+| `/media/` | tekshirib bo'lmadi: fayl hali yo'q |
+Tashqaridan ko'rinmaydi (dashboard/loglarda dasturchi tekshiradi): volume va `SERVE_MEDIA`, pre-deploy `migrate`, superadmin, `NUM_PROXIES` (X-Forwarded-For).
 
 ## Serverda superadmin, rollar va xodimlar (Railway)
 Manbalar: kod (`accounts/roles.py`, `accounts/apps.py`, `adminapi/views.py` UserViewSet, `adminapi/serializers.py`), Railway hujjatlari (docs.railway.com/guides/pre-deploy-command, /guides/cli, /cli/run; 2026-12-21 o'qildi).
