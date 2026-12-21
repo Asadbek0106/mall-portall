@@ -168,3 +168,40 @@ class ApiDatabaseErrorTests(TestCase):
         request = HttpRequest()
         request.path = "/admin/"
         self.assertIsNone(ApiDatabaseErrorMiddleware(lambda r: None).process_exception(request, OperationalError()))
+
+
+class ProductionMediaTests(TestCase):
+    """Uploaded files on the Railway volume (OPEN_QUESTIONS #46): served by Django when SERVE_MEDIA is on, never
+    outside MEDIA_ROOT, and not at all when it is off. urls.py reads the settings at import, so each test reloads it."""
+
+    def load_urls(self, **settings_):
+        import importlib
+        import tempfile
+
+        from django.urls import clear_url_caches
+
+        import config.urls
+
+        self.root = tempfile.mkdtemp()
+        with open(f"{self.root}/plan.svg", "w") as f:
+            f.write("<svg/>")
+        override = override_settings(DEBUG=False, MEDIA_ROOT=self.root, SECURE_SSL_REDIRECT=False, **settings_)
+        override.enable()
+        self.addCleanup(lambda: (override.disable(), clear_url_caches(), importlib.reload(config.urls)))
+        clear_url_caches()
+        importlib.reload(config.urls)
+
+    def test_files_are_served_from_media_root_when_serve_media_is_on(self):
+        self.load_urls(SERVE_MEDIA=True)
+        response = self.client.get("/media/plan.svg")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b"".join(response.streaming_content), b"<svg/>")
+
+    def test_paths_outside_media_root_are_refused(self):
+        self.load_urls(SERVE_MEDIA=True)
+        for path in ("/media/../manage.py", "/media/%2e%2e/config/settings.py", "/media/%2e%2e%2fmanage.py"):
+            self.assertIn(self.client.get(path).status_code, (400, 404), path)  # refused, never the file
+
+    def test_nothing_is_served_when_serve_media_is_off(self):
+        self.load_urls(SERVE_MEDIA=False)
+        self.assertEqual(self.client.get("/media/plan.svg").status_code, 404)

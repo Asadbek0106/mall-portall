@@ -125,6 +125,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # docs/OPEN_QUESTIONS.md #46 (S3-compatible storage). In DEBUG Django serves them itself (config/urls.py).
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media"))
+# Production files live on a Railway volume mounted at MEDIA_ROOT and Django serves them itself (developer's decision
+# 2026-12-21: Railway for now, a bigger server later). Fine for one mall's photos; a CDN or object storage when it grows.
+SERVE_MEDIA = env_bool("SERVE_MEDIA", DEBUG)
 
 # Sessions end after 8 hours without activity (docs/PRD.md §16 A7): every request moves the end forward.
 SESSION_COOKIE_AGE = 8 * 60 * 60

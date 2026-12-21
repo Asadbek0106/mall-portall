@@ -2,7 +2,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny, IsAdminUser
 
@@ -45,6 +46,9 @@ urlpatterns = [
     ),
 ]
 
-# Uploaded files in local development only; production storage: docs/OPEN_QUESTIONS.md #46.
+# Uploaded files: Django's static() helper works only with DEBUG, so production (SERVE_MEDIA=true, files on the
+# Railway volume, OPEN_QUESTIONS #46) adds the same view itself. serve() refuses paths outside MEDIA_ROOT.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif settings.SERVE_MEDIA:
+    urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]
