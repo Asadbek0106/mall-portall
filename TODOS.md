@@ -1,7 +1,6 @@
 ## Now
-Phase 4: 1.8.0 closes the 4 minor gaps: My account page, DEMO label, uz/ru password errors, local mobile Lighthouse (median 85–90).
-1.9.0 (2026-12-20): all review findings fixed except L4 (question #52); panel checked at 375/768 px. Stage 14/15 leftovers listed in Open.
-Before Phase 5 the developer decides: file storage (#46) and hosting/accounts (#15, #19, #20); M1 test and screen reader pass are theirs too.
+Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
+Next: developer decides file storage (#46), creates the Neon/Railway/Vercel accounts and pushes main; then backend deploy and /health.
 
 ## Open
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
@@ -30,11 +29,11 @@ Before Phase 5 the developer decides: file storage (#46) and hosting/accounts (#
 - [ ] Manually check RESEARCH.md section 6 items before Phase 5
 
 ## Phases
-- [ ] 4. Build: stage by stage, VERSION + CHANGELOG + git tag per stage
 - [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Phase 4. Build: stages 1–15 built locally; leftovers listed in Open (developer closed it 2026-12-21) (1.9.0)
 - [x] Independent security review findings fixed: Basic auth, /admin/ SVG plan, shared rate-limit cache, recovery codes need the password, XLSX column bound, Mini App limit, HSTS/HTTPS redirect, security headers (1.9.0)
 - [x] Panel at 375/768 px: no horizontal scroll, all controls named; phone top bar no longer sticky (1.9.0)
 - [x] Admin: My account page (own password, new recovery codes) (1.8.0)

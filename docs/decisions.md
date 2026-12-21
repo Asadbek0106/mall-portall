@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Phase 4 closed with listed leftovers; Phase 5 (deploy) starts (developer's decision)
+Why: the developer asked (2026-12-21) to move to deploy if the remaining gaps do not block it. Checked: none of them stops the site or the panel from running. Stage 14 rest (design critique, contrast, error/empty/long text states), Stage 15 rest (testing-strategy note, component tests), OPEN_QUESTIONS #52 (first staff login) and the M1 user test / screen reader pass stay open in TODOS. Recorded as the developer's override of "finish every stage before the next phase" (AGENTS.md precedence).
+Not blocking but limiting: until file storage is decided (#46), files uploaded in the panel are not served in production (DEBUG=false); demo plans come from frontend/public/maps and still work.
+Rejected: finishing Stage 14/15 first (the developer chose deploy).
+Revisit when: the live demo shows a problem in the panel's states or contrast; before handing the project to the client.
+
 ## 2026-12-20 — Rate-limit counters in a database cache table, no per-username lockout
 Why: with LocMemCache each of the 2 gunicorn workers counted alone (about 20 login tries instead of 10) and a restart reset the count (independent review 2026-12-19). Django's DatabaseCache is shared by all workers, survives restarts and needs no new service; the table comes from a migration (accounts/0002_cache_table.py), so a deploy only runs `migrate`. Traffic is one mall, so one extra query per throttled request is acceptable.
 Rejected: Redis (a new paid or extra service on Railway for a demo); a per-username counter (would let anyone lock a known staff member out with 10 wrong tries; TOTP already stops a guessed password).
