@@ -187,7 +187,7 @@ Dasturchi 2026-12-18 da ikkiga bo'ldi: **13a** — Do'konlar + Moderatsiya + Aks
 - [x] Hisob sahifasi (o'z parolini o'zgartirish, tiklash kodlarini yangilash) — 1.8.0; kodlar parol bilan (1.9.0)
 - [x] Demo ma'lumot belgisi: panelda DEMO (`is_demo`, faqat seed_demo qo'yadi) — 1.8.0; soxta analitika hodisasi qo'shilmadi
 - [x] Kamchiliklar tekshiruvi (2026-12-18) bo'yicha 9 ta tuzatish (dasturchi topshirig'i 2026-12-19): `/admin/` faqat superadmin + 2FA va ijarachi; 1.0.0–1.7.0 relizlari; admin yuklagan rasm, reja, banner, matn saytda; Kategoriyalar sahifasi; sahifa ko'rishlar analitikada; CSV/Excel import (avval tekshiruv); JSON-LD; maxfiylik siyosati uchun joy (matn buyurtmachidan, OPEN_QUESTIONS #51); `admin/README.md` va README skrinshotlari
-- [ ] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi
+- [x] Django `/admin/` ga o'tish (dasturchi qarori 2026-12-18): kontent-menejer va analitikning `/admin/` ga kirishi ularning sahifalari tayyor bo'lgach yopiladi; superadmin uchun `/admin/` 2FA bilan (django-otp `OTPAdminSite`) — 2FA ni ulash sahifasi (`/login/setup`) tayyor bo'lgach. Ijarachi kabineti Mini App tayyor bo'lgach yopiladi — bajarildi 1.10.0 (2026-12-22): kabinet Mini App'da, `/admin/` faqat superadmin
 
 ## Stage 14 — Admin: tekshirish va sayqal (4-bosqich) · 1.9.0
 Eslatma: 1.8.0 versiyasi 2026-12-19 dagi 4 kamchilik tuzatishiga berildi, shuning uchun bu stage 1.9.0.

@@ -447,3 +447,11 @@
 - **Muqobil:** Versiyani `VERSION` faylidan o'qish — unda raqam doim kod bilan birga o'zgaradi.
 - **Tekshiruv savoli:** `/health` "1.9.1" desa ham, serverda eski kod turishi qanday mumkin?
 - **Holat:** needs review
+
+## 2026-12-22 — Mini App'da parolsiz kirish: `initData` imzosi
+- **Faza / stage:** 5 / 1.10.0
+- **Qaror / vaziyat:** Ijarachi kabineti Mini App'ga ko'chdi. Login va parol yo'q: har so'rovda Telegram imzolagan `initData` yuboriladi, Django imzoni bot tokeni bilan tekshiradi, keyin Telegram ID do'konga bog'langanini qaraydi.
+- **Nega:** Telegram odamni allaqachon tanigan. Imzoni faqat bot tokenini bilgan tomon yasay oladi, shuning uchun brauzerdagi odam ID ni o'zgartirsa, imzo mos kelmaydi. Parol bo'lmasa, uni o'g'irlab ham, unutib ham bo'lmaydi.
+- **Muqobil:** Login + parol (yana bitta sir) yoki `initData` ni o'z tokenimizga almashtirish (tokenni saqlash va bekor qilish kerak). Bizda ijarachi uzilsa, keyingi so'rovdayoq kirish yopiladi.
+- **Tekshiruv savoli:** Ijarachi brauzerda so'rovdagi Telegram ID ni boshqa ijarachinikiga almashtirsa, nima bo'ladi va nega?
+- **Holat:** needs review

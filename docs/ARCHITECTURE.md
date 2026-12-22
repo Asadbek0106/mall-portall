@@ -97,12 +97,12 @@ Qoidalar:
 | Superadmin | `User.is_superuser` | Hammasi, foydalanuvchilar, rollar |
 | Kontent-menejer | guruh | catalog, promotions, mallinfo, tasdiqlash (`bot.Submission`), ijarachi kodlari, jurnal (faqat ko'rish) |
 | Analitik | guruh | `analytics.Report` (Hisobotlar sahifasi) |
-| Ijarachi | guruh + `accounts.TenantAccount(user, store)` | proxy modellar `MyStore`, `MyProduct`, `MyPromotion`, `MyRequest`: faqat o'z do'koni |
+| Ijarachi | `bot.BotUser.tenant_store` (bir martalik kod bilan) | Mini App kabineti va bot: faqat o'z do'koni. Django akkaunti yo'q; eski `TenantAccount` loginlari hech narsa ochmaydi (1.10.0) |
 | Tashrif buyuruvchi | akkaunt yo'q | ochiq sayt va API |
 
 ```mermaid
 flowchart LR
-  T[Ijarachi: admin kabineti yoki bot] -->|Submission pending| S[(bot.Submission)]
+  T[Ijarachi: Mini App kabineti yoki bot] -->|Submission pending| S[(bot.Submission)]
   T -->|narx: darhol, APPLIED| P[(Product)]
   S -->|Kontent-menejer: Tasdiqlash| R[review.approve]
   R --> P & PR[(Promotion)] & ST[(Store kontaktlari)]
@@ -110,6 +110,29 @@ flowchart LR
   BOT[Bot qidiruv/kartochka] --> D
   D --> REP[Hisobotlar: kun/hafta/oy]
 ```
+
+#### 3.1.1 Mini App ichidagi ijarachi kabineti (1.10.0)
+
+```mermaid
+sequenceDiagram
+  participant M as Mini App (/uz/cabinet)
+  participant N as Next.js /api/cabinet/*
+  participant D as Django /api/telegram/cabinet/*
+  M->>N: so'rov + X-Telegram-Init-Data (Telegram imzolagan)
+  N->>D: faqat ruxsat etilgan yo'llar, 60/min bitta tashrifchiga
+  D->>D: HMAC imzo + 24 soat → Telegram ID → BotUser.tenant_store
+  D-->>M: 401 imzo yo'q/eski · 403 bog'lanmagan · 200 faqat o'z do'koni
+```
+
+| Yo'l (`/api/telegram/cabinet` dan keyin) | Nima |
+|---|---|
+| `GET` (bo'sh) | do'kon kontaktlari, mahsulotlar, aksiyalar |
+| `PATCH /store` | kontaktlar → tasdiq |
+| `POST /products`, `PATCH /products/{id}` | yangi mahsulot → tasdiq; narx darhol, mavjudlik → tasdiq |
+| `POST /promotions`, `PATCH /promotions/{id}` | yangi aksiya va tahrir → tasdiq |
+| `GET /requests?page=N` | yuborilganlar tarixi, 20 tadan |
+
+Parol, cookie va token yo'q. Chegaralar: imzosi to'g'ri so'rovlar bitta Telegram ID ga 60/min; imzosizlari bitta manzilga 600/min (alohida hisob); tasdiq kutayotgan so'rov do'konga 50 tagacha. Javoblar `no-store`. Menyudagi "Kabinet" havolasi faqat qulaylik; ruxsatni har so'rovda Django tekshiradi.
 
 ### 3.2 Xodimlar admin paneli `admin/` (reja, 2026-12-18; Stage 10–15)
 
@@ -123,14 +146,14 @@ flowchart LR
   A -->|rewrite /api/admin/* — o'sha origin, cookie o'tadi| D[Django + DRF<br/>backend/]
   D --> DB[(PostgreSQL)]
   D --> F[(Fayllar: lokal volume / S3-mos saqlash)]
-  T[Ijarachi: Telegram bot] -->|Submission| D
+  T[Ijarachi: bot va Mini App kabineti] -->|Submission| D
   W[Ommaviy sayt frontend/] -->|GET /api/*| D
   W -->|reja SVG, rasmlar URL| F
 ```
 
 - Brauzer faqat `admin/` manzilini ko'radi. Next.js `rewrites` `/api/admin/*` ni Django ga uzatadi, shuning uchun Django ning `sessionid` (httpOnly) va `csrftoken` cookie'lari birinchi tomon cookie'si; CORS va localStorage'dagi token yo'q (topshiriq talabi).
 - Ruxsat faqat Django da tekshiriladi (topshiriq). `admin/` `GET /api/admin/me` dagi ruxsatlar bo'yicha faqat menyu va tugmalarni yashiradi.
-- Ijarachi panelga kirmaydi (topshiriq): API `is_staff` va Ijarachi guruhida emasligini talab qiladi. Django admin'dagi ijarachi kabineti taqdiri — OPEN_QUESTIONS #44.
+- Ijarachi panelga kirmaydi (topshiriq): API `is_staff` va Ijarachi guruhida emasligini talab qiladi. Uning joyi — Mini App kabineti (3.1.1).
 
 **Kirish oqimi (login + parol + TOTP)**
 

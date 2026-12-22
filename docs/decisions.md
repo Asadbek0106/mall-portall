@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — The tenant cabinet lives in the Telegram Mini App; /admin/ is superadmin-only (developer's decision)
+Why: the developer asked for the move, which completes the plan of 2026-12-18 (OPEN_QUESTIONS #44, #45). The tenant is identified by Telegram's signed launch data plus the store link made with the one-time bot code, so there is no password to choose, send, steal or reset. The signature is checked on every request, nothing is kept in a cookie, and unlinking the account in the staff panel closes the cabinet on the next call. The rules did not change: own store only, changes wait for approval, only a price applies at once, no rename or delete. The bot's own tenant dialogs stay as they are. Supersedes "tenant with a password until the Mini App" (2026-12-19), "tenant cabinet inside the Django admin" (2026-12-18) and "a tenant cabinet in the Mini App (developer: not now)" (2026-12-17).
+Rejected: login and password inside the Mini App (a second credential for a person Telegram already identifies); exchanging the signed data for our own session token (another secret to store and revoke; the per-request check costs one HMAC and one query); deleting the old tenant logins (real rows in the production database: they stay, read-only, and their group keeps them out of the staff panel).
+Revisit when: tenants need to work outside Telegram, one person must manage several stores, or the 24-hour limit of the launch data is too long for the stakeholder.
+
 ## 2026-12-22 — One mall stays; no mall foreign key for now (developer's decision)
 Why: the developer first asked for stores linked to a mall by a foreign key (so a second mall is easy to add), then withdrew it the same day: little time, the client asked for an MVP, and the one-mall design is enough for it. No code was changed. MallInfo stays a single row; stores belong to the mall through zone → floor → building.
 Rejected: multi-mall now. Options discussed (not built): MallInfo becomes the mall model with Store.mall and Building.mall foreign keys; one public site deployment per mall (MALL_SLUG); staff bound to one mall, superadmin switches malls in the panel's top bar.

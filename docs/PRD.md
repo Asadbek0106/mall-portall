@@ -68,7 +68,7 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 | Xaridor | Markazga kelgan yoki kelmoqchi, asosan telefonda, ro'yxatdan o'tmaydi | Do'kon, qavat, aksiyani tez topish; do'kon bilan bog'lanish | Ha |
 | Superadmin | Markaz IT/rahbar xodimi | Hamma narsa, rollar, foydalanuvchilar (dasturchi jadvali 2026-12-18) | Ha (1.3.0) |
 | Kontent-menejer | Markaz marketing xodimi | Do'kon, aksiya, kontentni kiritish; ijarachi o'zgarishlarini tasdiqlash; rollarsiz | Ha (1.3.0) |
-| Do'kon (ijarachi) | Do'kon egasi yoki menejeri | Faqat o'z do'koni: kontakt, tovar, narx, aksiya (admin kabineti va bot) | Ha (1.3.0) |
+| Do'kon (ijarachi) | Do'kon egasi yoki menejeri | Faqat o'z do'koni: kontakt, tovar, narx, aksiya (Mini App kabineti va bot) | Ha (1.3.0; Mini App 1.10.0) |
 | Rahbariyat | Direktor | Zamonaviy ko'rinish; keyin hisobotlar | Faqat natijani ko'radi |
 | Analitik | Hisobot ko'ruvchi | Faqat hisobotlarni ko'radi: kun/hafta/oy (TZ) | Ha (1.4.0) |
 
@@ -105,7 +105,7 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 | F14 | SEO asoslari: meta-teglar, sitemap, alohida URL har do'kon uchun | Should | TZ | — |
 | F15 | Foto galereya va dron video bo'limi | Could | O2, TZ | (Q2) |
 | F16 | Tovarlar katalogi: tovar, narx; narxni do'kon o'zi belgilaydi, yangi tovarni admin tasdiqlaydi | Later | O1, O2, DEV | U8, U9 |
-| F17 | Ijarachi kabineti (do'kon faqat o'z ma'lumotini o'zgartiradi) — admin panel ichida, rollar bilan | Must (dasturchi 2026-12-18) | O2, TZ 5 | U9 |
+| F17 | Ijarachi kabineti (do'kon faqat o'z ma'lumotini o'zgartiradi) — Telegram Mini App ichida, parolsiz (1.10.0 gacha admin ichida edi) | Must (dasturchi 2026-12-18, 2026-12-22) | O2, TZ 5 | U9 |
 | F18 | Telegram bot (qidiruv, aksiya, xarita, aloqa, til) va Mini App | Must (bot va Mini App xaridor qismi, 2026-12-17 dasturchi qarori; TZ 3, 4, 6) | O2, TZ | U8, U9 |
 | F19 | Analitika va KPI hisobotlari (qidiruv, kartochka, aloqa, aksiya; kun/hafta/oy) | Must (dasturchi 2026-12-18) | TZ 3, 8 | — |
 | F20 | 3D do'kon tanlash konsepti (sintetik demo, `/3d`): majmua → bino → qavat → do'kon, ro'yxat fallback bilan. **Taklif**, buyurtmachi talabi emas | Could | DEV | U3, U4 |
@@ -232,7 +232,7 @@ Har kuni ishlatiladi (topshiriq: "kun bo'yi"): eng ko'p takrorlanadigan ishlar �
 | # | Taxmin | Nega |
 |---|---|---|
 | A1 | 2FA panelga kiradigan hamma xodim uchun majburiy (OPEN_QUESTIONS #47) | TZ 7 "adminlar uchun 2FA"; rollar ichida ajratilmagan |
-| A2 | Ijarachi panelga kira olmaydi. **Hal qilindi 2026-12-18 (dasturchi, #44/#45):** ijarachi Telegram Mini App'ga o'tadi; Django admin'dagi kabineti Mini App tayyor bo'lguncha qoladi; Django `/admin/` oxirida faqat superadmin uchun (2FA bilan) | Dasturchi javobi |
+| A2 | Ijarachi panelga kira olmaydi. **Hal qilindi 2026-12-18 (dasturchi, #44/#45):** ijarachi Telegram Mini App'ga o'tadi; Django `/admin/` faqat superadmin uchun (2FA bilan). Bajarildi: 1.10.0 | Dasturchi javobi |
 | A3 | Dashboard kartalari rolga qarab: analitik — ko'rsatkichlar; kontent-menejer — moderatsiya kutayotganlar va faol aksiyalar (qidiruv/bosish raqamlarisiz) | Rollar jadvali: kontent-menejer hisobot ko'rmaydi |
 | A4 | Audit jurnalini superadmin va kontent-menejer ko'radi (kontent-menejerda bugun `view_logentry` bor); analitik ko'rmaydi (#42) | Rollar jadvali |
 | A5 | Auditda IP manzil saqlanmaydi | Shaxsiy ma'lumotni kam saqlash; buyurtmachi xohlasa qo'shiladi (OPEN_QUESTIONS #50) |

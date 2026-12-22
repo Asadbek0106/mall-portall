@@ -17,6 +17,23 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — Tenant cabinet moves to the Telegram Mini App (1.10.0)
+Source: developer, 2026-12-22 ("move the tenant cabinet out of the admin panel into the Mini App")
+
+### Added
+- Tenant cabinet in the Mini App (uz/ru): own store contacts, products, promotions and the list of sent requests with their status and the reason of a refusal. It opens from "Kabinet" in the Mini App menu or the "Kabinetni ochish" button in the bot's tenant menu.
+- The cabinet has no login or password: Telegram's signed data is checked on every call, and the account must be linked to a store with the one-time code.
+### Changed
+- Django /admin/ opens only for a superadmin with a two-factor code. An old tenant login gets a message that the cabinet moved to the Mini App.
+- Tenant pages are not counted as site visits in the analytics.
+### Fixed
+- Unlinking a tenant can no longer be undone by a bot message being handled at the same moment.
+- Damaged Telegram data gets a refusal instead of a server error; promotion days must be between 2000 and 2100.
+- Deleting a store also takes the staff flag from its old tenant login.
+- When a tenant clears a promotion's conditions, approving the change now clears them (before, it was silently ignored).
+### Removed
+- The tenant cabinet inside Django /admin/ (Mening doʻkonim, Mahsulotlarim, Aksiyalarim, Soʻrovlarim) and creating tenant logins there. Existing tenant logins stay in the database, read-only.
+
 ## 2026-12-22 — Image uploads in the staff panel over the Vercel proxy (1.9.1)
 Source: developer, 2026-12-22 ("admin parelda aksiyada baner uchun rasm yuklasa ham bolmayabdi")
 

@@ -1,10 +1,11 @@
 ## Now
-Phase 5 (Ship): live on www/admin/api.mallportal.uz (Vercel + Railway + Neon); bot @mall_portal_bot and Mini App work on Desktop and Android.
-1.9.1: panel image uploads limited to 4 MB (Vercel proxy drops ~4.4 MB). Not live yet: main is not pushed. Phone access works again, cause not confirmed.
-Next: push main and check the live panel, volume check with one upload, iOS test, API docs decision.
+Phase 5 (Ship): live on www/admin/api.mallportal.uz (Vercel + Railway + Neon) with 1.9.1; bot @mall_portal_bot and Mini App work.
+1.10.0 is ready locally, not pushed: the tenant cabinet moved from Django /admin/ to the Mini App (no password), /admin/ is superadmin-only.
+Next: push 1.10.0, link a tenant with a code and try the cabinet in real Telegram; volume check, iOS test, API docs decision.
 
 ## Open
-- [ ] Push main: only the v1.9.1 tag is on GitHub, the live panel still runs the old code ("5 MB" hint, checked 2026-12-22 15:27)
+- [ ] Push 1.10.0 (main and tag), set Railway APP_VERSION=1.10.0, then try the tenant cabinet in real Telegram with a code from the panel
+- [ ] Before the push: check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
 - [ ] Railway: check the volume — upload a photo in the panel, redeploy, the photo is still there
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
@@ -17,7 +18,7 @@ Next: push main and check the live panel, volume check with one upload, iOS test
 - [ ] Deploy blocker: hosting accounts and choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
 - [ ] After deploy: check X-Forwarded-For / REMOTE_ADDR on Railway and set NUM_PROXIES so the login limit sees the visitor, not Vercel (docs/DEPLOY.md step 4)
 - [ ] After deploy: raise HSTS_SECONDS to 31536000 once the live site works over https
-- [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52); tenants log in to /admin/ with a password only (#40, #47)
+- [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52)
 - [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
 - [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
 - [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
@@ -38,6 +39,8 @@ Next: push main and check the live panel, volume check with one upload, iOS test
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Tenant cabinet in the Mini App; Django /admin/ is superadmin-only (1.10.0)
+- [x] Main pushed; the live panel shows "4 MB gacha" (2026-12-22) (1.9.1)
 - [x] Site and staff panel open on the phone again (developer, 2026-12-22); no code or DNS change of ours fixed it, cause not confirmed (docs/DEPLOY.md)
 - [x] Railway APP_VERSION set: /health shows 1.9.1 (2026-12-22)
 - [x] Panel image uploads: 4 MB limit below the Vercel proxy limit, clear message before sending (1.9.1)
