@@ -7,7 +7,72 @@
 - **Kerakli environment o'zgaruvchilar:** (`.env.example` ga qarang, haqiqiy qiymatlarni yozmang)
 
 ## Qadamlar
-1.
+Noldan ishga tushirish, shu tartibda. Tartib muhim: backendga baza kerak, sayt va panelga backend manzili kerak. Kerakli hisoblar: GitHub, Neon, Railway, Vercel, domen, Telegram (@BotFather). Maxfiy qiymatlar faqat dashboardlarga yoziladi, faylga ham, chatga ham emas.
+
+**1. Baza (Neon).** Yangi loyiha yarating, ulanish satrini (`postgres://...`) oling. U faqat Railway'dagi `DATABASE_URL` ga yoziladi.
+
+**2. Backend (Railway).** GitHub repodan servis yarating.
+- Settings → Root Directory: `backend`. Railway shu papkadagi `Dockerfile` ning oxirgi bosqichini (`prod`) yig'adi.
+- Pre-deploy command: `python manage.py migrate`. Jadvallar va rollar shu yerda yaratiladi; xato bersa deploy to'xtaydi.
+- Volume ulang, mount path aynan `/app/media`. Busiz yuklangan rasmlar har deployda o'chadi.
+- O'zgaruvchilar:
+
+| Nomi | Qiymati |
+|---|---|
+| `SECRET_KEY` | tasodifiy uzun satr (buyrug'i `.env.example` da) |
+| `DATABASE_URL` | Neon ulanish satri |
+| `ALLOWED_HOSTS` | `api.<domen>`; Railway healthcheck yoqilsa, `healthcheck.railway.app` ham |
+| `CSRF_TRUSTED_ORIGINS` | `https://api.<domen>,https://admin.<domen>` |
+| `SITE_URL` | `https://www.<domen>` |
+| `FRONTEND_REVALIDATE_URL` | `https://www.<domen>/api/revalidate` |
+| `REVALIDATE_SECRET` | tasodifiy satr, saytdagi (Vercel) bilan bir xil |
+| `MEDIA_ROOT`, `SERVE_MEDIA`, `RAILWAY_RUN_UID` | `/app/media`, `true`, `0` |
+| `NUM_PROXIES` | pastdagi "Admin panel" 4-bandiga qarang |
+| `APP_VERSION` | `VERSION` faylidagi raqam, har relizda yangilanadi |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | bot yoqilganda (6-qadam) |
+| `HSTS_SECONDS`, `API_DOCS_PUBLIC` | ixtiyoriy; standart 3600 va yopiq |
+
+- `DEBUG` ni qo'ymang: standart qiymati `false`.
+- Domen: `api.<domen>`. Tekshirish: `https://api.<domen>/health` → `{"status": "ok", ...}`.
+
+**3. Sayt (Vercel, 1-loyiha).** Repo, Root Directory: `frontend`. O'zgaruvchilar: `API_URL=https://api.<domen>`, `SITE_URL=https://www.<domen>`, `REVALIDATE_SECRET` (backenddagi bilan bir xil). Domen: `www.<domen>`, `<domen>` esa unga yo'naltiriladi. Hech biriga `NEXT_PUBLIC_` qo'shmang: bunday qiymat brauzerga chiqadi.
+
+**4. Panel (Vercel, 2-loyiha).** Xuddi shu repo, Root Directory: `admin`. O'zgaruvchi: `API_URL=https://api.<domen>`. Domen: `admin.<domen>`.
+
+**5. Birinchi superadmin.** Pastdagi "Serverda superadmin, rollar va xodimlar" bo'limi. Bo'sh bazaga namuna ma'lumot kerak bo'lsa: `railway ssh` → `python manage.py seed_demo` (faqat demo uchun, haqiqiy markazda ishlatmang).
+
+**6. Telegram bot va Mini App.** Pastdagi "Telegram Mini App — productionda yoqish" bo'limi.
+
+**7. Test yiqilsa deploy ketmasin.** Pastdagi "CI" bo'limi.
+
+**8. Yakuniy tekshiruv:** `/health` versiyasi to'g'ri → sayt uz/ru ochiladi → panelga 2FA bilan kirish → aksiya qo'shilsa saytda chiqadi → rasm yuklab, Redeploy qilinsa, rasm qoladi → botga `/start`.
+
+## CI: test yiqilsa deploy ketmasin
+`.github/workflows/ci.yml` har `main` push'ida va har pull request'da ishlaydi: backend testlari (haqiqiy PostgreSQL 17 bilan) va migratsiya tekshiruvi, sayt va panelning tip tekshiruvi va testlari, hujjat formati. Faylning o'zi deployni **to'xtatmaydi**, buni ikki joyda bir marta yoqish kerak (birinchi CI ishga tushgandan keyin):
+1. **Railway** → backend servisi → Settings → **Wait for CI** ni yoqing. Workflow xato bersa, deploy o'tkazib yuboriladi (docs.railway.com/guides/github-autodeploys, 2026-12-22).
+2. **Vercel** → ikkala loyihada: Project Settings → Build and Deployment → **Deployment Checks** → Add Checks → GitHub Checks → `backend`, `next (frontend)`, `next (admin)`. Tekshiruv o'tmaguncha yangi versiya domenga ulanmaydi (vercel.com/docs/deployment-checks, 2026-12-22). Hujjatda qaysi tarifda borligi yozilmagan: bo'lim ko'rinmasa, shu yerga yozib qo'ying.
+
+Narx: private repo uchun GitHub Free oyiga $12 lik hisoblash vaqti beradi, public repo uchun bepul (docs.github.com, 2026-12-22).
+
+## Orqaga qaytarish (rollback)
+Belgi: deploydan keyin `/health` 200 emas, sayt yoki panel ochilmaydi, yoki asosiy ish (qidiruv, kirish, ariza) buzilgan. **Avval orqaga qayting, sababni keyin qidiring.**
+
+| Qism | Qanday |
+|---|---|
+| Backend (Railway) | Deployments → oxirgi ishlagan deploy → ⋮ → **Rollback**. Image ham, o'zgaruvchilar ham o'sha paytdagisiga qaytadi, ya'ni `APP_VERSION` ham. Tarifning saqlash muddatidan eski deployga qaytib bo'lmaydi |
+| Sayt va panel (Vercel, har biri alohida) | Loyiha → Production Deployment → **Instant Rollback**. Hobby tarifida faqat bitta oldingi deployga. Environment o'zgaruvchilari qaytmaydi |
+| Bot | `railway ssh` → `python manage.py set_bot_webhook --delete`: bot to'xtaydi, sayt ishlayveradi |
+| Ma'lumot (Neon) | Backup & Restore → Restore from history. Free tarifda faqat oxirgi 6 soat. **Butun bazani** o'sha vaqtga qaytaradi: undan keyingi arizalar va tahrirlar joriy bazadan yo'qoladi, Neon eski holatni `..._old_...` branch'ida saqlaydi |
+| Rasmlar (Railway volume) | Servis → Backups → Restore. Zaxira oldindan yoqilgan bo'lishi kerak |
+
+Bilish shart:
+- **Tartib.** Yangi versiya yangi API manzili qo'shgan bo'lsa, avval sayt/panelni, keyin backendni qaytaring.
+- **Vercel rollback'dan keyin yangi push domenga chiqmaydi**: avtomatik ulash o'chadi. Tuzatilgan versiya tayyor bo'lgach, Production Deployment → Manage dan rollback'ni bekor qiling yoki yangi deployni Promote qiling.
+- **Migratsiyani qaytarmang.** Kod rollback'i bazaga tegmaydi. Hozirgacha 1.11.0 → 1.13.0 orasidagi yagona migratsiya (`bot.0004_news_seen`) faqat yangi jadval qo'shadi, eski kod uni sezmaydi. `migrate bot zero` kabi buyruq **hamma ijarachi va arizalarni o'chiradi**, productionda ishlatmang.
+- **Git'da ham qaytaring:** `git revert <commit>` va push. Aks holda keyingi push buzuq kodni yana olib chiqadi.
+- **Tekshirish:** `/health` versiyasi, sayt uz/ru, panelga kirish, botga `/start`.
+
+Manbalar (2026-12-22 o'qildi): docs.railway.com/guides/deployment-actions, docs.railway.com/reference/backups, vercel.com/docs/instant-rollback, neon.com/docs/postgres/backup-restore/history-window. Production'da rollback **sinab ko'rilmagan**.
 
 ## Admin panel (Stage 12–13; deploy qilinganda)
 1. Admin ilovasi (`admin/`) alohida Next.js loyiha sifatida deploy qilinadi (masalan, ikkinchi Vercel loyihasi, root: `admin/`). Unda faqat `API_URL=https://<backend domeni>` (NEXT_PUBLIC_ siz) kerak: `/api/admin/*` va `/media/*` shu manzilga proxy qilinadi.
@@ -106,5 +171,5 @@ Takrorlansa: xato ekranini suratga oling (`DNS_PROBE_...` = DNS, `ERR_CONNECTION
 3. `python manage.py set_bot_webhook https://<backend domeni>` — webhook, buyruqlar menyusi va Mini App menyu tugmasi ("📱 Mini App" → `SITE_URL/uz`) o'rnatiladi.
 4. Tekshirish: botga `/start` yozing; Railway loglarida xato yo'qligini ko'ring.
 
-**Orqaga qaytarish (rollback):** `python manage.py set_bot_webhook --delete` botni to'xtatadi (sayt ishlayveradi); yoki `TELEGRAM_BOT_TOKEN` ni bo'shating (webhook 404 qaytaradi). Kodni oldingi versiyaga qaytarganda migratsiyalarni ham qaytaring: `python manage.py migrate bot zero` va `python manage.py migrate catalog 0002`.
+**Orqaga qaytarish (rollback):** `python manage.py set_bot_webhook --delete` botni to'xtatadi (sayt ishlayveradi); yoki `TELEGRAM_BOT_TOKEN` ni bo'shating (webhook 404 qaytaradi). Migratsiyalarni qaytarmang: `migrate bot zero` hamma ijarachi va arizalarni o'chiradi (yuqoridagi "Orqaga qaytarish").
 5. Mini App: Telegramda xabar maydoni chapidagi "📱 Mini App" tugmasini bosing — sayt Telegram ichida ochilishi, Orqaga tugmasi ishlashi va til botdagidek bo'lishi kerak. Frontend (Vercel) da `API_URL` bo'lishi kifoya (`/api/miniapp` uni ishlatadi).
