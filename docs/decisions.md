@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — One mall stays; no mall foreign key for now (developer's decision)
+Why: the developer first asked for stores linked to a mall by a foreign key (so a second mall is easy to add), then withdrew it the same day: little time, the client asked for an MVP, and the one-mall design is enough for it. No code was changed. MallInfo stays a single row; stores belong to the mall through zone → floor → building.
+Rejected: multi-mall now. Options discussed (not built): MallInfo becomes the mall model with Store.mall and Building.mall foreign keys; one public site deployment per mall (MALL_SLUG); staff bound to one mall, superadmin switches malls in the panel's top bar.
+Revisit when: the client asks for a second mall.
+
 ## 2026-12-21 — Uploaded files on a Railway volume, served by Django (developer's decision)
 Why: the developer chose Railway for now and a bigger server later (2026-12-21). A volume needs no new service or package; Django serves `/media/` itself when `SERVE_MEDIA=true` (tested: files under MEDIA_ROOT only, `..` paths refused). Railway facts (docs.railway.com/reference/volumes, guides/volumes, read 2026-12-21): volumes are mounted as root, so an image with a non-root user needs `RAILWAY_RUN_UID=0`; size 0.5 GB on Free/Trial, 5 GB on Hobby; no replicas with a volume and a short downtime on each redeploy; not mounted at build or pre-deploy time.
 Rejected: Cloudflare R2 (another account and two packages, django-storages and boto3; better at scale); keeping files in the container (lost on every redeploy).
