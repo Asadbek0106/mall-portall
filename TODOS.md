@@ -1,9 +1,10 @@
 ## Now
-Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
-Live: www.mallportal.uz, admin.mallportal.uz, api.mallportal.uz; bot @mall_portal_bot and Mini App work on Desktop and Android; superadmin created (2026-12-22).
-Next: redeploy for APP_VERSION, volume check with one upload, iOS test, API docs decision.
+Phase 5 (Ship): live on www/admin/api.mallportal.uz (Vercel + Railway + Neon); bot @mall_portal_bot and Mini App work on Desktop and Android.
+1.9.1: panel image uploads limited to 4 MB (Vercel proxy drops ~4.4 MB). Phone access problem waits for the error screenshot.
+Next: deploy 1.9.1, redeploy for APP_VERSION, volume check with one upload, iOS test, API docs decision.
 
 ## Open
+- [ ] Phone: site and staff panel do not open in the phone browser (developer, 2026-12-22); server side answers 200 to a mobile browser and DNS is correct — need the phone's error screen and browser name
 - [ ] Railway: redeploy so APP_VERSION takes effect (/health still shows "dev" on 2026-12-22)
 - [ ] Railway: check the volume — upload a photo in the panel, redeploy, the photo is still there
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
@@ -38,6 +39,7 @@ Next: redeploy for APP_VERSION, volume check with one upload, iOS test, API docs
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Panel image uploads: 4 MB limit below the Vercel proxy limit, clear message before sending (1.9.1)
 - [x] Railway: APP_VERSION, MEDIA_ROOT, SERVE_MEDIA, RAILWAY_RUN_UID set; first superadmin created (developer, 2026-12-22)
 - [x] Mini App checked on Android (developer screenshots, 2026-12-22)
 - [x] Telegram bot and Mini App live (@mall_portal_bot): webhook set, SITE_URL www on Railway and Vercel (2026-12-22)

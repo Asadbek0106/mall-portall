@@ -17,6 +17,15 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — Image uploads in the staff panel over the Vercel proxy (1.9.1)
+Source: developer, 2026-12-22 ("admin parelda aksiyada baner uchun rasm yuklasa ham bolmayabdi")
+
+### Fixed
+- Photos from about 4.4 MB failed with a general "server error" in the live staff panel: the Vercel proxy drops such uploads before they reach the backend. The limit is now 4 MB, and the panel says at once that the photo is too big, without sending it (promotion banner, home banner, store photos).
+
+### Changed
+- Upload hints in the panel say "up to 4 MB" (was 5 MB).
+
 ## 2026-12-20 — Security fixes from the independent review, phone layout of the panel (1.9.0)
 Source: developer, 2026-12-20 ("4 faza yakuni uchun loyhani toliq tekshirib chiqqat barcha kamchiliklarni to'girla")
 

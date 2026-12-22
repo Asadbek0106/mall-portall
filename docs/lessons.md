@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-22 — Uploads of 4.4 MB and more failed only in production: the panel's Vercel proxy dropped them with a 502 before Django, while the server and the hint allowed 5 MB, and the panel showed a general "server error" → Rule: every upload limit must be below the smallest limit on the way (proxy, host, server), checked once on the live URL with growing sizes; the browser checks it before sending.
 - 2026-12-20 — A first test for the shared rate-limit cache would have passed with the old LocMemCache too (in one process LocMem instances share data) → Rule: before trusting a new test, ask what it would show with the old code; test the property (the counter is a row in the database), not a proxy for it.
 - 2026-12-20 — The admin top bar wrapped to 4 rows (187 px, 23% of a 375 px screen) and stayed sticky after the DEMO badge was added → Rule: after adding anything to a sticky bar, measure its height at 375 and 768 px.
 - 2026-12-19 — DRF's default authentication (Session + Basic) stayed on the public views, so passwords could be guessed with a Basic header and AnonRateThrottle never counted it (140 wrong tries/min, no 429) → Rule: set DEFAULT_AUTHENTICATION_CLASSES explicitly; every login path, including ones a framework adds, must be rate limited and tested.

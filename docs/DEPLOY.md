@@ -81,6 +81,9 @@ Qadamlar:
 - Tashqaridan: `/health` hali `"version": "dev"` — o'zgaruvchi qo'shilgandan keyin servis qayta deploy qilinmagan bo'lishi mumkin (Railway o'zgaruvchini yangi deployda o'qiydi). Redeploydan keyin qayta tekshiring.
 - Volume: o'zgaruvchilar bor, lekin volume ulanganini tashqaridan tekshirib bo'lmadi — bazada hali `/media/` fayl yo'q (`/api/stores`, `/api/floors`, `/api/banners`). Tekshirish: panelda rasm yuklash → saytda ko'rinadi → Redeploy → hali ko'rinadi.
 
+## Fayl yuklash hajmi (2026-12-22)
+Panel orqali yuklangan fayl brauzer → Vercel (admin) → Railway → Django yo'lidan o'tadi. O'lchov (login qilmasdan, `admin.mallportal.uz/api/admin/promotions/1/banner`, bazaga yozilmaydi): 3000 KB → Django 403; 4400 KB va 4700 KB → Vercel `502 ROUTER_EXTERNAL_TARGET_CONNECTION_ERROR`; to'g'ridan-to'g'ri `api.mallportal.uz` ga 4700 KB → Django 403. Ya'ni chegara Vercel'da. Shuning uchun rasm chegarasi 4 MB (`backend/adminapi/uploads.py`, `admin/lib/uploads.ts`). SVG reja (1 MB) va XLSX import (2 MB) bundan kichik.
+
 ## Telegram bot (Stage 6; deploy qilinganda)
 1. Railway (backend) da `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (tasodifiy satr) va `SITE_URL=https://<sayt domeni>` ni qo'ying.
 2. `python manage.py migrate` (bot jadvallari: `catalog.0003_product`, `bot.0001_initial`).

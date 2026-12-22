@@ -431,3 +431,11 @@
 - **Muqobil:** Vercel'da asosiy domenni `mallportal.uz` qilib, `www` ni unga yo'naltirish — unda SITE_URL `https://mallportal.uz` bo'ladi. Muhimi: SITE_URL = yo'naltirilmaydigan manzil.
 - **Tekshiruv savoli:** Origin nima (sxema + domen + port) va nega `https://mallportal.uz` bilan `https://www.mallportal.uz` ikki xil origin?
 - **Holat:** needs review
+
+## 2026-12-22 — Proxy orqali fayl yuklash: eng kichik chegara yutadi
+- **Faza / stage:** 5 / 1.9.1
+- **Qaror / vaziyat:** Rasm chegarasi 5 MB → 4 MB; panel faylni yuborishdan oldin hajmini tekshiradi. O'lchov: Vercel ~4.4 MB dan katta so'rovni Django'ga yetkazmaydi (502), Railway esa 4.7 MB ni qabul qiladi.
+- **Nega:** So'rov bir necha qatlamdan o'tadi (brauzer → Vercel → Railway → Django). Haqiqiy chegara — eng kichigi. Server "5 MB" desa-yu, proxy 4.4 MB da uzsa, foydalanuvchi tushunarsiz "server xatosi" ko'radi.
+- **Muqobil:** Brauzerdan to'g'ridan-to'g'ri backend'ga yuklash (CORS, cookie va CSRF murakkablashadi) yoki rasmni brauzerda siqish (kodi ko'proq). Hozircha chegarani tushirish eng sodda va aniq.
+- **Tekshiruv savoli:** Nega 4.4 MB lik fayl lokalda yuklandi-yu, productionda yuklanmadi?
+- **Holat:** needs review
