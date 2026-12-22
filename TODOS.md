@@ -1,12 +1,12 @@
 ## Now
-Phase 5 (Ship): live on www/admin/api.mallportal.uz (Vercel + Railway + Neon) with 1.9.1; bot @mall_portal_bot and Mini App work.
-1.10.0 is ready locally, not pushed: the tenant cabinet moved from Django /admin/ to the Mini App (no password), /admin/ is superadmin-only.
-Next: push 1.10.0, link a tenant with a code and try the cabinet in real Telegram; volume check, iOS test, API docs decision.
+Phase 5 (Ship): 1.10.0 is live on www/admin/api.mallportal.uz; the tenant cabinet works in real Telegram (developer, 2026-12-22).
+1.11.0 is ready locally, not pushed: notice of new tenant requests in the panel, correct promotion dates, no broken picture icon.
+Next: attach the Railway volume at /app/media, push 1.11.0, upload the lost promotion picture again.
 
 ## Open
-- [ ] Push 1.10.0 (main and tag), set Railway APP_VERSION=1.10.0, then try the tenant cabinet in real Telegram with a code from the panel
-- [ ] Before the push: check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
-- [ ] Railway: check the volume — upload a photo in the panel, redeploy, the photo is still there
+- [ ] Push 1.11.0 (main and tag) and set Railway APP_VERSION=1.11.0
+- [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
+- [ ] Railway: attach a volume to the backend service at /app/media (the picture of promotion 7 is gone, 404), redeploy, upload it again, redeploy once more, the picture must stay (docs/DEPLOY.md)
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
@@ -39,6 +39,8 @@ Next: push 1.10.0, link a tenant with a code and try the cabinet in real Telegra
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Panel: notice and number of waiting tenant requests; promotion dates in Tashkent time (1.11.0)
+- [x] 1.10.0 pushed and live; tenant cabinet checked in real Telegram (developer, 2026-12-22)
 - [x] Tenant cabinet in the Mini App; Django /admin/ is superadmin-only (1.10.0)
 - [x] Main pushed; the live panel shows "4 MB gacha" (2026-12-22) (1.9.1)
 - [x] Site and staff panel open on the phone again (developer, 2026-12-22); no code or DNS change of ours fixed it, cause not confirmed (docs/DEPLOY.md)

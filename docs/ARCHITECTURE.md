@@ -206,6 +206,7 @@ BOR 2026-12-18 dan (Stage 12, kod: `backend/adminapi/`, `backend/audit/`; hammas
 | Auth | `GET auth/csrf`, `POST auth/login`, `POST auth/logout`, `GET auth/otp/setup`, `POST auth/otp/confirm`, `POST auth/otp/verify`, `POST auth/password`, `POST auth/recovery-codes` | login'dan oldin / o'zi |
 | Men | `GET me` (ism, rol, ruxsatlar ro'yxati) | xodim |
 | Dashboard | `GET dashboard?period=` | rolga qarab kartalar |
+| Bildirishnoma | `GET notifications` | tasdiq kutayotgan arizalar soni va eng yangisi; panel har 30 soniyada so'raydi, sessiyani uzaytirmaydi (`config/sessions.py`) |
 | Do'konlar | `GET/POST stores` (filtr: qavat, kategoriya, holat, q; sahifalash), `GET/PATCH/DELETE stores/{id}`, `POST/DELETE stores/{id}/photos` | catalog.*_store |
 | Ma'lumotnomalar | `GET buildings`, `GET/POST/PATCH categories` | catalog |
 | Qavatlar | `GET/POST floors`, `PATCH floors/{id}`, `POST floors/{id}/plan` (SVG, tozalanadi), `GET floors/{id}/zones`, `POST zones`, `PATCH zones/{id}` (do'kon bog'lash) | catalog.*_floor, *_zone |

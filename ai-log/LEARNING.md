@@ -455,3 +455,19 @@
 - **Muqobil:** Login + parol (yana bitta sir) yoki `initData` ni o'z tokenimizga almashtirish (tokenni saqlash va bekor qilish kerak). Bizda ijarachi uzilsa, keyingi so'rovdayoq kirish yopiladi.
 - **Tekshiruv savoli:** Ijarachi brauzerda so'rovdagi Telegram ID ni boshqa ijarachinikiga almashtirsa, nima bo'ladi va nega?
 - **Holat:** needs review
+
+## 2026-12-22 — Konteyner diski vaqtinchalik, volume doimiy
+- **Faza / stage:** 5 / 1.11.0
+- **Qaror / vaziyat:** Aksiya rasmining yo'li bazada bor, fayl esa serverda yo'q (404). Baza (Neon) va fayllar (Railway diski) alohida joyda saqlanadi.
+- **Nega:** Har deployda Railway yangi konteyner yaratadi, eski konteyner ichidagi fayllar u bilan birga o'chadi. `MEDIA_ROOT=/app/media` faqat papka nomini aytadi, uni doimiy qilmaydi; doimiy qiladigan narsa — shu yo'lga ulangan volume.
+- **Muqobil:** Object storage (Cloudflare R2, S3): fayllar serverdan butunlay tashqarida, bir nechta server ishlatsa ham bo'ladi, lekin yana bitta xizmat va kalitlar kerak.
+- **Tekshiruv savoli:** Nega redeploydan keyin aksiya matni joyida qoldi-yu, rasmi yo'qoldi?
+- **Holat:** needs review
+
+## 2026-12-22 — Polling va sessiya muddati
+- **Faza / stage:** 5 / 1.11.0
+- **Qaror / vaziyat:** Panel har 30 soniyada "nechta ariza kutyapti?" deb so'raydi (polling). Bu so'rov 8 soatlik sessiyani uzaytirmaydi.
+- **Nega:** Polling oddiy HTTP, yangi xizmat kerak emas. Lekin u harakat deb hisoblansa, ochiq qoldirilgan panel hech qachon chiqib ketmasdi va kompyuterga kelgan har kim undan foydalana olardi.
+- **Muqobil:** WebSocket — xabar darhol keladi, lekin alohida server sozlamasi kerak; bir necha xodim uchun ortiqcha.
+- **Tekshiruv savoli:** Agar polling sessiyani uzaytirsa, qanday xavf paydo bo'ladi?
+- **Holat:** needs review

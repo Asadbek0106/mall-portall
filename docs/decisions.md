@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — The panel polls for new requests every 30 seconds; polling is not activity
+Why: the developer wants a new tenant request to be visible without opening Moderatsiya. One small request (a count and the newest item) every 30 s from visible tabs only is enough for a few staff members and needs no new service. SESSION_SAVE_EVERY_REQUEST would let this background call extend the 8-hour idle session forever on an unattended open panel, so config/sessions.py skips saving for this one path.
+Rejected: WebSocket or server-sent events (an ASGI server and a message broker for a few users; the Vercel proxy in between); refreshing only on page change (nothing appears while staff look at one page); a Telegram message or e-mail to staff (not asked; needs staff accounts linked to the bot).
+Revisit when: staff must be told while the panel is closed, or many people keep the panel open.
+
 ## 2026-12-22 — The tenant cabinet lives in the Telegram Mini App; /admin/ is superadmin-only (developer's decision)
 Why: the developer asked for the move, which completes the plan of 2026-12-18 (OPEN_QUESTIONS #44, #45). The tenant is identified by Telegram's signed launch data plus the store link made with the one-time bot code, so there is no password to choose, send, steal or reset. The signature is checked on every request, nothing is kept in a cookie, and unlinking the account in the staff panel closes the cabinet on the next call. The rules did not change: own store only, changes wait for approval, only a price applies at once, no rename or delete. The bot's own tenant dialogs stay as they are. Supersedes "tenant with a password until the Mini App" (2026-12-19), "tenant cabinet inside the Django admin" (2026-12-18) and "a tenant cabinet in the Mini App (developer: not now)" (2026-12-17).
 Rejected: login and password inside the Mini App (a second credential for a person Telegram already identifies); exchanging the signed data for our own session token (another secret to store and revoke; the per-request check costs one HMAC and one query); deleting the old tenant logins (real rows in the production database: they stay, read-only, and their group keeps them out of the staff panel).

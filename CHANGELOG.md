@@ -17,6 +17,15 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — Staff see new tenant requests at once (1.11.0)
+Source: developer, 2026-12-22 (screenshots: a promotion's picture did not open; a new request was visible only inside Moderatsiya)
+
+### Added
+- Staff panel: a notice in the top bar and a number next to "Moderatsiya" show how many tenant requests wait, on every page. A request that arrives while the panel is open also shows a short message within 30 seconds. Only roles that moderate see it.
+### Fixed
+- Promotion dates on the site were one day early (21 December was shown as the 20th): dates are now shown in Tashkent time, and the end date is the last day the promotion works.
+- A picture whose file cannot be loaded no longer shows a broken icon on the site. This hides the symptom only: files lost on the server come back by uploading them again after the Railway volume is attached (docs/DEPLOY.md).
+
 ## 2026-12-22 — Tenant cabinet moves to the Telegram Mini App (1.10.0)
 Source: developer, 2026-12-22 ("move the tenant cabinet out of the admin panel into the Mini App")
 
