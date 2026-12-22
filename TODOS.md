@@ -1,10 +1,10 @@
 ## Now
-Phase 5 (Ship): 1.13.0 is live, uploads open, the bot tells tenants about decisions (developer's screenshot, 2026-12-22).
-DEPLOY.md (from scratch, CI, rollback), the CI workflow and README screenshots are ready locally, not pushed.
-Next: push, then switch on "Wait for CI" (Railway) and "Deployment Checks" (Vercel); HSTS later.
+Phase 5 (Ship): 1.13.0 is live and pushed; CI passes and Railway "Wait for CI" is on (developer, 2026-12-23).
+Required output of the phase is ready: live URL and screenshots in README, DEPLOY.md with rollback, /health.
+Next: Vercel "Deployment Checks", hide the test promotion, HSTS; then Phase 6 (Reflect).
 
 ## Open
-- [ ] Phase 5 (developer): after the push, switch on Railway "Wait for CI" and Vercel "Deployment Checks" in both projects (docs/DEPLOY.md)
+- [ ] Phase 5 (developer): switch on Vercel "Deployment Checks" in both projects (docs/DEPLOY.md)
 - [ ] Phase 5 (developer): hide or delete the test promotion "regjeifvi" (id 9) on the live site
 - [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects
 - [ ] Manually check RESEARCH.md section 6 items
@@ -32,6 +32,7 @@ Next: push, then switch on "Wait for CI" (Railway) and "Deployment Checks" (Verc
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Developer: CI passed on GitHub, Railway "Wait for CI" is on (2026-12-23) (1.13.0)
 - [x] Live mobile Lighthouse: 6 main pages 99-100, 3D page 48 (PRD M4, 2026-12-22) (1.13.0)
 - [x] DEPLOY.md: from scratch, CI gate, rollback of every part; CI workflow; README screenshots of the site (1.13.0)
 - [x] Live: a promotion approved in the panel appears on the site (id 9, 2026-12-22) (1.13.0)
