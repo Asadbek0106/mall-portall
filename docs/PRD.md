@@ -45,6 +45,21 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 - Best practices 76 sababi: HTTPS yo'q (2 audit, lokal `http` ga xos, deployda yo'qoladi) va `/favicon.ico` 404. Favicon keyin tuzatildi (`app/icon.svg`, commit `2ceae9f`); qayta o'lchanmadi.
 - Cheklov: bu haqiqiy tarmoq va CDN emas. Jonli URL da qayta o'lchash TODOS da qoldi. `/uz/3d` o'lchanmadi.
 
+**M4 — jonli sayt (o'lchandi, 2026-12-22, versiya 1.13.0).** Google PageSpeed Insights (pagespeed.web.dev), mobil, Lighthouse 13.9.0, `https://www.mallportal.uz`. Har sahifa 1 marta, 3D 2 marta; mediana emas. Lokal jadval bilan to'g'ridan-to'g'ri solishtirmang: Lighthouse versiyasi va mashina boshqa.
+
+| Sahifa | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| `/uz` | **99** | 100 | 100 | 100 | 1.5 s | 20 ms | 0 |
+| `/uz/stores` | **100** | 100 | 100 | 100 | 0.9 s | 0 ms | 0.026 |
+| `/uz/stores/bahor-beauty` | **99** | 100 | 100 | 100 | 1.5 s | 0 ms | 0 |
+| `/uz/map` | **100** | 100 | 100 | 100 | 0.9 s | 40 ms | 0.047 |
+| `/uz/promotions` | **99** | 100 | 100 | 100 | 2.0 s | 40 ms | 0 |
+| `/uz/about` | **100** | 100 | 100 | 100 | 0.9 s | 0 ms | 0 |
+| `/uz/3d` | **48** (48, 48) | 100 | 100 | 100 | 2.9 s | 16.9 s | 0.177 |
+
+- Natija: 6 asosiy sahifa ≥ 80, **3D sahifa yetmaydi**. Sababi aniqlanmagan: asosiy oqim 23.5 s band. TAXMIN: Google mashinasida videokarta yo'q va 3D protsessorda chizilgan; haqiqiy telefonda tekshirish kerak.
+- Chiqarib tashlangan o'lchov: 5 sahifa bir vaqtda o'lchanganda `/uz/stores` CSS'siz, yarim yuklangan holda baholandi (90; `robots.txt` "Timed out"). `/uz/promotions` va `/uz/about` ham shu to'plamdan edi. Uchalasi bittalab qayta o'lchandi, jadvalda o'shalar.
+
 **Ekran o'qigich (qisman tekshirildi).** Haqiqiy ekran o'qigich (NVDA, TalkBack) bilan sinov **qilinmadi**: buning uchun odam ovozni eshitishi kerak. Brauzerda (375 px) tekshirilgani: 5 sahifada (`/uz`, `/uz/stores`, do'kon sahifasi, `/uz/map`, `/uz/promotions`) `lang="uz"`, sahifa nomi, bitta `h1`, landmark'lar (header, nav, main, footer, qidiruv formasi), `alt`siz rasm 0, nomsiz tugma/havola/maydon 0; xaritada SVG `role="group"` va nomi bor, `aria-live` holat bor. Klaviatura: birinchi Tab — "Asosiy mazmunga oʻtish" (ko'rinadigan 2.4 px fokus chizig'i), Enter fokusni `main` ga o'tkazadi, keyingi Tab — qidiruv maydoni. Qolgani: dasturchi NVDA (Windows, bepul) yoki TalkBack bilan quyidagi M1 vazifalarini ko'zni yumib bajarib, qiyin joylarni yozadi.
 
 **M1 — do'kon topish sinovi (protokol tayyor, sinov o'tkazilmagan).** Buni faqat haqiqiy odamlar bilan o'tkazish mumkin; natija to'qib yozilmaydi.

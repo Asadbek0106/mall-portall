@@ -1,20 +1,11 @@
 ## Now
-Phase 5 (Ship): the code of 1.13.0 is live on www/admin/api.mallportal.uz; what is left for the phase is marked "Phase 5" below.
-Blocker: uploaded pictures disappear on every deploy, the Railway volume is not mounted at /app/media.
-Next: the volume (developer), then DEPLOY.md steps and rollback, README screenshots, CI.
+Phase 5 (Ship): 1.13.0 is live, uploads open, the bot tells tenants about decisions (developer's screenshot, 2026-12-22).
+DEPLOY.md (from scratch, CI, rollback), the CI workflow and README screenshots are ready locally, not pushed.
+Next: push, then switch on "Wait for CI" (Railway) and "Deployment Checks" (Vercel); HSTS later.
 
 ## Open
-- [ ] Phase 5 (developer, blocker): Railway volume at /app/media — promotion 7's picture was 200 before the 1.13.0 deploy and 404 after it, so uploads do not survive a deploy (docs/DEPLOY.md)
-- [ ] Phase 5 (developer): Railway APP_VERSION=1.13.0 (/health still says 1.11.0 while newer code is live)
-- [ ] Phase 5 (developer): approve one request and reject one, both messages must arrive in real Telegram; the panel's notices must show (needs migrate of 1.12.0)
-- [ ] Phase 5: docs/DEPLOY.md — "Qadamlar" is empty: write the deploy from scratch (Neon, Railway, two Vercel projects, variables)
-- [ ] Phase 5: docs/DEPLOY.md — write the rollback of the backend and the public site to the last good version (only the panel and the bot have one)
-- [ ] Phase 5: README.md — screenshots of the public site (only the staff panel has them)
-- [ ] Phase 5: the deploy must not go out when tests fail (AGENTS.md section 7): there is no CI in the repo
-- [ ] Phase 5: Lighthouse mobile on the live site (PRD M4, target >= 80; measured only locally)
-- [ ] Phase 5: check that a change in the panel appears on the live site (revalidation)
-- [ ] Phase 5 (developer): decide API_DOCS_PUBLIC (Swagger is open to everyone now)
-- [ ] Phase 5 (developer): check X-Forwarded-For / REMOTE_ADDR in Railway logs and set NUM_PROXIES (docs/DEPLOY.md step 4)
+- [ ] Phase 5 (developer): after the push, switch on Railway "Wait for CI" and Vercel "Deployment Checks" in both projects (docs/DEPLOY.md)
+- [ ] Phase 5 (developer): hide or delete the test promotion "regjeifvi" (id 9) on the live site
 - [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects
 - [ ] Manually check RESEARCH.md section 6 items
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
@@ -28,7 +19,7 @@ Next: the volume (developer), then DEPLOY.md steps and rollback, README screensh
 - [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52)
 - [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
 - [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
-- [ ] 3D demo: check Lighthouse mobile on /uz/3d and other pages after deploy; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
+- [ ] 3D page: Lighthouse mobile is 48 on the live site (TBT 16.9 s, CLS 0.177): find the cause, check on a real phone; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
 - [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
 - [ ] Developer: confirm the 4 buildings are 4 blocks of one building as in the reference image (OPEN_QUESTIONS #31)
@@ -41,6 +32,10 @@ Next: the volume (developer), then DEPLOY.md steps and rollback, README screensh
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Live mobile Lighthouse: 6 main pages 99-100, 3D page 48 (PRD M4, 2026-12-22) (1.13.0)
+- [x] DEPLOY.md: from scratch, CI gate, rollback of every part; CI workflow; README screenshots of the site (1.13.0)
+- [x] Live: a promotion approved in the panel appears on the site (id 9, 2026-12-22) (1.13.0)
+- [x] Developer: Railway volume, APP_VERSION, Swagger closed (403), login limit checked, bot messages received (2026-12-22) (1.13.0)
 - [x] 1.12.0 and 1.13.0 pushed; new code confirmed live from outside (1.13.0)
 - [x] Bot: message to the tenant when a request is approved or rejected, with the reason (1.13.0)
 - [x] Panel: notice for price changes, readable price rows (1.12.0)

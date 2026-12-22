@@ -487,3 +487,19 @@
 - **Muqobil:** Celery kabi navbat: yuborilmagan xabarni qayta urinadi, lekin alohida worker va broker (Redis) kerak. Bizda yuborilmagan xabar faqat logga yoziladi.
 - **Tekshiruv savoli:** Agar xabar baza saqlanishidan oldin yuborilsa, qanday xato yuz berishi mumkin?
 - **Holat:** needs review
+
+## 2026-12-22 — CI: deploydan oldingi darvoza
+- **Faza / stage:** 5 / CI
+- **Qaror / vaziyat:** Har push'da GitHub Actions testlarni toza kompyuterda ishlatadi. Railway va Vercel shu natijani kutadi.
+- **Nega:** "Menda ishlayapti" yetarli emas: kompyuterda eski fayl yoki sozlama qolgan bo'lishi mumkin. CI har safar noldan boshlaydi va testni ishlatishni unutib bo'lmaydi.
+- **Muqobil:** Git hook (`pre-push`) — faqat bitta kompyuterda ishlaydi va uni chetlab o'tish mumkin.
+- **Tekshiruv savoli:** CI fayli repoda bor, lekin Railway'da "Wait for CI" yoqilmagan. Test yiqilsa, deploy ketadimi?
+- **Holat:** needs review
+
+## 2026-12-22 — Rollback kodni qaytaradi, bazani emas
+- **Faza / stage:** 5 / rollback
+- **Qaror / vaziyat:** Buzuq relizda Railway va Vercel'da oldingi deployga qaytamiz, migratsiyani esa qaytarmaymiz.
+- **Nega:** Yangi jadval eski kodga xalaqit bermaydi. Migratsiyani orqaga qaytarish esa jadvalni ichidagi ma'lumot bilan o'chiradi.
+- **Muqobil:** Bazani Neon tarixidan tiklash — faqat ma'lumot buzilganda, chunki undan keyingi yozuvlar ham yo'qoladi.
+- **Tekshiruv savoli:** Nega productionda `migrate bot zero` xavfli?
+- **Holat:** needs review
