@@ -10,6 +10,7 @@ from catalog.models import Product
 from promotions.models import Promotion
 
 from .models import Submission
+from .notify import notify_decision
 
 # Days a tenant may send. Beyond them approving fails (9999-12-31 plus a day does not exist).
 FIRST_DAY, LAST_DAY = date(2000, 1, 1), date(2100, 12, 31)
@@ -167,6 +168,7 @@ def approve(submission, admin_user):
     submission.reviewed_by = admin_user
     submission.reviewed_at = timezone.now()
     submission.save()
+    notify_decision(submission)
 
 
 def reject(submission, admin_user, note=""):
@@ -177,3 +179,4 @@ def reject(submission, admin_user, note=""):
     submission.reviewed_at = timezone.now()
     submission.review_note = note[:200]
     submission.save()
+    notify_decision(submission)

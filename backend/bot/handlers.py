@@ -23,6 +23,7 @@ from mallinfo.models import MallInfo
 from promotions.models import Promotion
 
 from .models import BotUser, Submission, TenantInvite
+from .notify import request_subject
 from .search import search_stores
 from .telegram import TelegramError
 from .review import FIRST_DAY, LAST_DAY
@@ -576,9 +577,7 @@ class Bot:
             return
         lines = [self.t("t_history")]
         for s in subs:
-            what = s.payload.get("name") or s.payload.get("title") or (s.product.name if s.product else "") or (
-                tr(s.promotion, "title", self.lang) if s.promotion else ""
-            )
+            what = request_subject(s, self.lang)
             line = f"• {timezone.localtime(s.created_at):%d.%m} {KIND[self.lang][s.kind]}: {esc(what)} — {STATUS[self.lang][s.status]}"
             if s.review_note:
                 line += f" ({esc(s.review_note)})"

@@ -1,19 +1,22 @@
 """Bot tests. No token and no network: a fake client records what the bot would send to Telegram."""
 from datetime import timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.db import transaction
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from catalog.models import Product, Store
 from promotions.models import Promotion
 
-from . import search
+from . import notify, search
 from .handlers import handle_update
 from .models import BotUser, Submission, TenantInvite
 from .review import ReviewError, approve, reject
+from .telegram import TelegramError
 from .texts import MENU_KEYS, TEXTS
 
 
@@ -516,3 +519,76 @@ class AnalyticsFromBotTests(BotTestCase):
         self.assertEqual(list(Event.objects.filter(kind="search").values_list("query", "channel")), [("kafe", "bot")])
         self.assertEqual(Event.objects.get(kind="store_view").store, store)
         self.assertEqual(Event.objects.filter(kind="promo_view").count(), 1)
+
+
+@override_settings(TELEGRAM_BOT_TOKEN="1:test")
+class DecisionMessageTests(BotTestCase):
+    """The tenant hears about the decision without opening the request list (developer, 2026-12-22)."""
+
+    def setUp(self):
+        super().setUp()
+        self.store, self.other = Store.objects.all()[:2]
+        self.tenant = BotUser.objects.create(telegram_id=USER_ID, language="uz", tenant_store=self.store)
+        self.admin = get_user_model().objects.create_user("boss")
+        notify._client = None
+        fake = patch.object(notify, "BotClient", lambda: self.client_)
+        fake.start()
+        self.addCleanup(fake.stop)
+        self.addCleanup(setattr, notify, "_client", None)
+        self.client_.token = "1:test"
+
+    def request(self, **values):
+        data = {"sender": self.tenant, "kind": Submission.PRODUCT_NEW, "payload": {"name": "Krossovka <b>", "price": 1}, **values}
+        return Submission.objects.create(store=self.store, **data)
+
+    def decide(self, action, *args):
+        with self.captureOnCommitCallbacks(execute=True):
+            action(*args)
+        notify._sender.submit(lambda: None).result(timeout=5)  # the real thread; wait until it is done
+        return self.client_.messages()
+
+    def test_approval_and_refusal_with_the_reason_reach_the_sender(self):
+        [yes] = self.decide(approve, self.request(), self.admin)
+        self.assertEqual(yes["chat_id"], USER_ID)
+        self.assertEqual(yes["text"], "✅ <b>Soʻrovingiz tasdiqlandi</b>\nYangi mahsulot: Krossovka &lt;b&gt;")
+        self.tenant.language = "ru"
+        self.tenant.save()
+        no = self.decide(reject, self.request(), self.admin, "Нет <фото>")[-1]
+        self.assertEqual(
+            no["text"], "❌ <b>Ваша заявка отклонена</b>\nНовый товар: Krossovka &lt;b&gt;\nПричина: Нет &lt;фото&gt;"
+        )
+
+    def test_contacts_have_no_subject(self):
+        [sent] = self.decide(approve, self.request(kind=Submission.STORE_INFO, payload={"phone": "+998901234567"}), self.admin)
+        self.assertEqual(sent["text"], "✅ <b>Soʻrovingiz tasdiqlandi</b>\nKontaktlar")
+
+    def test_nobody_else_gets_it(self):
+        for store in (None, self.other):  # unlinked, or moved to another store after sending
+            self.tenant.tenant_store = store
+            self.tenant.save()
+            sub = self.request()
+            self.assertEqual(self.decide(reject, sub, self.admin, "x"), [])
+        self.assertEqual(self.decide(reject, self.request(sender=None), self.admin, "x"), [])
+
+    def test_a_telegram_failure_does_not_undo_the_decision(self):
+        def blocked(method, **params):
+            raise TelegramError("Forbidden: bot was blocked by the user")
+
+        self.client_.call = blocked
+        sub = self.request()
+        with self.assertLogs("bot.notify", "WARNING") as logs:
+            self.decide(approve, sub, self.admin)
+        self.assertIn("bot was blocked", logs.output[0])
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, Submission.APPROVED)
+
+    def test_an_undone_decision_sends_nothing(self):
+        sub = self.request()
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            try:
+                with transaction.atomic():
+                    approve(sub, self.admin)
+                    raise RuntimeError
+            except RuntimeError:
+                pass
+        self.assertEqual((callbacks, self.client_.messages()), ([], []))

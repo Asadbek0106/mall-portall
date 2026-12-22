@@ -290,7 +290,7 @@
     "reject": "Rad etish",
     "rejectTitle": "Oʻzgarishni rad etish",
     "rejectReason": "Sabab",
-    "rejectHint": "Ijarachi bu sababni bot va Mini App’dagi soʻrovlari roʻyxatida koʻradi. 200 belgigacha.",
+    "rejectHint": "Bot bu sababni ijarachiga Telegram’da yuboradi. 200 belgigacha.",
     "rejectConfirm": "Rad etish",
     "rejectRequired": "Sababni yozing: ijarachi nimani tuzatishni bilsin.",
     "rejected": "Oʻzgarish rad etildi.",
