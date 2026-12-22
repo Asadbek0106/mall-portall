@@ -423,3 +423,11 @@
 - **Muqobil:** Cloudflare R2 (S3-mos saqlash) — kattalashganda; serverni ko'chirganda fayllar `/app/media` dan arxiv qilib olinadi.
 - **Tekshiruv savoli:** Volume ulanmagan bo'lsa, panelda yuklangan rasm keyingi deploydan keyin nima bo'ladi va nega?
 - **Holat:** needs review
+
+## 2026-12-22 — Mini App manzili va yo'naltirish (origin)
+- **Faza / stage:** 5
+- **Qaror / vaziyat:** Mini App manzili `https://www.mallportal.uz` (yo'naltirishsiz yakuniy manzil). `mallportal.uz` 308 bilan `www` ga yo'naltiradi.
+- **Nega:** Telegram Bot API 10.2: Mini App metodlari asl Mini App domenidan boshqa origin'da ishlamaydi. Yo'naltirishdan keyin sahifa origin'i boshqa bo'lib qoladi. Bitta, yakuniy manzil bu xavfni yo'qotadi va bitta ortiqcha so'rovni ham.
+- **Muqobil:** Vercel'da asosiy domenni `mallportal.uz` qilib, `www` ni unga yo'naltirish — unda SITE_URL `https://mallportal.uz` bo'ladi. Muhimi: SITE_URL = yo'naltirilmaydigan manzil.
+- **Tekshiruv savoli:** Origin nima (sxema + domen + port) va nega `https://mallportal.uz` bilan `https://www.mallportal.uz` ikki xil origin?
+- **Holat:** needs review

@@ -1,14 +1,16 @@
 ## Now
 Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
-Backend is live on Railway (2026-12-21, 1.9.0 code, /health 200, empty database); results in docs/DEPLOY.md.
-Next: Railway settings (APP_VERSION, volume, API docs), first superadmin, then frontend and admin on Vercel.
+Live: www.mallportal.uz, admin.mallportal.uz, api.mallportal.uz (developer, 2026-12-22). Now: Telegram Mini App in production.
+Next: bot variables on Railway (bot is off: webhook 404), SITE_URL=https://www.mallportal.uz on Railway and Vercel, set_bot_webhook, test in Telegram (docs/DEPLOY.md).
 
 ## Open
+- [ ] Railway: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, SITE_URL=https://www.mallportal.uz; then set_bot_webhook https://api.mallportal.uz
+- [ ] Vercel (frontend): SITE_URL=https://www.mallportal.uz (sitemap and robots still show mall-portall.vercel.app)
+- [ ] Test the Mini App in Telegram on Android, iOS and Desktop (Stage 7)
 - [ ] Railway: set APP_VERSION=1.9.0 (/health shows "dev")
 - [ ] Railway: volume at /app/media + MEDIA_ROOT, SERVE_MEDIA=true, RAILWAY_RUN_UID=0
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
 - [ ] Railway: first superadmin via railway ssh + createsuperuser, 2FA
-- [ ] Deploy frontend and admin to Vercel (API_URL = backend URL), add admin domain to CSRF_TRUSTED_ORIGINS
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
 - [ ] Developer: screen reader pass with NVDA (Windows) or TalkBack (Android) on the 5 public pages; write what was hard
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
@@ -39,6 +41,7 @@ Next: Railway settings (APP_VERSION, volume, API docs), first superadmin, then f
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Site, admin panel and backend live on mallportal.uz domains (developer, 2026-12-22)
 - [x] Phase 4. Build: stages 1–15 built locally; leftovers listed in Open (developer closed it 2026-12-21) (1.9.0)
 - [x] Independent security review findings fixed: Basic auth, /admin/ SVG plan, shared rate-limit cache, recovery codes need the password, XLSX column bound, Mini App limit, HSTS/HTTPS redirect, security headers (1.9.0)
 - [x] Panel at 375/768 px: no horizontal scroll, all controls named; phone top bar no longer sticky (1.9.0)

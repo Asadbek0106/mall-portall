@@ -2,8 +2,8 @@
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
 
-- **Jonli havola:** backend — https://mall-portall-production.up.railway.app (`/health`); sayt va admin panel — hali deploy qilinmagan (Vercel)
-- **Hosting:** backend Railway (dasturchi deploy qildi, 2026-12-21); frontend va admin — Vercel (reja); baza — Neon (qaror 2026-12-15)
+- **Jonli havola:** sayt https://www.mallportal.uz (`mallportal.uz` → 308 → `www`), admin panel https://admin.mallportal.uz, backend https://api.mallportal.uz (`/health`) — dasturchi xabari 2026-12-22, tashqaridan tekshirildi
+- **Hosting:** backend Railway; sayt va admin panel Vercel; baza Neon (qaror 2026-12-15)
 - **Kerakli environment o'zgaruvchilar:** (`.env.example` ga qarang, haqiqiy qiymatlarni yozmang)
 
 ## Qadamlar
@@ -53,6 +53,28 @@ Manbalar: kod (`accounts/roles.py`, `accounts/apps.py`, `adminapi/views.py` User
 7. **Tekshirish:** har rol bilan bir marta kiring — kontent-menejer "Foydalanuvchilar"ni ko'rmasligi, analitik faqat hisobotlarni ko'rishi kerak; "Audit" sahifasida yaratilgan foydalanuvchilar yozilgan bo'lishi kerak.
 
 **Orqaga qaytarish:** noto'g'ri yaratilgan xodimni panelda faolsizlantiring. Superadmin parolini unutgan bo'lsa: `railway ssh` → `python manage.py changepassword <login>`.
+
+## Telegram Mini App — productionda yoqish (2026-12-22)
+Kod tayyor (Stage 7, 1.2.0): Mini App = sayt, Telegram ichida ochiladi. Kod o'zgarishi kerak emas, faqat sozlamalar. Production bazasiga hech qanday buyruq kerak emas (`set_bot_webhook` faqat Telegram API ni chaqiradi).
+
+Hozirgi holat (tashqaridan, 2026-12-22):
+- `GET https://api.mallportal.uz/api/telegram/webhook` → 404. Kodda 404 faqat `TELEGRAM_BOT_TOKEN` yoki `TELEGRAM_WEBHOOK_SECRET` bo'sh bo'lsa qaytadi, ya'ni bot Railway'da hali yoqilmagan.
+- `https://www.mallportal.uz/robots.txt` va `sitemap.xml` hali `https://mall-portall.vercel.app` ni ko'rsatadi: Vercel (frontend) dagi `SITE_URL` eski.
+
+Qadamlar:
+1. Railway (backend) o'zgaruvchilari: `TELEGRAM_BOT_TOKEN` (@BotFather dan), `TELEGRAM_WEBHOOK_SECRET` (tasodifiy satr: A-Z a-z 0-9 _ -), `SITE_URL=https://www.mallportal.uz`.
+   - Aynan `www` bilan: `mallportal.uz` boshqa manzilga yo'naltiradi. Telegram Bot API 10.2 (2026-07-14): Mini App metodlari "original Mini App domain" dan boshqa origin'da ishlamaydi (core.telegram.org/bots/api-changelog). Yo'naltirishdan keyin origin `www` bo'ladi, shuning uchun Mini App manzili ham to'g'ridan-to'g'ri `www` bo'lsin. ("Original domain" ning aniq ta'rifi hujjatda yo'q.)
+2. Vercel (frontend): `SITE_URL=https://www.mallportal.uz` → Redeploy (sitemap, robots va havolalar to'g'rilanadi).
+3. Railway redeploydan keyin: `railway ssh` → `python manage.py set_bot_webhook https://api.mallportal.uz`. Kutilgan javob: "Webhook and commands set. Mini App menu button set."
+4. Tekshirish:
+   - `curl -i https://api.mallportal.uz/api/telegram/webhook` → 405 (bot yoqilgan; 404 = o'zgaruvchilar yo'q).
+   - Telegramda botga `/start` → javob keladi; xabar maydoni chapidagi "📱 Mini App" tugmasi sayt bosh sahifasini ochadi.
+   - Mini App ichida: til botdagi tanlovga o'tadi, Orqaga tugmasi ishlaydi, xarita va do'kon sahifasi ochiladi, "Xaritada ko'rish" tugmasi to'g'ri do'konni ko'rsatadi.
+   - Android, iOS va Telegram Desktop'da bir martadan (Stage 7 ning oxirgi bandi).
+   - Railway loglarida `Telegram call failed` yoki `Bot update failed` yo'qligi.
+5. @BotFather'da qo'shimcha sozlash Mini App'ni ochish uchun shart emas: menyu tugmasini bot o'zi `setChatMenuButton` bilan qo'yadi (core.telegram.org/bots/webapps). "Main Mini App" (profildagi "Launch app" tugmasi, `t.me/<bot>?startapp` havolasi) ixtiyoriy.
+
+**Orqaga qaytarish:** `railway ssh` → `python manage.py set_bot_webhook --delete` (bot to'xtaydi, sayt ishlayveradi) yoki Railway'da `TELEGRAM_BOT_TOKEN` ni bo'shating.
 
 ## Telegram bot (Stage 6; deploy qilinganda)
 1. Railway (backend) da `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (tasodifiy satr) va `SITE_URL=https://<sayt domeni>` ni qo'ying.
