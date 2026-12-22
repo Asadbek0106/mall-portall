@@ -84,6 +84,12 @@ Qadamlar:
 ## Fayl yuklash hajmi (2026-12-22)
 Panel orqali yuklangan fayl brauzer → Vercel (admin) → Railway → Django yo'lidan o'tadi. O'lchov (login qilmasdan, `admin.mallportal.uz/api/admin/promotions/1/banner`, bazaga yozilmaydi): 3000 KB → Django 403; 4400 KB va 4700 KB → Vercel `502 ROUTER_EXTERNAL_TARGET_CONNECTION_ERROR`; to'g'ridan-to'g'ri `api.mallportal.uz` ga 4700 KB → Django 403. Ya'ni chegara Vercel'da. Shuning uchun rasm chegarasi 4 MB (`backend/adminapi/uploads.py`, `admin/lib/uploads.ts`). SVG reja (1 MB) va XLSX import (2 MB) bundan kichik.
 
+## Telefonda ochilmagan holat (2026-12-22)
+Dasturchi 14:05 da sayt va panel telefon brauzerida ochilmasligini, 15:26 da esa ishlayotganini aytdi. Orada jonli kod o'zgarmagan (`main` push qilinmagan), DNS zonasi ham o'zgarmagan (SOA raqami 2026122109 o'sha-o'sha). **Sabab tasdiqlanmagan:** telefondagi xato matni olinmagan. Ehtimoliy sabab — telefon yoki operator eski DNS javobini keshda saqlagan: zona 2026-12-21 da o'zgargan, `www` yozuvining TTL i 4 soat, "topilmadi" javobi 24 soatgacha saqlanishi mumkin.
+Takrorlansa: xato ekranini suratga oling (`DNS_PROBE_...` = DNS, `ERR_CONNECTION_...` = tarmoq, `ERR_CERT_...` = sertifikat), keyin Wi-Fi va mobil internetda solishtiring.
+
+`/health` dagi versiya `APP_VERSION` o'zgaruvchisidan olinadi, koddan emas: raqam yangi bo'lsa ham kod eski bo'lishi mumkin.
+
 ## Telegram bot (Stage 6; deploy qilinganda)
 1. Railway (backend) da `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (tasodifiy satr) va `SITE_URL=https://<sayt domeni>` ni qo'ying.
 2. `python manage.py migrate` (bot jadvallari: `catalog.0003_product`, `bot.0001_initial`).

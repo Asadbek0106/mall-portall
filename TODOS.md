@@ -1,11 +1,10 @@
 ## Now
 Phase 5 (Ship): live on www/admin/api.mallportal.uz (Vercel + Railway + Neon); bot @mall_portal_bot and Mini App work on Desktop and Android.
-1.9.1: panel image uploads limited to 4 MB (Vercel proxy drops ~4.4 MB). Phone access problem waits for the error screenshot.
-Next: deploy 1.9.1, redeploy for APP_VERSION, volume check with one upload, iOS test, API docs decision.
+1.9.1: panel image uploads limited to 4 MB (Vercel proxy drops ~4.4 MB). Not live yet: main is not pushed. Phone access works again, cause not confirmed.
+Next: push main and check the live panel, volume check with one upload, iOS test, API docs decision.
 
 ## Open
-- [ ] Phone: site and staff panel do not open in the phone browser (developer, 2026-12-22); server side answers 200 to a mobile browser and DNS is correct — need the phone's error screen and browser name
-- [ ] Railway: redeploy so APP_VERSION takes effect (/health still shows "dev" on 2026-12-22)
+- [ ] Push main: only the v1.9.1 tag is on GitHub, the live panel still runs the old code ("5 MB" hint, checked 2026-12-22 15:27)
 - [ ] Railway: check the volume — upload a photo in the panel, redeploy, the photo is still there
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
@@ -39,6 +38,8 @@ Next: deploy 1.9.1, redeploy for APP_VERSION, volume check with one upload, iOS 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Site and staff panel open on the phone again (developer, 2026-12-22); no code or DNS change of ours fixed it, cause not confirmed (docs/DEPLOY.md)
+- [x] Railway APP_VERSION set: /health shows 1.9.1 (2026-12-22)
 - [x] Panel image uploads: 4 MB limit below the Vercel proxy limit, clear message before sending (1.9.1)
 - [x] Railway: APP_VERSION, MEDIA_ROOT, SERVE_MEDIA, RAILWAY_RUN_UID set; first superadmin created (developer, 2026-12-22)
 - [x] Mini App checked on Android (developer screenshots, 2026-12-22)

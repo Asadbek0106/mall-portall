@@ -438,4 +438,12 @@
 - **Nega:** So'rov bir necha qatlamdan o'tadi (brauzer → Vercel → Railway → Django). Haqiqiy chegara — eng kichigi. Server "5 MB" desa-yu, proxy 4.4 MB da uzsa, foydalanuvchi tushunarsiz "server xatosi" ko'radi.
 - **Muqobil:** Brauzerdan to'g'ridan-to'g'ri backend'ga yuklash (CORS, cookie va CSRF murakkablashadi) yoki rasmni brauzerda siqish (kodi ko'proq). Hozircha chegarani tushirish eng sodda va aniq.
 - **Tekshiruv savoli:** Nega 4.4 MB lik fayl lokalda yuklandi-yu, productionda yuklanmadi?
+- **Holat:** understood — javob (2026-12-22): productionda Vercel to'xtatadi, lokalda u yo'q. Tuzatish: 100 MB lokalda ham o'tmaydi, Django chegarasi (4 MB) rad etadi.
+
+## 2026-12-22 — Teg push qilish `main` ni push qilish emas; `/health` versiyasi kodni isbotlamaydi
+- **Faza / stage:** 5 / 1.9.1
+- **Qaror / vaziyat:** GitHub'ga `v1.9.1` tegi bordi, `main` esa bormadi. `/health` 1.9.1 ko'rsatdi, lekin jonli panelda eski matn ("5 MB gacha") turibdi.
+- **Nega:** Teg — bitta commitga qo'yilgan belgi, branch esa alohida suriladi. `/health` versiyani `APP_VERSION` o'zgaruvchisidan oladi, uni qo'lda yozganmiz.
+- **Muqobil:** Versiyani `VERSION` faylidan o'qish — unda raqam doim kod bilan birga o'zgaradi.
+- **Tekshiruv savoli:** `/health` "1.9.1" desa ham, serverda eski kod turishi qanday mumkin?
 - **Holat:** needs review
