@@ -11,6 +11,7 @@ import tempfile
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
@@ -86,12 +87,38 @@ class Base(TestCase):
         cache.clear()  # login rate-limit counters
 
 
+class NotificationTests(Base):
+    """A request a tenant sends must be visible without opening Moderatsiya (developer, 2026-12-22)."""
+
+    def test_counts_only_what_waits_and_names_the_newest(self):
+        client = verified_client(self.manager)
+        self.assertEqual(client.get(API + "notifications").json(), {"pending": 0, "latest": None})
+        Submission.objects.create(store=self.store, kind=Submission.PRODUCT_PRICE, payload={}, status=Submission.APPLIED)
+        Submission.objects.create(store=self.store, kind=Submission.PRODUCT_NEW, payload={"name": "A"})
+        newest = Submission.objects.create(store=self.store, kind=Submission.PROMO_NEW, payload={"title": "B"})
+        data = client.get(API + "notifications").json()
+        self.assertEqual(data, {"pending": 2, "latest": {"id": newest.pk, "store_name": "Demo Moda", "kind": "promo_new"}})
+        client.post(f"{API}submissions/{newest.pk}/reject", {"reason": "Rasm kerak"}, content_type="application/json")
+        self.assertEqual(client.get(API + "notifications").json()["pending"], 1)
+
+    def test_asking_in_the_background_does_not_keep_the_session_alive(self):
+        client = verified_client(self.manager)
+        Session.objects.update(expire_date=timezone.now() + timezone.timedelta(hours=1))
+        before = Session.objects.get().expire_date
+        response = client.get(API + "notifications")
+        self.assertEqual((response.status_code, "sessionid" in response.cookies), (200, False))
+        self.assertEqual(Session.objects.get().expire_date, before)
+        client.get(API + "me")  # a real page call does
+        self.assertGreater(Session.objects.get().expire_date, before)
+
+
 class AccessMatrixTests(Base):
     """Every module answers only to the roles from the developer's table (and PRD §16 A3, A4)."""
 
     URLS = [
         "stores", "buildings", "categories", "floors", "zones", "promotions", "submissions", "mall", "banners",
         "invites", "tenants", "users", "analytics", "analytics.csv", "audit", "dashboard",
+        "notifications",
     ]
     ALLOWED = {
         "superadmin": set(URLS),

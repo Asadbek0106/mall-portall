@@ -57,7 +57,8 @@ MIDDLEWARE = [
     # /api/ + database down -> JSON 503 {"code": "database_unavailable"} instead of an HTML 500 (config/errors.py).
     "config.errors.ApiDatabaseErrorMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    # Django's own, but the panel's background requests do not keep a session alive (config/sessions.py).
+    "config.sessions.ActivitySessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",

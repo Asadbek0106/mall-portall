@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django_otp.plugins.otp_static.models import StaticDevice
 from django_otp.plugins.otp_totp.models import TOTPDevice
-from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema, inline_serializer
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
@@ -603,6 +603,34 @@ class DashboardView(PanelView):
         if user.has_perm("bot.view_submission"):
             cards["pending_moderation"] = Submission.objects.filter(status=Submission.PENDING).count()
         return Response({"period": period, "since": since.isoformat(), "cards": cards})
+
+
+class NotificationsView(PanelView):
+    """Tenant requests waiting for a decision: the number in the panel's menu and top bar. The panel asks for it every
+    half minute, so it stays small and does not count as activity (config/sessions.py)."""
+
+    permission_classes = [PanelUser, needs("bot.view_submission")]
+
+    @extend_schema(
+        responses=inline_serializer(
+            "Notifications",
+            {
+                "pending": serializers.IntegerField(),
+                "latest": inline_serializer(
+                    "LatestRequest",
+                    {"id": serializers.IntegerField(), "store_name": serializers.CharField(), "kind": serializers.CharField()},
+                    allow_null=True,
+                ),
+            },
+        )
+    )
+    def get(self, request):
+        waiting = Submission.objects.filter(status=Submission.PENDING)
+        latest = waiting.select_related("store").order_by("-id").first()
+        return Response({
+            "pending": waiting.count(),
+            "latest": latest and {"id": latest.pk, "store_name": latest.store.name, "kind": latest.kind},
+        })
 
 
 def day_bound(text, end=False):

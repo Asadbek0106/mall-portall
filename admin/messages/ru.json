@@ -300,6 +300,10 @@
     "no": "Нет",
     "open": "Открыть"
   },
+  "notifications": {
+    "waiting": "Ждут проверки: {count}",
+    "arrived": "Новая заявка: {store} — {kind}"
+  },
   "kinds": {
     "product_new": "Новый товар",
     "product_price": "Изменение цены",

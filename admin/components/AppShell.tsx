@@ -5,9 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { api } from "../lib/api";
+import { fill } from "../lib/i18n";
 import { activeKey, visibleNav } from "../lib/nav";
+import { countText } from "../lib/notifications";
 import DemoBadge from "./DemoBadge";
 import LangSwitch from "./LangSwitch";
+import { useNotifications } from "./Notifications";
 import { useSession } from "./Session";
 import ThemeSwitch from "./ThemeSwitch";
 import Badge from "./ui/Badge";
@@ -20,6 +23,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const active = activeKey(pathname);
+  const waiting = countText(useNotifications());
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ") || me.username;
 
   useEffect(() => setOpen(false), [pathname]);
@@ -52,6 +56,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   aria-current={item.key === active ? "page" : undefined}
                 >
                   {t.nav[item.key]}
+                  {item.key === "moderation" && waiting && (
+                    <span className="nav-count" aria-label={fill(t.notifications.waiting, { count: waiting })}>
+                      {waiting}
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}
@@ -70,6 +79,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
           >
             ☰ {t.nav.menu}
           </button>
+          {waiting && (
+            <Link href={`/${lang}/moderation`} className="topbar__alert">
+              <span aria-hidden="true">🔔</span> {fill(t.notifications.waiting, { count: waiting })}
+            </Link>
+          )}
           <div className="topbar__end">
             <Link
               href={`/${lang}/account`}

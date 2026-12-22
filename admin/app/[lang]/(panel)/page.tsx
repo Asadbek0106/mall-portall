@@ -8,6 +8,7 @@ import { usePageTitle, useSession } from "../../../components/Session";
 import { api } from "../../../lib/api";
 import { formatDate } from "../../../lib/format";
 import { fill } from "../../../lib/i18n";
+import { COUNT_EVENT } from "../../../lib/notifications";
 import { compact } from "../../../lib/series";
 import { useUrlFilters } from "../../../lib/useUrlFilters";
 
@@ -34,6 +35,16 @@ function DashboardView() {
       .catch(handleError)
       .finally(() => setLoading(false));
   }, [period, handleError]);
+
+  // Keeps the "waiting" card equal to the number in the top bar, without another request.
+  useEffect(() => {
+    const onCount = (e: Event) => {
+      const pending = (e as CustomEvent<number>).detail;
+      setData((d) => (d && "pending_moderation" in d.cards ? { ...d, cards: { ...d.cards, pending_moderation: pending } } : d));
+    };
+    window.addEventListener(COUNT_EVENT, onCount);
+    return () => window.removeEventListener(COUNT_EVENT, onCount);
+  }, []);
 
   const cards = data?.cards ?? {};
   const hasEvents = EVENT_CARDS.some((key) => key in cards);

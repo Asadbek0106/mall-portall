@@ -14,6 +14,7 @@ import { useToast } from "../../../../../components/ui/Toast";
 import { api, ApiError, fieldErrors } from "../../../../../lib/api";
 import { formatDateTime, formatValue } from "../../../../../lib/format";
 import { fill } from "../../../../../lib/i18n";
+import { NOTIFY_EVENT } from "../../../../../lib/notifications";
 import { toneOf } from "../../../../../lib/status";
 import type { SubmissionDetail } from "../../../../../lib/types";
 
@@ -37,6 +38,10 @@ export default function SubmissionPage() {
       .catch((err) => (err instanceof ApiError && err.status === 404 ? setMissing(true) : handleError(err)));
   }, [id, handleError]);
   useEffect(load, [load]);
+  const status = sub?.status;
+  useEffect(() => {
+    if (status && status !== "pending") window.dispatchEvent(new Event(NOTIFY_EVENT)); // decided: the number drops now
+  }, [status]);
 
   // 409 = someone decided first; 400 = the payload no longer fits (nothing was applied). Both shown on the page.
   function failed(err: unknown) {

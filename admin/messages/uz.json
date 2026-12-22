@@ -300,6 +300,10 @@
     "no": "Yoʻq",
     "open": "Ochish"
   },
+  "notifications": {
+    "waiting": "{count} ta ariza tasdiq kutmoqda",
+    "arrived": "Yangi ariza: {store} — {kind}"
+  },
   "kinds": {
     "product_new": "Yangi mahsulot",
     "product_price": "Narx oʻzgarishi",

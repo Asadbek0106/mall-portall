@@ -28,6 +28,7 @@ urlpatterns = [
     path("auth/recovery-codes", auth.RecoveryCodesView.as_view()),
     path("me", auth.MeView.as_view()),
     path("dashboard", views.DashboardView.as_view()),
+    path("notifications", views.NotificationsView.as_view()),
     path("mall", views.MallView.as_view()),
     path("analytics", views.AnalyticsView.as_view()),
     path("analytics.csv", views.AnalyticsCsvView.as_view()),
