@@ -92,14 +92,61 @@ class NotificationTests(Base):
 
     def test_counts_only_what_waits_and_names_the_newest(self):
         client = verified_client(self.manager)
-        self.assertEqual(client.get(API + "notifications").json(), {"pending": 0, "latest": None})
-        Submission.objects.create(store=self.store, kind=Submission.PRODUCT_PRICE, payload={}, status=Submission.APPLIED)
+        self.assertEqual(client.get(API + "notifications").json(), {"pending": 0, "news": 0, "latest": None})
         Submission.objects.create(store=self.store, kind=Submission.PRODUCT_NEW, payload={"name": "A"})
         newest = Submission.objects.create(store=self.store, kind=Submission.PROMO_NEW, payload={"title": "B"})
         data = client.get(API + "notifications").json()
-        self.assertEqual(data, {"pending": 2, "latest": {"id": newest.pk, "store_name": "Demo Moda", "kind": "promo_new"}})
+        self.assertEqual(data, {"pending": 2, "news": 0, "latest": {"id": newest.pk, "store_name": "Demo Moda", "kind": "promo_new"}})
         client.post(f"{API}submissions/{newest.pk}/reject", {"reason": "Rasm kerak"}, content_type="application/json")
         self.assertEqual(client.get(API + "notifications").json()["pending"], 1)
+
+    def test_every_kind_a_tenant_can_send_is_announced(self):
+        """"Any request that needs a notice" (developer, 2026-12-22): a new kind added later must show up too."""
+        client = verified_client(self.manager)
+        for kind, _ in Submission.KINDS:
+            applied = kind == Submission.PRODUCT_PRICE  # the only one without approval (PRD U9)
+            sub = Submission.objects.create(
+                store=self.store, kind=kind, payload={}, status=Submission.APPLIED if applied else Submission.PENDING
+            )
+            with self.subTest(kind=kind):
+                data = client.get(API + "notifications").json()
+                self.assertEqual((data["latest"]["id"], data["latest"]["kind"]), (sub.pk, kind))
+        self.assertEqual((data["pending"], data["news"]), (len(Submission.KINDS) - 1, 1))
+
+    def test_price_news_goes_away_only_for_the_one_who_looked(self):
+        manager, boss = verified_client(self.manager), verified_client(self.superadmin)
+        prices = [
+            Submission.objects.create(store=self.store, kind=Submission.PRODUCT_PRICE, payload={}, status=Submission.APPLIED)
+            for _ in range(3)
+        ]
+
+        def news(client):
+            return client.get(API + "notifications").json()["news"]
+
+        def seen(client, upto):
+            return client.post(API + "notifications/seen", {"upto": upto}, content_type="application/json").status_code
+
+        self.assertEqual((news(manager), news(boss)), (3, 3))
+        self.assertEqual(seen(manager, prices[1].pk), 204)
+        self.assertEqual((news(manager), news(boss)), (1, 3))
+        seen(manager, prices[0].pk)  # an older page never brings news back
+        self.assertEqual(news(manager), 1)
+        seen(manager, 10**9)  # and nobody can hide changes that do not exist yet
+        self.assertEqual(news(manager), 0)
+        Submission.objects.create(store=self.store, kind=Submission.PRODUCT_PRICE, payload={}, status=Submission.APPLIED)
+        self.assertEqual(news(manager), 1)
+        self.assertEqual(seen(manager, "x"), 400)
+        self.assertEqual(seen(verified_client(self.analyst), 1), 403)
+
+    def test_a_price_row_says_which_product_and_both_prices(self):
+        product = Product.objects.create(store=self.store, name="Krossovka", price=199000)
+        for old, text in ((250000, "Krossovka: 250 000 → 199 000"), (None, "Krossovka: — → 199 000")):
+            Submission.objects.create(
+                store=self.store, kind=Submission.PRODUCT_PRICE, product=product,
+                payload={"old": old, "new": 199000}, status=Submission.APPLIED,
+            )
+            rows = verified_client(self.manager).get(API + "submissions?status=applied").json()["results"]
+            self.assertEqual(rows[0]["summary"], text)
 
     def test_asking_in_the_background_does_not_keep_the_session_alive(self):
         client = verified_client(self.manager)

@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -28,7 +28,7 @@ from analytics.reports import PERIODS, build_report
 from audit.models import AuditEntry
 from audit.services import record, snapshot
 from bot import review
-from bot.models import BotUser, Submission, TenantInvite
+from bot.models import BotUser, NewsSeen, Submission, TenantInvite
 from catalog.models import Building, Category, Floor, Store, StorePhoto, Zone
 from mallinfo.models import HomeBanner, MallInfo
 from promotions.models import Promotion
@@ -606,8 +606,9 @@ class DashboardView(PanelView):
 
 
 class NotificationsView(PanelView):
-    """Tenant requests waiting for a decision: the number in the panel's menu and top bar. The panel asks for it every
-    half minute, so it stays small and does not count as activity (config/sessions.py)."""
+    """Every tenant request staff should know about: "pending" waits for a decision, "news" took effect without one
+    (a price) and this user has not looked at it yet. The panel asks every half minute, so the answer stays small and
+    does not count as activity (config/sessions.py)."""
 
     permission_classes = [PanelUser, needs("bot.view_submission")]
 
@@ -616,6 +617,7 @@ class NotificationsView(PanelView):
             "Notifications",
             {
                 "pending": serializers.IntegerField(),
+                "news": serializers.IntegerField(),
                 "latest": inline_serializer(
                     "LatestRequest",
                     {"id": serializers.IntegerField(), "store_name": serializers.CharField(), "kind": serializers.CharField()},
@@ -625,12 +627,35 @@ class NotificationsView(PanelView):
         )
     )
     def get(self, request):
+        seen = NewsSeen.objects.filter(user=request.user).values_list("submission_id", flat=True).first() or 0
         waiting = Submission.objects.filter(status=Submission.PENDING)
-        latest = waiting.select_related("store").order_by("-id").first()
+        news = Submission.objects.filter(status=Submission.APPLIED, pk__gt=seen)
+        latest = (waiting | news).select_related("store").order_by("-id").first()
         return Response({
             "pending": waiting.count(),
+            "news": news.count(),
             "latest": latest and {"id": latest.pk, "store_name": latest.store.name, "kind": latest.kind},
         })
+
+
+class SeenIn(serializers.Serializer):
+    upto = serializers.IntegerField(min_value=1)
+
+
+class NotificationsSeenView(PanelView):
+    """The user looked at the changes without approval, up to this one. Never moves back or past the newest change."""
+
+    permission_classes = [PanelUser, needs("bot.view_submission")]
+
+    @extend_schema(request=SeenIn, responses={204: None})
+    def post(self, request):
+        data = SeenIn(data=request.data)
+        data.is_valid(raise_exception=True)
+        newest = Submission.objects.filter(status=Submission.APPLIED).aggregate(newest=Max("pk"))["newest"] or 0
+        upto = min(data.validated_data["upto"], newest)
+        NewsSeen.objects.get_or_create(user=request.user)
+        NewsSeen.objects.filter(user=request.user, submission_id__lt=upto).update(submission_id=upto)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 def day_bound(text, end=False):

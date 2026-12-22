@@ -302,6 +302,7 @@
   },
   "notifications": {
     "waiting": "Ждут проверки: {count}",
+    "news": "Изменились цены: {count}",
     "arrived": "Новая заявка: {store} — {kind}"
   },
   "kinds": {

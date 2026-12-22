@@ -163,6 +163,12 @@ class SubmissionListSerializer(serializers.ModelSerializer):
         return "cabinet" if obj.author_id else "bot"
 
     def get_summary(self, obj) -> str:
+        if obj.kind == Submission.PRODUCT_PRICE:  # which product, and from what to what
+            old, new = (
+                "—" if value is None else f"{value:,}".replace(",", " ") if isinstance(value, int) else str(value)
+                for value in (obj.payload.get("old"), obj.payload.get("new"))
+            )
+            return f"{obj.product.name if obj.product else '—'}: {old} → {new}"
         return summary(obj)
 
 

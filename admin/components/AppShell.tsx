@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
 import { fill } from "../lib/i18n";
 import { activeKey, visibleNav } from "../lib/nav";
-import { countText } from "../lib/notifications";
+import { countText, OPEN_EVENT } from "../lib/notifications";
 import DemoBadge from "./DemoBadge";
 import LangSwitch from "./LangSwitch";
 import { useNotifications } from "./Notifications";
@@ -23,7 +23,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const active = activeKey(pathname);
-  const waiting = countText(useNotifications());
+  const requests = useNotifications();
+  const waiting = countText(requests?.pending ?? 0);
+  const news = countText(requests?.news ?? 0);
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ") || me.username;
 
   useEffect(() => setOpen(false), [pathname]);
@@ -33,6 +35,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+
+  const openList = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
   async function logout() {
     await api("auth/logout", { method: "POST" }).catch(() => null);
@@ -80,8 +84,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
             ☰ {t.nav.menu}
           </button>
           {waiting && (
-            <Link href={`/${lang}/moderation`} className="topbar__alert">
+            <Link href={`/${lang}/moderation`} className="topbar__alert" onClick={openList}>
               <span aria-hidden="true">🔔</span> {fill(t.notifications.waiting, { count: waiting })}
+            </Link>
+          )}
+          {news && (
+            <Link href={`/${lang}/moderation?status=applied`} className="topbar__alert topbar__alert--news" onClick={openList}>
+              <span aria-hidden="true">🏷️</span> {fill(t.notifications.news, { count: news })}
             </Link>
           )}
           <div className="topbar__end">

@@ -829,6 +829,11 @@ a:hover {
   flex-shrink: 0;
 }
 
+.topbar__alert--news {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
 .topbar__alert:hover {
   text-decoration: underline;
 }

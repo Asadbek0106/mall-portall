@@ -4,6 +4,7 @@ import { countText, newRequest, type Notifications } from "./notifications";
 
 const state = (pending: number, id?: number): Notifications => ({
   pending,
+  news: 0,
   latest: id ? { id, store_name: "Bahor Kafe", kind: "promo_new" } : null,
 });
 

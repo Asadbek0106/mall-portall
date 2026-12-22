@@ -140,3 +140,11 @@ class Submission(models.Model):
 
             self.before = current_values(self)
         super().save(*args, **kwargs)
+
+
+class NewsSeen(models.Model):
+    """The newest change that took effect without approval (a price, PRD U9) this staff member has looked at.
+    Newer ones are counted in the panel's notice. Requests that wait need no such mark: a decision removes them."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="news_seen")
+    submission_id = models.PositiveBigIntegerField(default=0)

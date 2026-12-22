@@ -302,6 +302,7 @@
   },
   "notifications": {
     "waiting": "{count} ta ariza tasdiq kutmoqda",
+    "news": "{count} ta narx oʻzgardi",
     "arrived": "Yangi ariza: {store} — {kind}"
   },
   "kinds": {

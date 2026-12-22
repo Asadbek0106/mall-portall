@@ -13,6 +13,7 @@ import Pagination from "../../../../components/ui/Pagination";
 import { api, apiAll, query, type Page } from "../../../../lib/api";
 import { formatDateTime } from "../../../../lib/format";
 import { fill } from "../../../../lib/i18n";
+import { NOTIFY_EVENT, OPEN_EVENT } from "../../../../lib/notifications";
 import { toneOf } from "../../../../lib/status";
 import type { Store, Submission, SubmissionKind, SubmissionStatus } from "../../../../lib/types";
 import { useUrlFilters } from "../../../../lib/useUrlFilters";
@@ -31,6 +32,8 @@ function ModerationList() {
   const page = Number(values.page) || 1;
   const [data, setData] = useState<Page<Submission> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [upto, setUpto] = useState(0);
+  const [reload, setReload] = useState(0);
   const [stores, setStores] = useState<Store[]>([]);
 
   useEffect(() => {
@@ -38,12 +41,34 @@ function ModerationList() {
   }, [handleError]);
 
   useEffect(() => {
+    let alive = true; // an older answer must not replace the list of a newer filter
     setLoading(true);
     api<Page<Submission>>(`submissions${query({ status, kind: values.kind, store: values.store, page })}`)
-      .then(setData)
-      .catch(handleError)
-      .finally(() => setLoading(false));
-  }, [status, values.kind, values.store, page, handleError]);
+      .then((next) => {
+        if (!alive) return;
+        setData(next);
+        // The whole newest page of "took effect without approval" is on screen: the news up to here is seen.
+        if (status === "applied" && !values.kind && !values.store && page === 1) setUpto(next.results[0]?.id ?? 0);
+      })
+      .catch((err) => alive && handleError(err))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [status, values.kind, values.store, page, reload, handleError]);
+  useEffect(() => {
+    const again = () => setReload((n) => n + 1);
+    window.addEventListener(OPEN_EVENT, again);
+    return () => window.removeEventListener(OPEN_EVENT, again);
+  }, []);
+
+  // Opening "took effect without approval" is looking at the news: the notice in the top bar goes away for this user.
+  useEffect(() => {
+    if (!upto) return;
+    api("notifications/seen", { method: "POST", body: { upto } })
+      .then(() => window.dispatchEvent(new Event(NOTIFY_EVENT)))
+      .catch(handleError);
+  }, [upto, handleError]);
 
   const filtered = Boolean(values.status || values.kind || values.store);
   return (

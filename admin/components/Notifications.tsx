@@ -10,11 +10,11 @@ import { useSession } from "./Session";
 import { useToast } from "./ui/Toast";
 
 /**
- * How many tenant requests wait for a decision; null = unknown or not this role's work. Asked on every page change,
+ * Tenant requests staff should know about (lib/notifications.ts); null = unknown or not this role's work. Asked on every page change,
  * every 30 s while the tab is visible, when the tab is opened again and after a decision. A request that arrives
  * meanwhile also shows a short message. The server does not count these calls as activity (config/sessions.py).
  */
-export function useNotifications(): number | null {
+export function useNotifications(): Notifications | null {
   const { t, can } = useSession();
   const toast = useToast();
   const pathname = usePathname();
@@ -52,5 +52,5 @@ export function useNotifications(): number | null {
     };
   }, [allowed, pathname, t, toast]);
 
-  return data?.pending ?? null;
+  return data;
 }
