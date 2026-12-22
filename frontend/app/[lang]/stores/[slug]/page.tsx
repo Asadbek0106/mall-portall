@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 
 import ErrorNotice from "../../../../components/ErrorNotice";
 import JsonLd from "../../../../components/JsonLd";
+import SafeImage from "../../../../components/SafeImage";
 import StorePhoto from "../../../../components/StorePhoto";
 import { TrackView } from "../../../../components/Track";
 import { ApiError, getCategories, getFloors, getMallInfo, getStore, telegramHref, telHref } from "../../../../lib/api";
+import { formatLastDay } from "../../../../lib/dates";
 import { fill, getDictionary } from "../../../../lib/i18n";
 import { storeJsonLd } from "../../../../lib/jsonLd";
 import { isLocale, tr } from "../../../../lib/locale";
@@ -45,7 +47,6 @@ export default async function StorePage({ params }: Props) {
     .filter((c) => c !== undefined)
     .map((c) => tr(c.name, lang));
   const floor = floors.find((f) => f.number === store.floor && f.building?.code === store.building);
-  const dateFormat = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "uz-UZ", { day: "numeric", month: "long" });
 
   // Empty fields are not shown at all (PRD: no blank labels).
   const facts = [
@@ -131,8 +132,7 @@ export default async function StorePage({ params }: Props) {
           <ul className="gallery">
             {store.photos.slice(1).map((url) => (
               <li key={url}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt={fill(t.store.photoAlt, { name: store.name })} loading="lazy" />
+                <SafeImage src={url} alt={fill(t.store.photoAlt, { name: store.name })} />
               </li>
             ))}
           </ul>
@@ -154,7 +154,7 @@ export default async function StorePage({ params }: Props) {
               <li key={p.id} className="promo">
                 <strong>{tr(p.title, lang)}</strong>
                 {tr(p.conditions, lang) && <p>{tr(p.conditions, lang)}</p>}
-                <small>{fill(t.store.until, { date: dateFormat.format(new Date(p.ends_at)) })}</small>
+                <small>{fill(t.store.until, { date: formatLastDay(p.ends_at, lang) })}</small>
               </li>
             ))}
           </ul>

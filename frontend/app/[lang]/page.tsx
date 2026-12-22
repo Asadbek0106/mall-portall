@@ -3,6 +3,7 @@ import Link from "next/link";
 import ErrorNotice from "../../components/ErrorNotice";
 import JsonLd from "../../components/JsonLd";
 import PromotionCard from "../../components/PromotionCard";
+import SafeImage from "../../components/SafeImage";
 import { ApiError, getBanners, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
 import { fill, getDictionary } from "../../lib/i18n";
 import { mallJsonLd } from "../../lib/jsonLd";
@@ -90,8 +91,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <ul className="home-banners">
             {banners.map((b) => {
               const title = tr(b.title, lang);
-              // eslint-disable-next-line @next/next/no-img-element
-              const image = <img src={b.image_url} alt={title} loading="lazy" />;
+              const image = <SafeImage src={b.image_url} alt={title} fallback={title} />;
               const external = b.link_url.startsWith("https://");
               return (
                 <li key={b.id}>
