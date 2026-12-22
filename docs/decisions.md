@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — Price changes are announced as news with a per-user "seen" mark
+Why: the developer asked for a notice for any request that needs one. All tenant requests are bot.Submission rows of six kinds; five wait for approval and were announced since 1.11.0, only product_price (applied at once, PRD U9) was silent. Nobody decides on it, so nothing would ever remove it from a counter: bot.NewsSeen keeps the newest one each staff member has looked at, and opening "Tasdiqsiz kuchga kirgan" moves it. A test goes through every Submission kind, so a new kind cannot be forgotten.
+Rejected: counting prices together with the waiting requests (the number would mix work to do with news); a mark in the browser's localStorage (the notice would come back on another computer); asking for approval of prices (changes PRD U9, not asked).
+Revisit when: tenants change prices so often that the notice becomes noise.
+
 ## 2026-12-22 — The panel polls for new requests every 30 seconds; polling is not activity
 Why: the developer wants a new tenant request to be visible without opening Moderatsiya. One small request (a count and the newest item) every 30 s from visible tabs only is enough for a few staff members and needs no new service. SESSION_SAVE_EVERY_REQUEST would let this background call extend the 8-hour idle session forever on an unattended open panel, so config/sessions.py skips saving for this one path.
 Rejected: WebSocket or server-sent events (an ASGI server and a message broker for a few users; the Vercel proxy in between); refreshing only on page change (nothing appears while staff look at one page); a Telegram message or e-mail to staff (not asked; needs staff accounts linked to the bot).

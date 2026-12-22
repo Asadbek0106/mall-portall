@@ -87,6 +87,8 @@ O'lchov (faqat o'qish): 7-aksiyaning `banner_url` i bazada bor, `api.mallportal.
 2. Redeploy tugagach rasmni panelda qayta yuklang: eski fayl tiklanmaydi.
 3. Yana Redeploy qiling va rasm manzilini oching: 200 bo'lsa, disk doimiy.
 
+**Holat (2026-12-22, 1.11.0 dan keyin):** rasm qayta yuklangan, `promo-7-423770675607.jpg` → 200. Disk doimiyligi keyingi deploydan keyin bilinadi.
+
 ## Fayl yuklash hajmi (2026-12-22)
 Panel orqali yuklangan fayl brauzer → Vercel (admin) → Railway → Django yo'lidan o'tadi. O'lchov (login qilmasdan, `admin.mallportal.uz/api/admin/promotions/1/banner`, bazaga yozilmaydi): 3000 KB → Django 403; 4400 KB va 4700 KB → Vercel `502 ROUTER_EXTERNAL_TARGET_CONNECTION_ERROR`; to'g'ridan-to'g'ri `api.mallportal.uz` ga 4700 KB → Django 403. Ya'ni chegara Vercel'da. Shuning uchun rasm chegarasi 4 MB (`backend/adminapi/uploads.py`, `admin/lib/uploads.ts`). SVG reja (1 MB) va XLSX import (2 MB) bundan kichik.
 

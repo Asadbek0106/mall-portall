@@ -1,12 +1,12 @@
 ## Now
-Phase 5 (Ship): 1.10.0 is live on www/admin/api.mallportal.uz; the tenant cabinet works in real Telegram (developer, 2026-12-22).
-1.11.0 is ready locally, not pushed: notice of new tenant requests in the panel, correct promotion dates, no broken picture icon.
-Next: attach the Railway volume at /app/media, push 1.11.0, upload the lost promotion picture again.
+Phase 5 (Ship): 1.11.0 is live; the new picture of promotion 7 opens (200, 2026-12-22).
+1.12.0 is ready locally, not pushed: price changes are announced too, so every kind of tenant request has a notice.
+Next: push 1.12.0 (pre-deploy migrate adds one table), redeploy the backend once and check that the picture is still there.
 
 ## Open
-- [ ] Push 1.11.0 (main and tag) and set Railway APP_VERSION=1.11.0
+- [ ] Push 1.12.0 (main and tag) and set Railway APP_VERSION=1.12.0
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
-- [ ] Railway: attach a volume to the backend service at /app/media (the picture of promotion 7 is gone, 404), redeploy, upload it again, redeploy once more, the picture must stay (docs/DEPLOY.md)
+- [ ] Railway: confirm a volume is mounted at /app/media: after the 1.12.0 deploy the picture of promotion 7 must still open (docs/DEPLOY.md)
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
@@ -39,6 +39,8 @@ Next: attach the Railway volume at /app/media, push 1.11.0, upload the lost prom
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Panel: notice for price changes, readable price rows (1.12.0)
+- [x] 1.11.0 pushed and live, promotion dates correct on the site (2026-12-22) (1.11.0)
 - [x] Panel: notice and number of waiting tenant requests; promotion dates in Tashkent time (1.11.0)
 - [x] 1.10.0 pushed and live; tenant cabinet checked in real Telegram (developer, 2026-12-22)
 - [x] Tenant cabinet in the Mini App; Django /admin/ is superadmin-only (1.10.0)

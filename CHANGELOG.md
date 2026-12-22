@@ -17,6 +17,16 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — A notice for every kind of tenant request (1.12.0)
+Source: developer, 2026-12-22 ("notifications for any request that needs one")
+
+### Added
+- Staff panel: price changes, which take effect without approval, now have their own notice ("3 ta narx oʻzgardi") in the top bar and the short message. It goes away for a staff member who opened the list. The other five kinds of request were already announced.
+### Changed
+- Moderatsiya list: a price change shows the product and both prices ("Krossovka: 250 000 → 199 000").
+### Fixed
+- Moderatsiya list: a click on a notice refreshes the list when it is already open, and a late answer no longer replaces the list of a newer filter.
+
 ## 2026-12-22 — Staff see new tenant requests at once (1.11.0)
 Source: developer, 2026-12-22 (screenshots: a promotion's picture did not open; a new request was visible only inside Moderatsiya)
 

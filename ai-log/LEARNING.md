@@ -471,3 +471,11 @@
 - **Muqobil:** WebSocket — xabar darhol keladi, lekin alohida server sozlamasi kerak; bir necha xodim uchun ortiqcha.
 - **Tekshiruv savoli:** Agar polling sessiyani uzaytirsa, qanday xavf paydo bo'ladi?
 - **Holat:** needs review
+
+## 2026-12-22 — "Bajarish kerak" va "bilib qo'yish kerak" — ikki xil bildirishnoma
+- **Faza / stage:** 5 / 1.12.0
+- **Qaror / vaziyat:** Tasdiq kutayotgan arizalar va narx o'zgarishlari alohida sanaladi. Narx uchun har xodimning "qayergacha ko'rgani" bazada saqlanadi (`NewsSeen`).
+- **Nega:** Ariza tasdiqlansa yoki rad etilsa, sondan o'zi chiqadi. Narx esa allaqachon kuchga kirgan, uni hech kim "yopmaydi", shuning uchun ko'rilganini alohida belgilash kerak.
+- **Muqobil:** Belgini brauzerda (`localStorage`) saqlash — oson, lekin boshqa kompyuterda xabar qaytadan chiqadi.
+- **Tekshiruv savoli:** Bir xodim narxlarni ko'rib chiqsa, nega boshqa xodimda xabar turaveradi?
+- **Holat:** needs review
