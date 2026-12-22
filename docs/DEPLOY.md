@@ -76,7 +76,10 @@ Qadamlar:
 
 **Orqaga qaytarish:** `railway ssh` → `python manage.py set_bot_webhook --delete` (bot to'xtaydi, sayt ishlayveradi) yoki Railway'da `TELEGRAM_BOT_TOKEN` ni bo'shating.
 
-**Natija (2026-12-22):** bot @mall_portal_bot yoqildi (dasturchi). Tashqaridan: webhook GET → 405, `robots.txt` va `sitemap.xml` endi `https://www.mallportal.uz`. Telegram Desktop'da bot va Mini App ishlaydi (dasturchi skrinshotlari). Android va iOS hali sinalmagan. `/health` versiyasi hali `"dev"` (`APP_VERSION` qo'yilmagan).
+**Natija (2026-12-22):** bot @mall_portal_bot yoqildi (dasturchi). Tashqaridan: webhook GET → 405, `robots.txt` va `sitemap.xml` endi `https://www.mallportal.uz`. Telegram Desktop va Android'da bot va Mini App ishlaydi (dasturchi skrinshotlari). iOS hali sinalmagan.
+- Dasturchi xabari (2026-12-22): Railway'da `APP_VERSION` qo'yildi (skrinshotda Variables ro'yxatida; `MEDIA_ROOT`, `RAILWAY_RUN_UID`, `SERVE_MEDIA` ham bor), superadmin yaratildi.
+- Tashqaridan: `/health` hali `"version": "dev"` — o'zgaruvchi qo'shilgandan keyin servis qayta deploy qilinmagan bo'lishi mumkin (Railway o'zgaruvchini yangi deployda o'qiydi). Redeploydan keyin qayta tekshiring.
+- Volume: o'zgaruvchilar bor, lekin volume ulanganini tashqaridan tekshirib bo'lmadi — bazada hali `/media/` fayl yo'q (`/api/stores`, `/api/floors`, `/api/banners`). Tekshirish: panelda rasm yuklash → saytda ko'rinadi → Redeploy → hali ko'rinadi.
 
 ## Telegram bot (Stage 6; deploy qilinganda)
 1. Railway (backend) da `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (tasodifiy satr) va `SITE_URL=https://<sayt domeni>` ni qo'ying.

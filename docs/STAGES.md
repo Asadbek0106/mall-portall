@@ -134,7 +134,7 @@ Maqsad: sintetik 4 bino × 3 qavat majmuada majmua → bino → qavat → do'kon
 - [x] SDK faqat Telegram ichida yuklanadi; ready, expand, Orqaga tugmasi, sarlavha va fon sayt ranglarida, t.me havolalari Telegram ichida
 - [x] initData imzosi Django da tekshiriladi (HMAC, 24 soat), til botdagi tanlovdan; soxta ma'lumot 403
 - [x] Testlar: backend 9 ta (imzo, eskirish, soxta, view, menyu tugmasi), frontend 9 ta; brauzerda haqiqiy token bilan imzolangan ma'lumot: /uz/map → /ru/map, pin saqlandi
-- [ ] Haqiqiy Telegram ilovasida (Android, iOS, Desktop) sinash — Telegram Desktop: bot (/start, til, menyu) va Mini App (sarlavha, UZ/RU, bo'limlar, Aksiyalar) ishlaydi, dasturchi skrinshotlari 2026-12-22 (@mall_portal_bot); Android va iOS hali sinalmagan
+- [ ] Haqiqiy Telegram ilovasida (Android, iOS, Desktop) sinash — Telegram Desktop va Android: bot (/start, til, menyu, Aksiyalar) va Mini App (bosh sahifa, UZ/RU, bo'limlar) ishlaydi, dasturchi skrinshotlari 2026-12-22 (@mall_portal_bot); iOS hali sinalmagan
 
 ## Stage 8 — Rollar va ijarachi kabineti (TZ 5; dasturchi jadvali 2026-12-18) · 1.3.0
 **Maqsad:** admin panelda har rol faqat o'z qismini ko'radi; ijarachi o'z do'konini saytdagi admin kabinetida va botda boshqaradi, o'zgarishlar tasdiqdan keyin chiqadi.

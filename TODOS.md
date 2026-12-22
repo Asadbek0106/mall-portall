@@ -1,14 +1,13 @@
 ## Now
 Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
-Live: www.mallportal.uz, admin.mallportal.uz, api.mallportal.uz; bot @mall_portal_bot and Mini App work in Telegram Desktop (2026-12-22).
-Next: Mini App on Android/iOS, APP_VERSION on Railway, then the remaining Railway items in Open.
+Live: www.mallportal.uz, admin.mallportal.uz, api.mallportal.uz; bot @mall_portal_bot and Mini App work on Desktop and Android; superadmin created (2026-12-22).
+Next: redeploy for APP_VERSION, volume check with one upload, iOS test, API docs decision.
 
 ## Open
-- [ ] Test the Mini App in Telegram on Android and iOS (Desktop works, 2026-12-22)
-- [ ] Railway: set APP_VERSION=1.9.0 (/health shows "dev")
-- [ ] Railway: volume at /app/media + MEDIA_ROOT, SERVE_MEDIA=true, RAILWAY_RUN_UID=0
+- [ ] Railway: redeploy so APP_VERSION takes effect (/health still shows "dev" on 2026-12-22)
+- [ ] Railway: check the volume — upload a photo in the panel, redeploy, the photo is still there
+- [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
-- [ ] Railway: first superadmin via railway ssh + createsuperuser, 2FA
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
 - [ ] Developer: screen reader pass with NVDA (Windows) or TalkBack (Android) on the 5 public pages; write what was hard
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
@@ -39,6 +38,8 @@ Next: Mini App on Android/iOS, APP_VERSION on Railway, then the remaining Railwa
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Railway: APP_VERSION, MEDIA_ROOT, SERVE_MEDIA, RAILWAY_RUN_UID set; first superadmin created (developer, 2026-12-22)
+- [x] Mini App checked on Android (developer screenshots, 2026-12-22)
 - [x] Telegram bot and Mini App live (@mall_portal_bot): webhook set, SITE_URL www on Railway and Vercel (2026-12-22)
 - [x] Site, admin panel and backend live on mallportal.uz domains (developer, 2026-12-22)
 - [x] Phase 4. Build: stages 1–15 built locally; leftovers listed in Open (developer closed it 2026-12-21) (1.9.0)
