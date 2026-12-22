@@ -325,6 +325,13 @@ class ContentTests(Base):
             self.assertEqual(dict(image.getexif()), {})
         self.assertNotIn("photo.jpg", saved.image.name)  # our own random name
 
+    def test_an_image_over_4_mb_is_refused(self):
+        # The panel's Vercel proxy drops bodies from about 4.4 MB, so the server limit stays below it (uploads.py).
+        upload = SimpleUploadedFile("big.png", png() + b"\0" * (4 * 1024 * 1024), content_type="image/png")
+        response = self.api.post(API + f"stores/{self.store.pk}/photos", {"file": upload})
+        self.assertEqual((response.status_code, response.json()["file"]), (400, "Rasm 4 MB dan katta."))
+        self.assertEqual(self.store.photos.count(), 0)
+
     def test_a_script_named_like_an_image_is_refused(self):
         upload = SimpleUploadedFile("x.png", b"<script>alert(1)</script>", content_type="image/png")
         self.assertEqual(self.api.post(API + f"stores/{self.store.pk}/photos", {"file": upload}).status_code, 400)

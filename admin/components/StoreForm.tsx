@@ -8,6 +8,7 @@ import { api, apiAll } from "../lib/api";
 import { slugify } from "../lib/format";
 import { fill } from "../lib/i18n";
 import { tr, type Category, type Floor, type Photo, type Store, type Zone } from "../lib/types";
+import { imageTooBig } from "../lib/uploads";
 import DemoBadge from "./DemoBadge";
 import { usePageTitle, useSession } from "./Session";
 import Button from "./ui/Button";
@@ -280,6 +281,11 @@ function Photos({ store, onChange, editable }: { store: Store; onChange: (photos
 
   async function upload(file: File | undefined) {
     if (!file) return;
+    if (imageTooBig(file)) {
+      setError(t.uploads.tooBig);
+      if (input.current) input.current.value = "";
+      return;
+    }
     setUploading(true);
     setError("");
     const form = new FormData();

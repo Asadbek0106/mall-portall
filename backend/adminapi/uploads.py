@@ -17,7 +17,9 @@ from rest_framework.exceptions import ValidationError
 
 from catalog.validators import zone_code
 
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
+# 4 MB: uploads reach Django through the panel's Vercel proxy, which drops bodies of about 4.4 MB and more
+# (502 ROUTER_EXTERNAL_TARGET_CONNECTION_ERROR, measured 2026-12-22). The panel checks the same limit before sending.
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000  # e.g. 5000 x 5000; bigger files are almost always a mistake (or a decompression bomb)
 IMAGE_FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 MAX_SVG_BYTES = 1024 * 1024
@@ -40,7 +42,7 @@ def clean_image(upload, prefix):
     if upload is None:
         raise ValidationError({"file": "Fayl tanlanmagan."})
     if upload.size > MAX_IMAGE_BYTES:
-        raise ValidationError({"file": "Rasm 5 MB dan katta."})
+        raise ValidationError({"file": "Rasm 4 MB dan katta."})
     try:
         image = Image.open(upload)
         if image.format not in IMAGE_FORMATS:

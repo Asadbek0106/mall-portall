@@ -240,7 +240,7 @@
     "isPublished": "Saytda koʻrsatilsin",
     "save": "Doʻkonni saqlash",
     "create": "Doʻkonni yaratish",
-    "photosHint": "JPG, PNG yoki WebP, 5 MB gacha. Rasm metamaʼlumotlarsiz (masalan, GPS) saqlanadi.",
+    "photosHint": "JPG, PNG yoki WebP, 4 MB gacha. Rasm metamaʼlumotlarsiz (masalan, GPS) saqlanadi.",
     "photosEmpty": "Hali rasm yuklanmagan.",
     "photosAfterCreate": "Rasmlarni doʻkon yaratilgandan keyin yuklaysiz.",
     "upload": "Rasm yuklash",
@@ -363,7 +363,7 @@
     "bannerUrl": "Banner manzili",
     "bannerUrlHint": "Sayt hozir shu manzildagi bannerni koʻrsatadi.",
     "banner": "Banner rasmi",
-    "bannerHint": "JPG, PNG yoki WebP, 5 MB gacha.",
+    "bannerHint": "JPG, PNG yoki WebP, 4 MB gacha.",
     "bannerAfterCreate": "Banner rasmini aksiya yaratilgandan keyin yuklaysiz.",
     "bannerUploaded": "Banner yuklandi.",
     "bannerAlt": "«{name}» aksiyasi banneri",
@@ -372,6 +372,9 @@
     "save": "Aksiyani saqlash",
     "create": "Aksiyani yaratish",
     "notFound": "Aksiya topilmadi. U oʻchirilgan boʻlishi mumkin."
+  },
+  "uploads": {
+    "tooBig": "Rasm 4 MB dan katta. Kichikroq rasm tanlang yoki uni siqib qayta yuklang."
   },
   "errors": {
     "form": "Saqlanmadi: belgilangan maydonlarni tuzating.",
@@ -551,7 +554,7 @@
     "bannerSaved": "Banner saqlandi.",
     "bannerCreated": "Banner yaratildi. Endi rasmini yuklang.",
     "image": "Banner rasmi",
-    "imageHint": "JPG, PNG yoki WebP, 5 MB gacha.",
+    "imageHint": "JPG, PNG yoki WebP, 4 MB gacha.",
     "imageAfterCreate": "Rasmni banner yaratilgandan keyin yuklaysiz.",
     "upload": "Rasm yuklash",
     "uploaded": "Rasm yuklandi.",

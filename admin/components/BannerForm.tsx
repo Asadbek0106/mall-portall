@@ -9,6 +9,7 @@ import { fromLocalInput, toLocalInput } from "../lib/format";
 import { fill } from "../lib/i18n";
 import { toneOf } from "../lib/status";
 import { bannerStatus, tr, type HomeBanner } from "../lib/types";
+import { imageTooBig } from "../lib/uploads";
 import { usePageTitle, useSession } from "./Session";
 import Badge from "./ui/Badge";
 import Button from "./ui/Button";
@@ -175,6 +176,11 @@ function BannerImage({ banner, onChange, editable }: { banner: HomeBanner; onCha
 
   async function upload(file: File | undefined) {
     if (!file) return;
+    if (imageTooBig(file)) {
+      setError(t.uploads.tooBig);
+      if (input.current) input.current.value = "";
+      return;
+    }
     setUploading(true);
     setError("");
     const form = new FormData();

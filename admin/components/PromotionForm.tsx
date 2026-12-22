@@ -9,6 +9,7 @@ import { fromLocalInput, toLocalInput } from "../lib/format";
 import { fill } from "../lib/i18n";
 import { toneOf } from "../lib/status";
 import { tr, type Promotion, type Store } from "../lib/types";
+import { imageTooBig } from "../lib/uploads";
 import DemoBadge from "./DemoBadge";
 import { usePageTitle, useSession } from "./Session";
 import Badge from "./ui/Badge";
@@ -215,6 +216,11 @@ function Banner({ promo, onChange, editable }: { promo: Promotion; onChange: (p:
 
   async function upload(file: File | undefined) {
     if (!file) return;
+    if (imageTooBig(file)) {
+      setError(t.uploads.tooBig);
+      if (input.current) input.current.value = "";
+      return;
+    }
     setUploading(true);
     setError("");
     const form = new FormData();
