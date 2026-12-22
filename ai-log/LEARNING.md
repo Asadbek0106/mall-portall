@@ -478,4 +478,12 @@
 - **Nega:** Ariza tasdiqlansa yoki rad etilsa, sondan o'zi chiqadi. Narx esa allaqachon kuchga kirgan, uni hech kim "yopmaydi", shuning uchun ko'rilganini alohida belgilash kerak.
 - **Muqobil:** Belgini brauzerda (`localStorage`) saqlash — oson, lekin boshqa kompyuterda xabar qaytadan chiqadi.
 - **Tekshiruv savoli:** Bir xodim narxlarni ko'rib chiqsa, nega boshqa xodimda xabar turaveradi?
+- **Holat:** needs review (2026-12-22 javob: «boshqa xodim tasdiqlashi kerak, rad etilsa egasi sababini bilishi kerak» — bu tasdiq kutadigan arizaga to'g'ri, narxga emas: narx tasdiqlanmaydi, har xodimning o'z `NewsSeen` yozuvi bor)
+
+## 2026-12-22 — Tashqi xizmatga murojaat: avval saqla, keyin yubor
+- **Faza / stage:** 5 / 1.13.0
+- **Qaror / vaziyat:** Xodim qaror qilgach, bot do'kon egasiga yozadi. Xabar faqat qaror bazaga saqlangandan keyin (`transaction.on_commit`) va alohida thread'da ketadi.
+- **Nega:** Telegram sekin yoki ishlamay qolishi mumkin. Xabar oldin ketsa-yu, saqlash xato bersa, egasi yolg'on "tasdiqlandi" xabarini oladi. Xodim ham Telegram'ni kutib o'tirmaydi.
+- **Muqobil:** Celery kabi navbat: yuborilmagan xabarni qayta urinadi, lekin alohida worker va broker (Redis) kerak. Bizda yuborilmagan xabar faqat logga yoziladi.
+- **Tekshiruv savoli:** Agar xabar baza saqlanishidan oldin yuborilsa, qanday xato yuz berishi mumkin?
 - **Holat:** needs review

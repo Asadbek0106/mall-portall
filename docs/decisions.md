@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — The bot sends each decision to the tenant who made the request
+Why: the developer asked for it; until now the tenant had to open the request list to learn the result. The call sits in review.approve/reject, the one place both the staff panel and /admin/ go through. It runs after the decision is committed, in one background thread per process, because a new Telegram connection took 2–25 s from our container (2026-12-17) and staff must not wait for it. ASSUMPTION: only the account that sent the request is told, and only while it is linked to that store; other accounts of the same store see the result in the list.
+Rejected: sending inside the request (slow, and a Telegram error would look like a failed decision); a task queue such as Celery (a worker and a broker for a few messages a day); messaging everyone linked to the store (not asked).
+Revisit when: messages get lost often (they are logged, not retried), or a store has several people who all need to know.
+
 ## 2026-12-22 — Price changes are announced as news with a per-user "seen" mark
 Why: the developer asked for a notice for any request that needs one. All tenant requests are bot.Submission rows of six kinds; five wait for approval and were announced since 1.11.0, only product_price (applied at once, PRD U9) was silent. Nobody decides on it, so nothing would ever remove it from a counter: bot.NewsSeen keeps the newest one each staff member has looked at, and opening "Tasdiqsiz kuchga kirgan" moves it. A test goes through every Submission kind, so a new kind cannot be forgotten.
 Rejected: counting prices together with the waiting requests (the number would mix work to do with news); a mark in the browser's localStorage (the notice would come back on another computer); asking for approval of prices (changes PRD U9, not asked).

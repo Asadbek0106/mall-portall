@@ -1,12 +1,13 @@
 ## Now
-Phase 5 (Ship): 1.11.0 is live; the new picture of promotion 7 opens (200, 2026-12-22).
-1.12.0 is ready locally, not pushed: price changes are announced too, so every kind of tenant request has a notice.
-Next: push 1.12.0 (pre-deploy migrate adds one table), redeploy the backend once and check that the picture is still there.
+Phase 5 (Ship): 1.11.0 is live. 1.12.0 (price notices) and 1.13.0 (the bot tells the tenant about the decision) are ready locally, not pushed.
+Next: push main and tag v1.13.0 (pre-deploy migrate adds one table), then approve and reject one request in real Telegram.
+Also after the deploy: check that the picture of promotion 7 still opens (Railway volume).
 
 ## Open
-- [ ] Push 1.12.0 (main and tag) and set Railway APP_VERSION=1.12.0
+- [ ] Push 1.13.0 (main and tags) and set Railway APP_VERSION=1.13.0
+- [ ] After the deploy: approve one request and reject one, both messages must arrive in real Telegram
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
-- [ ] Railway: confirm a volume is mounted at /app/media: after the 1.12.0 deploy the picture of promotion 7 must still open (docs/DEPLOY.md)
+- [ ] Railway: confirm a volume is mounted at /app/media: after the 1.13.0 deploy the picture of promotion 7 must still open (docs/DEPLOY.md)
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
@@ -39,6 +40,7 @@ Next: push 1.12.0 (pre-deploy migrate adds one table), redeploy the backend once
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Bot: message to the tenant when a request is approved or rejected, with the reason (1.13.0)
 - [x] Panel: notice for price changes, readable price rows (1.12.0)
 - [x] 1.11.0 pushed and live, promotion dates correct on the site (2026-12-22) (1.11.0)
 - [x] Panel: notice and number of waiting tenant requests; promotion dates in Tashkent time (1.11.0)

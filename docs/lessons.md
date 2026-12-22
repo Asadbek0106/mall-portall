@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-22 — A test for "Telegram refused the message" passed for the wrong reason: the exception class was not imported, and the NameError was logged at a level the test accepted too → Rule: when a test expects a logged failure, check the text of the message, not only that something was logged.
 - 2026-12-22 — The background poll did not extend the session, but it made the start page refetch `/dashboard`, which did (independent review) → Rule: when a background call must not count as activity, nothing it triggers may call another endpoint; pass the data along instead.
 - 2026-12-22 — The date on a promotion card was right locally and one day early in production: the server renders dates in its own time zone (Vercel is UTC), and `ends_at` is the midnight after the last day → Rule: every date shown to people gets an explicit `timeZone: "Asia/Tashkent"`; an exclusive end is shown as the moment before it.
 - 2026-12-22 — A picture uploaded in production returned 404 later, although `MEDIA_ROOT` was set: a variable only names a folder, it does not make the folder permanent → Rule: after setting up file storage, upload, redeploy and open the file again before calling it done.

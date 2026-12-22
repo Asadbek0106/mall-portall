@@ -17,6 +17,14 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — The bot tells the tenant about the decision (1.13.0)
+Source: developer, 2026-12-22 ("the store owner must get a notification that the request was approved or rejected")
+
+### Added
+- Telegram bot: when staff approve or reject a request, the tenant who sent it gets a message in their language (uz/ru) with what it was about and, for a refusal, the reason.
+### Changed
+- Staff panel: the hint under the refusal reason says that the bot sends it to the tenant.
+
 ## 2026-12-22 — A notice for every kind of tenant request (1.12.0)
 Source: developer, 2026-12-22 ("notifications for any request that needs one")
 
