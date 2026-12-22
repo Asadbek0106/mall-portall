@@ -76,6 +76,8 @@ Qadamlar:
 
 **Orqaga qaytarish:** `railway ssh` → `python manage.py set_bot_webhook --delete` (bot to'xtaydi, sayt ishlayveradi) yoki Railway'da `TELEGRAM_BOT_TOKEN` ni bo'shating.
 
+**Natija (2026-12-22):** bot @mall_portal_bot yoqildi (dasturchi). Tashqaridan: webhook GET → 405, `robots.txt` va `sitemap.xml` endi `https://www.mallportal.uz`. Telegram Desktop'da bot va Mini App ishlaydi (dasturchi skrinshotlari). Android va iOS hali sinalmagan. `/health` versiyasi hali `"dev"` (`APP_VERSION` qo'yilmagan).
+
 ## Telegram bot (Stage 6; deploy qilinganda)
 1. Railway (backend) da `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (tasodifiy satr) va `SITE_URL=https://<sayt domeni>` ni qo'ying.
 2. `python manage.py migrate` (bot jadvallari: `catalog.0003_product`, `bot.0001_initial`).

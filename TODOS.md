@@ -1,12 +1,10 @@
 ## Now
 Phase 5 (Ship) started 2026-12-21 on 1.9.0; Phase 4 leftovers stay in Open. Hosting: Vercel + Railway + Neon (decision 2026-12-15).
-Live: www.mallportal.uz, admin.mallportal.uz, api.mallportal.uz (developer, 2026-12-22). Now: Telegram Mini App in production.
-Next: bot variables on Railway (bot is off: webhook 404), SITE_URL=https://www.mallportal.uz on Railway and Vercel, set_bot_webhook, test in Telegram (docs/DEPLOY.md).
+Live: www.mallportal.uz, admin.mallportal.uz, api.mallportal.uz; bot @mall_portal_bot and Mini App work in Telegram Desktop (2026-12-22).
+Next: Mini App on Android/iOS, APP_VERSION on Railway, then the remaining Railway items in Open.
 
 ## Open
-- [ ] Railway: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, SITE_URL=https://www.mallportal.uz; then set_bot_webhook https://api.mallportal.uz
-- [ ] Vercel (frontend): SITE_URL=https://www.mallportal.uz (sitemap and robots still show mall-portall.vercel.app)
-- [ ] Test the Mini App in Telegram on Android, iOS and Desktop (Stage 7)
+- [ ] Test the Mini App in Telegram on Android and iOS (Desktop works, 2026-12-22)
 - [ ] Railway: set APP_VERSION=1.9.0 (/health shows "dev")
 - [ ] Railway: volume at /app/media + MEDIA_ROOT, SERVE_MEDIA=true, RAILWAY_RUN_UID=0
 - [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
@@ -41,6 +39,7 @@ Next: bot variables on Railway (bot is off: webhook 404), SITE_URL=https://www.m
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Telegram bot and Mini App live (@mall_portal_bot): webhook set, SITE_URL www on Railway and Vercel (2026-12-22)
 - [x] Site, admin panel and backend live on mallportal.uz domains (developer, 2026-12-22)
 - [x] Phase 4. Build: stages 1–15 built locally; leftovers listed in Open (developer closed it 2026-12-21) (1.9.0)
 - [x] Independent security review findings fixed: Basic auth, /admin/ SVG plan, shared rate-limit cache, recovery codes need the password, XLSX column bound, Mini App limit, HSTS/HTTPS redirect, security headers (1.9.0)
