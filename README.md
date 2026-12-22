@@ -19,7 +19,10 @@ This project is a mobile-first website for a mall (the real client's name is rem
 
 ## What the visitor can do
 
-The live demo runs with demo data (version 1.13.0). Screenshots are not added yet.
+The live demo runs with demo data (version 1.13.0).
+
+<p align="center"><img src="docs/screenshots/site-home.jpg" alt="Home page on a phone: search box, opening hours, call and address buttons, categories" width="30%"> <img src="docs/screenshots/site-stores.jpg" alt="Store list on a phone: four buildings, search, category and floor filters" width="30%"> <img src="docs/screenshots/site-map.jpg" alt="Floor map on a phone: the chosen store is highlighted with a red pin" width="30%"></p>
+<p align="center"><sub>The site at phone size, 22 December 2026. The mall and the stores are invented.</sub></p>
 
 - **Find a store fast:** search by name, filter by category and floor, in Uzbek or Russian.
 - **See where it is:** pick a store and the map opens on the right floor with the store's zone highlighted and a red marker. The demo has three floors, so floor switching is shown.
@@ -70,7 +73,7 @@ docker compose up --build
 
 ## Deploy
 
-See [docs/DEPLOY.md](docs/DEPLOY.md) (written in Stage 5, includes rollback).
+See [docs/DEPLOY.md](docs/DEPLOY.md): from scratch, the CI gate and rollback. [CI](.github/workflows/ci.yml) runs the tests on every push to `main` and every pull request.
 
 ## Docs
 

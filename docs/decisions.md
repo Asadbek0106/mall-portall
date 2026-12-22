@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-22 — GitHub Actions runs the tests; Railway and Vercel wait for it
+Why: AGENTS.md section 7 says a deploy must not go out when tests fail, and until now every push to main was deployed untested. Both hosts can wait for GitHub checks on their own (Railway "Wait for CI", Vercel "Deployment Checks"), so the workflow only runs checks and holds no deploy keys. It uses a real PostgreSQL 17, like production.
+Rejected: deploying from the workflow with the Railway and Vercel command line tools (two more secrets to store and rotate); a git pre-push hook (runs only on one computer and can be skipped).
+Revisit when: the free GitHub allowance for a private repository runs out, or Vercel's plan does not offer Deployment Checks.
+
 ## 2026-12-22 — The bot sends each decision to the tenant who made the request
 Why: the developer asked for it; until now the tenant had to open the request list to learn the result. The call sits in review.approve/reject, the one place both the staff panel and /admin/ go through. It runs after the decision is committed, in one background thread per process, because a new Telegram connection took 2–25 s from our container (2026-12-17) and staff must not wait for it. ASSUMPTION: only the account that sent the request is told, and only while it is linked to that store; other accounts of the same store see the result in the list.
 Rejected: sending inside the request (slow, and a Telegram error would look like a failed decision); a task queue such as Celery (a worker and a broker for a few messages a day); messaging everyone linked to the store (not asked).
