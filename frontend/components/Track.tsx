@@ -18,14 +18,15 @@ export function TrackView({ event, lang }: { event: AnalyticsEvent; lang: string
   return null;
 }
 
-/** Counts every page the visitor opens, also client-side navigation between pages (TZ 3 "sayt tashriflari"). */
+/** Counts every page the visitor opens, also client-side navigation between pages (TZ 3 "sayt tashriflari").
+ *  A tenant working in the cabinet is not a visit. */
 export function PageViewTracker({ lang }: { lang: string }) {
   const path = usePathname();
   const sent = useRef(""); // StrictMode runs effects twice in development: one path = one event
   useEffect(() => {
     if (sent.current === path) return;
     sent.current = path;
-    track({ kind: "page_view" }, lang);
+    if (path !== `/${lang}/cabinet`) track({ kind: "page_view" }, lang);
   }, [path, lang]);
   return null;
 }

@@ -5,39 +5,12 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { isLocaleValue, isTelegramLaunch, linkTarget, SESSION_FLAG, TELEGRAM_SDK, withLanguage } from "../lib/miniapp";
-
-type WebApp = {
-  initData: string;
-  ready(): void;
-  expand(): void;
-  isVersionAtLeast(version: string): boolean;
-  setHeaderColor(color: string): void;
-  setBackgroundColor(color: string): void;
-  openLink(url: string): void;
-  openTelegramLink(url: string): void;
-  BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
-};
-declare global {
-  interface Window {
-    Telegram?: { WebApp?: WebApp };
-  }
-}
+import { TENANT_EVENT, TENANT_FLAG } from "../lib/cabinet";
+import { isLocaleValue, isTelegramLaunch, linkTarget, SESSION_FLAG, withLanguage } from "../lib/miniapp";
+import { loadSdk, type WebApp } from "../lib/telegramSdk";
 
 const ENTRY_KEY = "tg-entry";
 const LANG_CHECKED = "tg-lang-checked";
-
-function loadSdk(): Promise<WebApp | null> {
-  if (window.Telegram?.WebApp) return Promise.resolve(window.Telegram.WebApp);
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = TELEGRAM_SDK;
-    script.async = true;
-    script.onload = () => resolve(window.Telegram?.WebApp ?? null);
-    script.onerror = () => resolve(null);
-    document.head.appendChild(script);
-  });
-}
 
 /** A colour token as #RRGGBB, the only format Telegram accepts. */
 function tokenHex(name: string): string | null {
@@ -83,7 +56,7 @@ export default function TelegramMiniApp() {
     };
   }, []);
 
-  // 2. Language: the one the person chose in the bot; Telegram's data is checked on the server first (TZ 6).
+  // 2. Language and tenant link: the language the person chose in the bot; Telegram's data is checked on the server first (TZ 6).
   useEffect(() => {
     if (!app?.initData || sessionStorage.getItem(LANG_CHECKED)) return;
     sessionStorage.setItem(LANG_CHECKED, "1");
@@ -94,6 +67,8 @@ export default function TelegramMiniApp() {
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        sessionStorage.setItem(TENANT_FLAG, data?.tenant === true ? "1" : "0"); // only shows the menu link (NavLinks)
+        window.dispatchEvent(new Event(TENANT_EVENT));
         const lang = data?.language;
         if (!isLocaleValue(lang)) return;
         const target = withLanguage(window.location.pathname + window.location.search, lang);

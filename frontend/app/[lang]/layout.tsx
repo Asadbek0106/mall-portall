@@ -87,6 +87,7 @@ export default async function LangLayout({
                 { href: `/${lang}/promotions`, text: t.nav.promotions },
                 { href: `/${lang}/about`, text: t.nav.about },
               ]}
+              tenantLink={{ href: `/${lang}/cabinet`, text: t.nav.cabinet }}
             />
           </div>
         </header>

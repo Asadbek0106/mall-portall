@@ -7,7 +7,8 @@
     "map": "Xarita",
     "promotions": "Aksiyalar",
     "about": "Biz haqimizda",
-    "demo3d": "3D"
+    "demo3d": "3D",
+    "cabinet": "Kabinet"
   },
   "langName": {
     "uz": "Oʻzbekcha",
@@ -191,5 +192,97 @@
   "privacy": {
     "title": "Maxfiylik siyosati",
     "link": "Maxfiylik siyosati"
+  },
+  "cabinet": {
+    "title": "Ijarachi kabineti",
+    "intro": "Yangi mahsulot, aksiya va kontaktlar maʼmuriyat tasdiqlagach saytda chiqadi. Narx darhol oʻzgaradi.",
+    "tabs": {
+      "store": "Doʻkonim",
+      "products": "Mahsulotlar",
+      "promotions": "Aksiyalar",
+      "requests": "Soʻrovlarim"
+    },
+    "loading": "Yuklanmoqda…",
+    "retry": "Qayta urinish",
+    "edit": "Oʻzgartirish",
+    "save": "Saqlash",
+    "send": "Tasdiqqa yuborish",
+    "sending": "Yuborilmoqda…",
+    "cancel": "Bekor qilish",
+    "hidden": "saytda koʻrinmaydi",
+    "sent": "Tasdiqqa yuborildi. Holatini “Soʻrovlarim” boʻlimida koʻrasiz.",
+    "priceChanged": "Narx oʻzgardi.",
+    "nothingChanged": "Hech narsa oʻzgarmadi.",
+    "failed": "Yuborib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.",
+    "tooFast": "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin urinib koʻring.",
+    "tooManyPending": "Tasdiq kutayotgan soʻrovlaringiz juda koʻp. Ular koʻrib chiqilgach yuboring.",
+    "gone": "Bu yozuv topilmadi. Kabinetni qayta oching.",
+    "problems": {
+      "outside": "Kabinet faqat Telegram ichida ochiladi: markaz botiga kirib, Mini App tugmasini bosing.",
+      "expired": "Xavfsizlik uchun kirish muddati tugadi. Mini App oynasini yopib, botdan qayta oching.",
+      "notLinked": "Bu Telegram akkaunt doʻkonga bogʻlanmagan. Maʼmuriyat bergan kodni botga yuboring: /ijarachi KOD. Keyin Mini App oynasini qayta oching.",
+      "failed": "Kabinetni yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring."
+    },
+    "store": {
+      "phone": "Telefon",
+      "telegram": "Telegram username",
+      "telegramHint": "Masalan: lola_beauty",
+      "hoursUz": "Ish vaqti (oʻzbekcha)",
+      "hoursRu": "Ish vaqti (ruscha)"
+    },
+    "products": {
+      "add": "Yangi mahsulot",
+      "name": "Nomi",
+      "price": "Narxi, soʻm",
+      "priceHint": "Boʻsh qoldirsangiz, narx koʻrsatilmaydi.",
+      "priceHintEdit": "Narx darhol oʻzgaradi. Boʻsh qoldirsangiz, koʻrsatilmaydi.",
+      "sum": "{price} soʻm",
+      "noPrice": "Narx koʻrsatilmagan",
+      "inStock": "Mavjud",
+      "outOfStock": "Mavjud emas",
+      "search": "Mahsulot qidirish",
+      "empty": "Hali mahsulot yoʻq.",
+      "notFound": "Bunday mahsulot topilmadi."
+    },
+    "promotions": {
+      "add": "Yangi aksiya",
+      "titleUz": "Sarlavha (oʻzbekcha)",
+      "titleRu": "Sarlavha (ruscha)",
+      "conditionsUz": "Shartlar (oʻzbekcha)",
+      "conditionsRu": "Shartlar (ruscha)",
+      "ruHint": "Ruscha matn boʻsh boʻlsa, oʻzbekchasi koʻrsatiladi.",
+      "start": "Birinchi kuni",
+      "end": "Oxirgi kuni",
+      "empty": "Hali aksiya yoʻq."
+    },
+    "requests": {
+      "empty": "Hali hech narsa yubormagansiz.",
+      "reason": "Sabab",
+      "more": "Yana koʻrsatish",
+      "kinds": {
+        "product_new": "Yangi mahsulot",
+        "product_price": "Narx",
+        "product_stock": "Mavjudlik",
+        "promo_new": "Yangi aksiya",
+        "promo_edit": "Aksiya tahriri",
+        "store_info": "Doʻkon kontaktlari"
+      },
+      "statuses": {
+        "pending": "Tasdiq kutilmoqda",
+        "approved": "Tasdiqlandi",
+        "rejected": "Rad etildi",
+        "applied": "Darhol kuchga kirdi"
+      }
+    },
+    "errors": {
+      "phone": "Telefon raqamini toʻliq yozing. Masalan: +998 71 123-45-67",
+      "telegram": "Username 5–32 belgi: lotin harflari, raqam va _",
+      "name": "Mahsulot nomini yozing (120 belgigacha)",
+      "price": "Narxni faqat raqam bilan yozing. Masalan: 45000",
+      "title_uz": "Oʻzbekcha sarlavhani yozing (150 belgigacha)",
+      "start": "Birinchi kunni tanlang",
+      "end": "Oxirgi kun birinchi kundan oldin boʻlmasin",
+      "other": "Bu maydonni tekshiring"
+    }
   }
 }

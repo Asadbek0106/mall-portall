@@ -1741,3 +1741,139 @@ button.chip:focus-visible {
 .privacy-page { max-width: 70ch; }
 .privacy-page p { white-space: pre-line; }
 .site-footer a { color: inherit; }
+
+/* Tenant cabinet (Mini App) */
+.cabinet {
+  max-width: 640px;
+}
+.cab-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+@media (min-width: 600px) {
+  .cab-tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.cab-tabs button {
+  min-height: var(--tap-target);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cab-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--color-on-accent);
+}
+.cab-message {
+  scroll-margin: var(--space-4);
+  margin: var(--space-4) 0;
+}
+.cab-message:not(:empty) {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.cab-message[data-bad]:not(:empty) {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.cab-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.cab-card .cab-form {
+  margin: var(--space-3) 0 0;
+}
+.cabinet .field textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 400;
+  resize: vertical;
+}
+.cabinet .field small {
+  font-weight: 400;
+}
+.cabinet [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+.cab-error {
+  color: var(--color-danger);
+}
+.cab-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+.cab-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+}
+.cab-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.cab-buttons,
+.cab-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.cab-row {
+  justify-content: space-between;
+}
+.cab-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.cab-card {
+  padding: var(--space-3) var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow-wrap: anywhere;
+}
+.cab-card h2 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.cab-card p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.cab-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.cab-status[data-status="pending"] {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.cab-status[data-status="rejected"] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
