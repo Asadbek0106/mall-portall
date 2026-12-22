@@ -13,7 +13,7 @@ def is_panel_user(user):
         return False
     if user.is_superuser:
         return True
-    # The tenant works in Telegram (task: "ijarachi panelga kirmaydi"), even if their account is staff for the cabinet.
+    # The tenant works in Telegram (task: "ijarachi panelga kirmaydi"), even if an old login of theirs is staff.
     return user.is_staff and not user.groups.filter(name=TENANT).exists()
 
 

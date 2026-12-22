@@ -267,8 +267,8 @@
     "colSource": "Qayerdan",
     "colStatus": "Holat",
     "source": {
-      "bot": "Telegram bot",
-      "cabinet": "Kabinet"
+      "bot": "Telegram (bot yoki Mini App)",
+      "cabinet": "Eski kabinet"
     },
     "emptyPendingTitle": "Tasdiq kutayotgan oʻzgarish yoʻq",
     "emptyPendingText": "Ijarachilar yangi oʻzgarish yuborsa, shu yerda paydo boʻladi.",
@@ -290,7 +290,7 @@
     "reject": "Rad etish",
     "rejectTitle": "Oʻzgarishni rad etish",
     "rejectReason": "Sabab",
-    "rejectHint": "Ijarachi bu sababni botdagi soʻrovlari roʻyxatida koʻradi. 200 belgigacha.",
+    "rejectHint": "Ijarachi bu sababni bot va Mini App’dagi soʻrovlari roʻyxatida koʻradi. 200 belgigacha.",
     "rejectConfirm": "Rad etish",
     "rejectRequired": "Sababni yozing: ijarachi nimani tuzatishni bilsin.",
     "rejected": "Oʻzgarish rad etildi.",
@@ -570,7 +570,7 @@
   },
   "tenants": {
     "title": "Ijarachilar",
-    "intro": "Ijarachi (doʻkon egasi) panelga kirmaydi: u Telegram bot orqali ishlaydi. Bu yerda unga bir martalik kod berasiz va bogʻlangan akkauntlarni boshqarasiz.",
+    "intro": "Ijarachi (doʻkon egasi) panelga kirmaydi: u Telegram bot va undagi Mini App kabineti orqali ishlaydi. Bu yerda unga bir martalik kod berasiz va bogʻlangan akkauntlarni boshqarasiz.",
     "invitesTitle": "Taklif kodlari",
     "invitesHelp": "Kodni ijarachiga bering: u botga shu buyruqni yuboradi va akkaunti doʻkonga bogʻlanadi. Kod bir marta ishlaydi va {days} kun amal qiladi.",
     "newInvite": "Yangi kod",
@@ -617,7 +617,7 @@
   },
   "users": {
     "title": "Foydalanuvchilar",
-    "intro": "Panel xodimlari. Ijarachilar bu yerda koʻrinmaydi: ular Telegram bot orqali ishlaydi. Foydalanuvchi oʻchirilmaydi, faqat bloklanadi — audit tarixi saqlanib qoladi.",
+    "intro": "Panel xodimlari. Ijarachilar bu yerda koʻrinmaydi: ular Telegram bot va Mini App orqali ishlaydi. Foydalanuvchi oʻchirilmaydi, faqat bloklanadi — audit tarixi saqlanib qoladi.",
     "add": "Foydalanuvchi qoʻshish",
     "caption": "Panel foydalanuvchilari",
     "colUser": "Foydalanuvchi",

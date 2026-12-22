@@ -21,8 +21,8 @@ CSRF and a two-factor code). The panel hides menus by role; the server checks ev
 | Analytics (per day, week or month; CSV export) | yes | — | yes |
 | Audit (who changed what: old → new) | yes | yes | — |
 
-Tenants (store owners) do not use this panel: they work in the Telegram bot, and the Django `/admin/`
-cabinet shows them only their own store. Roles and their permissions live in `backend/accounts/roles.py`.
+Tenants (store owners) do not use this panel: they work in the Telegram bot and its
+Mini App cabinet, which show only their own store. Roles and their permissions live in `backend/accounts/roles.py`.
 
 ## First login
 
@@ -34,8 +34,8 @@ cabinet shows them only their own store. Roles and their permissions live in `ba
 5. To change your own password or get new recovery codes, click your name in the top bar (**My account**).
    New codes replace the old ones and are shown once. Changing the password ends your sessions on other devices.
 
-The Django admin at `/admin/` is not for daily work: it opens only for a superadmin with a two-factor code,
-and for tenants (their store cabinet). Content managers and analysts are sent to this panel.
+The Django admin at `/admin/` is not for daily work: it opens only for a superadmin with a two-factor code.
+Content managers and analysts are sent to this panel, tenants to the Mini App.
 
 ## Everyday tasks
 
@@ -47,7 +47,7 @@ and for tenants (their store cabinet). Content managers and analysts are sent to
   then all rows are saved together and each one goes into the audit log. An empty cell leaves the field
   as it is.
 - **Approve a tenant's change:** Moderation → open the row, compare old and new, approve, or reject with a
-  reason (the tenant sees the reason in the bot's list of their requests).
+  reason (the tenant sees the reason in their list of requests, in the bot and the Mini App).
 - **Promotions:** Promotions → Add. Dates decide when it shows; a banner image is optional.
 - **Floor plan:** Floors and map → a floor → upload the SVG plan (unsafe parts such as scripts are removed on
   upload), then link each zone to a store.

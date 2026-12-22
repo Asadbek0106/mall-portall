@@ -5,7 +5,7 @@
 | Superadmin         | everything, roles, users                                | Django `is_superuser`     |
 | Kontent-menejer    | stores, promotions, approving tenant changes (no roles) | group below               |
 | Analitik           | only sees reports                                       | group below               |
-| Ijarachi           | only their own store                                    | group + TenantAccount     |
+| Ijarachi           | only their own store, in the Telegram Mini App          | bot.BotUser.tenant_store  |
 | Tashrif buyuruvchi | sees the site                                           | no account, no role       |
 
 The groups are rebuilt from this table after every `migrate` (and by `manage.py sync_roles`), so the code is the
@@ -36,11 +36,9 @@ ROLES = {
     ANALYST: {
         "analytics": {"report": ("view",)},
     },
-    TENANT: {
-        # Proxy models in accounts/models.py: every list is filtered to the tenant's own store.
-        "accounts": {"mystore": ("view", "change"), "myproduct": ("view", "add", "change"),
-                     "mypromotion": ("view", "add", "change"), "myrequest": ("view",)},
-    },
+    # No permissions: tenants work in Telegram (bot/cabinet.py). The group stays so that an old tenant login is
+    # recognised and kept out of the staff panel and /admin/.
+    TENANT: {},
 }
 
 
@@ -72,13 +70,3 @@ def sync_roles(strict=True):
     for name, spec in ROLES.items():
         group, _ = Group.objects.get_or_create(name=name)
         group.permissions.set(permissions_for(spec))
-
-
-def tenant_store(user):
-    """The store this user may manage in the cabinet, or None (not a tenant, or the account was switched off)."""
-    if not user.is_authenticated or not user.is_active or user.is_superuser:
-        return None
-    account = getattr(user, "tenant", None)
-    if account is None or not user.groups.filter(name=TENANT).exists():
-        return None
-    return account.store
