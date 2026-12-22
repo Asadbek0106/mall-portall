@@ -19,7 +19,7 @@ This project is a mobile-first website for a mall (the real client's name is rem
 
 ## What the visitor can do
 
-The live demo runs with demo data (version 1.11.0; 1.13.0 is not deployed yet). Screenshots are not added yet.
+The live demo runs with demo data (version 1.13.0). Screenshots are not added yet.
 
 - **Find a store fast:** search by name, filter by category and floor, in Uzbek or Russian.
 - **See where it is:** pick a store and the map opens on the right floor with the store's zone highlighted and a red marker. The demo has three floors, so floor switching is shown.

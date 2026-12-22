@@ -1,24 +1,30 @@
 ## Now
-Phase 5 (Ship): 1.11.0 is live. 1.12.0 (price notices) and 1.13.0 (the bot tells the tenant about the decision) are ready locally, not pushed.
-Next: push main and tag v1.13.0 (pre-deploy migrate adds one table), then approve and reject one request in real Telegram.
-Also after the deploy: check that the picture of promotion 7 still opens (Railway volume).
+Phase 5 (Ship): the code of 1.13.0 is live on www/admin/api.mallportal.uz; what is left for the phase is marked "Phase 5" below.
+Blocker: uploaded pictures disappear on every deploy, the Railway volume is not mounted at /app/media.
+Next: the volume (developer), then DEPLOY.md steps and rollback, README screenshots, CI.
 
 ## Open
-- [ ] Push 1.13.0 (main and tags) and set Railway APP_VERSION=1.13.0
-- [ ] After the deploy: approve one request and reject one, both messages must arrive in real Telegram
+- [ ] Phase 5 (developer, blocker): Railway volume at /app/media — promotion 7's picture was 200 before the 1.13.0 deploy and 404 after it, so uploads do not survive a deploy (docs/DEPLOY.md)
+- [ ] Phase 5 (developer): Railway APP_VERSION=1.13.0 (/health still says 1.11.0 while newer code is live)
+- [ ] Phase 5 (developer): approve one request and reject one, both messages must arrive in real Telegram; the panel's notices must show (needs migrate of 1.12.0)
+- [ ] Phase 5: docs/DEPLOY.md — "Qadamlar" is empty: write the deploy from scratch (Neon, Railway, two Vercel projects, variables)
+- [ ] Phase 5: docs/DEPLOY.md — write the rollback of the backend and the public site to the last good version (only the panel and the bot have one)
+- [ ] Phase 5: README.md — screenshots of the public site (only the staff panel has them)
+- [ ] Phase 5: the deploy must not go out when tests fail (AGENTS.md section 7): there is no CI in the repo
+- [ ] Phase 5: Lighthouse mobile on the live site (PRD M4, target >= 80; measured only locally)
+- [ ] Phase 5: check that a change in the panel appears on the live site (revalidation)
+- [ ] Phase 5 (developer): decide API_DOCS_PUBLIC (Swagger is open to everyone now)
+- [ ] Phase 5 (developer): check X-Forwarded-For / REMOTE_ADDR in Railway logs and set NUM_PROXIES (docs/DEPLOY.md step 4)
+- [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects
+- [ ] Manually check RESEARCH.md section 6 items
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
-- [ ] Railway: confirm a volume is mounted at /app/media: after the 1.13.0 deploy the picture of promotion 7 must still open (docs/DEPLOY.md)
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
-- [ ] Railway: decide API_DOCS_PUBLIC (docs are public now)
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
 - [ ] Developer: screen reader pass with NVDA (Windows) or TalkBack (Android) on the 5 public pages; write what was hard
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
 - [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
-- [ ] Deploy blocker: uploaded files (/media/) are not served with DEBUG=false; decide storage (OPEN_QUESTIONS #46, R2 or Railway volume) and serve it
-- [ ] Deploy blocker: hosting accounts and choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
-- [ ] After deploy: check X-Forwarded-For / REMOTE_ADDR on Railway and set NUM_PROXIES so the login limit sees the visitor, not Vercel (docs/DEPLOY.md step 4)
-- [ ] After deploy: raise HSTS_SECONDS to 31536000 once the live site works over https
+- [ ] Phase 5: hosting choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
 - [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52)
 - [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
 - [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
@@ -27,19 +33,15 @@ Also after the deploy: check that the picture of promotion 7 still opens (Railwa
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
 - [ ] Developer: confirm the 4 buildings are 4 blocks of one building as in the reference image (OPEN_QUESTIONS #31)
 - [ ] Stakeholder: real photos, drone video and real floor plans (OPEN_QUESTIONS #26, #27)
-- [ ] Lighthouse mobile Performance check (PRD M4, target >= 80) after deploy
-- [ ] Stage 2: Vercel deploy, check revalidation on the live site, release 0.2.0
 - [ ] Stakeholder: should search match Cyrillic spelling of Uzbek names (OPEN_QUESTIONS #25)?
 - [ ] Give the deadline date (OPEN_QUESTIONS #22)
-- [ ] Stage 1: create a Neon project and a Railway service (developer's accounts), deploy backend, check /health
-- [ ] Stage 1: release 0.1.0 (VERSION, CHANGELOG, tag) after the deploy works
-- [ ] Manually check RESEARCH.md section 6 items before Phase 5
 
 ## Phases
 - [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] 1.12.0 and 1.13.0 pushed; new code confirmed live from outside (1.13.0)
 - [x] Bot: message to the tenant when a request is approved or rejected, with the reason (1.13.0)
 - [x] Panel: notice for price changes, readable price rows (1.12.0)
 - [x] 1.11.0 pushed and live, promotion dates correct on the site (2026-12-22) (1.11.0)
