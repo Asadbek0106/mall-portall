@@ -1,0 +1,71 @@
+# Every push to main and every pull request: types, tests, migrations and docs. Railway ("Wait for CI") and Vercel
+# ("Deployment Checks") hold a deploy until these jobs pass; how to switch that on: docs/DEPLOY.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: mall
+          POSTGRES_USER: mall
+          POSTGRES_HOST_AUTH_METHOD: trust # an empty database that lives for one job; nothing to protect
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U mall" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      SECRET_KEY: only-for-tests
+      DEBUG: "true"
+      DATABASE_URL: postgres://mall@localhost:5432/mall
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13" # same as backend/Dockerfile
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Every model change has a migration
+        run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test --noinput --parallel 4
+
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # show the result of both apps
+      matrix:
+        app: [frontend, admin]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # same as the Dockerfiles
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/docs_check.py
