@@ -44,10 +44,11 @@ def webhook(request):
 
 
 class MiniAppSession(APIView):
-    """POST {"init_data": "<Telegram.WebApp.initData>"} -> {"language": "uz" | "ru"}.
+    """POST {"init_data": "<Telegram.WebApp.initData>"} -> {"language": "uz" | "ru", "tenant": bool}.
 
     Called by the site (through its own /api/miniapp route) when it runs inside Telegram. The answer is used
-    only to open the site in the language the person chose in the bot. Nothing new is stored.
+    only to open the site in the language the person chose in the bot and to show a tenant the link to their
+    cabinet (the cabinet itself checks the data again on every call: bot/cabinet.py). Nothing new is stored.
     """
 
     authentication_classes = []
@@ -59,7 +60,10 @@ class MiniAppSession(APIView):
     @extend_schema(
         request=inline_serializer("MiniAppIn", {"init_data": serializers.CharField(max_length=4096)}),
         responses={
-            200: inline_serializer("MiniAppOut", {"language": serializers.ChoiceField(choices=["uz", "ru"])}),
+            200: inline_serializer(
+                "MiniAppOut",
+                {"language": serializers.ChoiceField(choices=["uz", "ru"]), "tenant": serializers.BooleanField()},
+            ),
             403: OpenApiResponse(description="initData is not signed by our bot or is too old"),
             404: OpenApiResponse(description="The bot token is not set"),
         },
@@ -71,6 +75,6 @@ class MiniAppSession(APIView):
         user = validate_init_data(init_data if isinstance(init_data, str) else "", settings.TELEGRAM_BOT_TOKEN)
         if not user:
             return Response({"error": "invalid init data"}, status=403)
-        saved = BotUser.objects.filter(telegram_id=user["id"]).values_list("language", flat=True).first()
-        language = saved or ("ru" if str(user.get("language_code", "")).startswith("ru") else "uz")
-        return Response({"language": language})
+        saved = BotUser.objects.filter(telegram_id=user["id"]).first()
+        language = (saved and saved.language) or ("ru" if str(user.get("language_code", "")).startswith("ru") else "uz")
+        return Response({"language": language, "tenant": bool(saved and saved.tenant_store_id)})

@@ -242,6 +242,17 @@ class TenantTests(BotTestCase):
         self.send(message(f"/ijarachi {invite.code}", user_id=999))
         self.assertIn(TEXTS["uz"]["tenant_bad_code"], self.client_.last()["text"])
 
+    def test_the_tenant_menu_opens_the_cabinet_as_a_mini_app(self):
+        with self.settings(SITE_URL="https://mall.example"):
+            self.link()
+        cabinet = [b for b in self.client_.buttons() if "web_app" in b]
+        self.assertEqual([b["web_app"]["url"] for b in cabinet], ["https://mall.example/uz/cabinet"])
+
+    def test_no_cabinet_button_without_a_public_address(self):
+        with self.settings(SITE_URL="http://localhost:3000"):  # Telegram refuses such a button
+            self.link()
+        self.assertFalse([b for b in self.client_.buttons() if "web_app" in b])
+
     def test_expired_code_is_refused(self):
         self.uz_user()
         invite = TenantInvite.objects.create(store=Store.objects.get(slug="lola-beauty"), expires_at=timezone.now() - timedelta(minutes=1))
@@ -423,11 +434,11 @@ class MiniAppViewTests(TestCase):
         BotUser.objects.create(telegram_id=42, language="uz")
         response = self.post(init_data(language_code="ru"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"language": "uz"})
+        self.assertEqual(response.json(), {"language": "uz", "tenant": False})
 
     def test_language_from_telegram_when_the_bot_was_not_used(self):
-        self.assertEqual(self.post(init_data(language_code="ru")).json(), {"language": "ru"})
-        self.assertEqual(self.post(init_data(language_code="en")).json(), {"language": "uz"})
+        self.assertEqual(self.post(init_data(language_code="ru")).json()["language"], "ru")
+        self.assertEqual(self.post(init_data(language_code="en")).json()["language"], "uz")
         self.assertFalse(BotUser.objects.exists())  # nothing is stored
 
     def test_forged_data_is_refused(self):

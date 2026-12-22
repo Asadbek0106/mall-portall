@@ -1,5 +1,5 @@
 """Admin approval of tenant submissions (TZ 5: the admin approves or rejects, the history is kept)."""
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from django.utils.dateparse import parse_datetime
 
@@ -10,6 +10,9 @@ from catalog.models import Product
 from promotions.models import Promotion
 
 from .models import Submission
+
+# Days a tenant may send. Beyond them approving fails (9999-12-31 plus a day does not exist).
+FIRST_DAY, LAST_DAY = date(2000, 1, 1), date(2100, 12, 31)
 
 OTHER = {"uz": "ru", "ru": "uz"}
 
@@ -32,7 +35,7 @@ def set_text(obj, field, lang, value):
 
 
 def when(data, key, end=False):
-    """The bot sends a day ('start'/'end', dd.mm.yyyy); the admin cabinet sends an exact time ('starts_at'/'ends_at')."""
+    """The bot sends a day ('start'/'end', dd.mm.yyyy); the old admin cabinet sent an exact time ('starts_at'/'ends_at')."""
     exact = data.get("starts_at" if key == "start" else "ends_at")
     return parse_datetime(exact) if exact else to_dt(data[key], end=end)
 
@@ -45,7 +48,7 @@ def set_other_language(promo, data):
     """The cabinet may send the Russian texts too ({"ru": {"title": ..., "conditions": ...}})."""
     for lang in ("uz", "ru"):
         for field, value in (data.get(lang) or {}).items():
-            if field in ("title", "conditions") and value:
+            if field in ("title", "conditions"):  # an empty text too: the tenant cleared it
                 setattr(promo, f"{field}_{lang}", value)
 
 

@@ -8,6 +8,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny, IsAdminUser
 
 from analytics.views import EventCreate
+from bot import cabinet
 from bot.views import MiniAppSession
 from bot.views import webhook as telegram_webhook
 from catalog.views import CategoryList, FloorList, StoreDetail, StoreList
@@ -35,6 +36,14 @@ urlpatterns = [
     path("api/banners", HomeBannerList.as_view()),
     path("api/telegram/webhook", telegram_webhook),
     path("api/telegram/miniapp", MiniAppSession.as_view()),
+    # Tenant cabinet in the Mini App: every call carries Telegram's signed data (bot/cabinet.py).
+    path("api/telegram/cabinet", cabinet.Cabinet.as_view()),
+    path("api/telegram/cabinet/store", cabinet.CabinetStore.as_view()),
+    path("api/telegram/cabinet/products", cabinet.CabinetProducts.as_view()),
+    path("api/telegram/cabinet/products/<int:pk>", cabinet.CabinetProduct.as_view()),
+    path("api/telegram/cabinet/promotions", cabinet.CabinetPromotions.as_view()),
+    path("api/telegram/cabinet/promotions/<int:pk>", cabinet.CabinetPromotion.as_view()),
+    path("api/telegram/cabinet/requests", cabinet.CabinetRequests.as_view()),
     path("api/events", EventCreate.as_view()),
     # Staff panel API (admin/ frontend): session + CSRF + two-factor code, permissions by role (adminapi/).
     path("api/admin/", include("adminapi.urls")),

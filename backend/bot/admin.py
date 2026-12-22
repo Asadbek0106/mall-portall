@@ -38,7 +38,7 @@ def summary(submission):
 
 @admin.register(Submission)
 class SubmissionAdmin(admin.ModelAdmin):
-    """Tenant changes from the bot and the admin cabinet. Select pending ones and use the action 'Tasdiqlash' or 'Rad etish'."""
+    """Tenant changes from the bot and the Mini App cabinet. Select pending ones and use the action 'Tasdiqlash' or 'Rad etish'."""
 
     list_display = ("created_at", "store", "kind", "summary", "source", "status", "reviewed_by", "reviewed_at")
     list_filter = ("status", "kind", "store")
@@ -54,7 +54,7 @@ class SubmissionAdmin(admin.ModelAdmin):
 
     @admin.display(description="Qayerdan")
     def source(self, obj):
-        return f"kabinet: {obj.author}" if obj.author_id else "bot"
+        return f"eski kabinet: {obj.author}" if obj.author_id else "Telegram"
 
     def has_add_permission(self, request):
         return False

@@ -25,6 +25,7 @@ from promotions.models import Promotion
 from .models import BotUser, Submission, TenantInvite
 from .search import search_stores
 from .telegram import TelegramError
+from .review import FIRST_DAY, LAST_DAY
 from .texts import KIND, MENU_KEYS, STATUS, TEXTS, t
 
 log = logging.getLogger(__name__)
@@ -101,7 +102,8 @@ def parse_date(text):
     if not m:
         return None
     try:
-        return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1))).date()
+        day = datetime(int(m.group(3)), int(m.group(2)), int(m.group(1))).date()
+        return day if FIRST_DAY <= day <= LAST_DAY else None
     except ValueError:
         return None
 
@@ -144,7 +146,9 @@ class Bot:
         return {"keyboard": [[{"text": x} for x in row] for row in rows], "resize_keyboard": True, "is_persistent": True}
 
     def save(self):
-        self.user.save()
+        # Never tenant_store: a slow Telegram call may lie between loading the user and this save, and staff may have
+        # unlinked the account meanwhile; writing the old store back would give the access back.
+        self.user.save(update_fields=["language", "state", "draft", "last_seen"])
 
     # ---------- customer part ----------
 
@@ -367,6 +371,7 @@ class Bot:
             invite.used_at = timezone.now()
             invite.save()
             self.user.tenant_store = invite.store
+            self.user.save(update_fields=["tenant_store"])
             self.user.reset()
             self.save()
         self.send(self.t("tenant_linked", store=esc(invite.store.name)))
@@ -376,9 +381,10 @@ class Bot:
         if not self.store:
             self.send(self.t("tenant_ask_code"))
             return
+        cabinet = site_link(f"/{self.lang}/cabinet")
         self.send(
             self.t("tenant_menu", store=esc(self.store.name)),
-            buttons=[
+            buttons=([[link_button(self.t("t_cabinet"), cabinet, mini_app=True)]] if can_button(cabinet) else []) + [
                 [{"text": self.t("t_add_product"), "callback_data": "t:addp"}],
                 [{"text": self.t("t_add_promo"), "callback_data": "t:addpr"}],
                 [

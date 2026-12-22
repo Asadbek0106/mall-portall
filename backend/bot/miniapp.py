@@ -33,7 +33,7 @@ def validate_init_data(init_data, token, now=None, max_age=MAX_AGE_SECONDS):
     except ValueError:
         return None
     received = fields.pop("hash", "")
-    if not received or not hmac.compare_digest(sign(fields, token), received):
+    if not received or not hmac.compare_digest(sign(fields, token).encode(), received.encode()):
         return None
     try:
         auth_date = int(fields.get("auth_date", "0"))

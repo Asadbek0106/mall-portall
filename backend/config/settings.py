@@ -162,6 +162,9 @@ REST_FRAMEWORK = {
         "events": "600/min",
         # /api/telegram/miniapp: same reason as events (all calls come from the Next.js server).
         "miniapp": "600/min",
+        # /api/telegram/cabinet: genuine calls per Telegram id; calls without Telegram's signature per address.
+        "cabinet_forged": "600/min",
+        "cabinet": "60/min",
     },
     # How many proxies sit in front of the app. 0 = trust REMOTE_ADDR (local). On Railway set NUM_PROXIES=1,
     # otherwise all visitors share the proxy's address. Never leave it unset: then X-Forwarded-For can be faked.
@@ -174,7 +177,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": (
         "Public API for the mall website: read-only stores, floors and map zones, categories, active "
         "promotions and mall info (every text field in both languages: {\"uz\": ..., \"ru\": ...}); "
-        "POST /api/events for anonymous analytics; the Telegram Mini App check. "
+        "POST /api/events for anonymous analytics; the Telegram Mini App check and tenant cabinet. "
         "/api/admin/*: the staff panel API (session cookie + CSRF + two-factor code, permissions by role; "
         "translated fields as name_uz / name_ru). Demo data is invented."
     ),

@@ -71,7 +71,7 @@ class TenantInvite(models.Model):
 
 
 class Submission(models.Model):
-    """Every change a tenant sends, from the bot or the admin cabinet, approved or not: the history TZ 5 asks for."""
+    """Every change a tenant sends, from the bot or the Mini App cabinet, approved or not: the history TZ 5 asks for."""
 
     PRODUCT_NEW = "product_new"
     PRODUCT_PRICE = "product_price"
@@ -100,6 +100,7 @@ class Submission(models.Model):
 
     store = models.ForeignKey("catalog.Store", on_delete=models.CASCADE, related_name="submissions", verbose_name="Doʻkon")
     sender = models.ForeignKey(BotUser, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Yuborgan (bot)")
+    # Only old rows: sent from the /admin/ cabinet, which was replaced by the Mini App (2026-12-22).
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
