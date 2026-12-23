@@ -154,6 +154,11 @@ if not DEBUG:
 # API calls (live check 2026-12-23). Trusted only on Railway: elsewhere a client could write the header itself.
 CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "X-Real-IP" if "RAILWAY_ENVIRONMENT_NAME" in os.environ else "")
 
+# The staff panel's server (Vercel) passes the visitor's address in X-Panel-Client-IP and proves itself with this secret
+# in X-Panel-Proxy-Secret (admin/lib/visitorAddress.ts). Same value on both sides; empty = off, then everyone using the
+# panel shares one login limit, because the edge sees Vercel's address.
+PANEL_PROXY_SECRET = os.environ.get("PANEL_PROXY_SECRET", "")
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],

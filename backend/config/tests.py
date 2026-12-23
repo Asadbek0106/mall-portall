@@ -159,6 +159,22 @@ class AdminLoginRateLimitTests(TestCase):
         self.assertEqual([post(i) for i in range(4)], [200, 200, 200, 429])
         self.assertEqual([post(i, "/api/admin/auth/otp/verify") for i in range(4)], [403, 403, 403, 429])
 
+    @override_settings(CLIENT_IP_HEADER="X-Real-IP", PANEL_PROXY_SECRET="right")
+    def test_people_behind_the_panel_do_not_share_a_limit(self):
+        """All panel requests arrive from Vercel's address; the panel's server says whose they are."""
+
+        def post(visitor, secret="right"):
+            return self.client.post("/api/admin/auth/otp/verify", {}, HTTP_X_REAL_IP="192.0.2.1",
+                                    HTTP_X_PANEL_CLIENT_IP=visitor, HTTP_X_PANEL_PROXY_SECRET=secret).status_code
+
+        self.assertEqual([post("203.0.113.7") for _ in range(4)], [403, 403, 403, 429])
+        self.assertEqual(post("203.0.113.8"), 403)  # a colleague is not locked out
+        # Without the right secret the header is ignored: a new fake address each time does not help.
+        self.assertEqual([post(f"198.51.100.{i}", "wrong") for i in range(4)], [403, 403, 403, 429])
+        self.assertEqual(post("198.51.100.9", "n\xf6t ascii"), 429)
+        with override_settings(PANEL_PROXY_SECRET=""):
+            self.assertEqual(post("198.51.100.9", ""), 429)
+
     def test_the_block_lasts_the_whole_window(self):
         """cache.incr() used to shorten it to the cache's default of 5 minutes."""
         from datetime import timedelta
@@ -184,6 +200,7 @@ class AdminLoginRateLimitTests(TestCase):
         with override_settings(CLIENT_IP_HEADER="X-Real-IP"):
             self.assertEqual(ip("203.0.113.7"), "203.0.113.7")
             self.assertEqual(ip("not an address"), "100.64.0.1")
+            self.assertEqual(ip("::ffff:203.0.113.7"), "203.0.113.7")
             self.assertEqual(ip("2001:db8:1:2::5"), ip("2001:db8:1:2:ffff::9"))
             self.assertNotEqual(ip("2001:db8:1:2::5"), ip("2001:db8:1:3::5"))
         with override_settings(CLIENT_IP_HEADER=""):

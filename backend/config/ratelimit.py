@@ -5,6 +5,7 @@ Covers the Django admin login page and the staff panel's password and two-factor
 after ADMIN_LOGIN_MAX_ATTEMPTS in ADMIN_LOGIN_WINDOW seconds the IP gets HTTP 429 until the oldest try is that old.
 Counts live in Django's cache (a database table shared by all workers; see docs/decisions.md).
 """
+import hmac
 from ipaddress import ip_address, ip_network
 
 from django.conf import settings
@@ -12,22 +13,39 @@ from django.core.cache import cache
 from django.http import HttpResponse
 
 
+def as_visitor(address):
+    """The address to count by, or None when the text is not an address.
+
+    One home or phone gets a whole IPv6 /64, so a new address from it is not a new visitor.
+    """
+    try:
+        parsed = ip_address(address.strip())
+    except ValueError:
+        return None
+    parsed = getattr(parsed, "ipv4_mapped", None) or parsed  # ::ffff:203.0.113.7 is 203.0.113.7
+    return str(parsed if parsed.version == 4 else ip_network(f"{parsed}/64", strict=False))
+
+
+def from_panel(request):
+    """True when our own panel server sent the request: only then is its X-Panel-Client-IP believed."""
+    secret = settings.PANEL_PROXY_SECRET
+    given = request.META.get("HTTP_X_PANEL_PROXY_SECRET", "")
+    return bool(secret) and hmac.compare_digest(given.encode(), secret.encode())
+
+
 def client_ip(request):
     """The visitor's address, for every rate limit (DRF throttles use it too: config/throttling.py).
 
-    First the header the host's own edge writes (CLIENT_IP_HEADER, X-Real-IP on Railway); without it REMOTE_ADDR,
+    First the address our panel server vouches for (PANEL_PROXY_SECRET), then the header the host's own edge writes (CLIENT_IP_HEADER, X-Real-IP on Railway); without it REMOTE_ADDR,
     or the address the last trusted proxy saw (NUM_PROXIES).
     """
-    header = settings.CLIENT_IP_HEADER
-    if header:
-        address = request.META.get("HTTP_" + header.upper().replace("-", "_"), "").strip()
-        try:
-            parsed = ip_address(address)
-        except ValueError:  # missing or not an address: fall through
-            pass
-        else:
-            # One home or phone gets a whole IPv6 /64, so a new address from it is not a new visitor.
-            return str(parsed if parsed.version == 4 else ip_network(f"{parsed}/64", strict=False))
+    names = ["HTTP_X_PANEL_CLIENT_IP"] if from_panel(request) else []
+    if settings.CLIENT_IP_HEADER:
+        names.append("HTTP_" + settings.CLIENT_IP_HEADER.upper().replace("-", "_"))
+    for name in names:
+        visitor = as_visitor(request.META.get(name, ""))
+        if visitor:
+            return visitor
     num_proxies = settings.REST_FRAMEWORK.get("NUM_PROXIES") or 0
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
     if num_proxies and forwarded:
