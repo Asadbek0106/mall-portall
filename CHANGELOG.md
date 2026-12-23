@@ -17,6 +17,18 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-23 — Rate limits work on direct API calls (1.13.2)
+
+Source: Phase 5 audit, 2026-12-23 (developer: "loyhani toliq tekshirib chiq")
+
+### Changed
+- Public API limit per address is 600 requests a minute, was 120: the site's own server reads the API from a shared address.
+
+### Fixed
+- Login, two-factor and public API limits did not stop calls sent straight to the API's address on Railway; visitors are now counted by the X-Real-IP header that Railway sets.
+- The login and two-factor block lasts the full 15 minutes; it used to end 5 minutes after the last try.
+- Many visitors at once can no longer push the login counters out of the cache table.
+
 ## 2026-12-23 — The 3D page no longer freezes phones (1.13.1)
 
 Source: developer, 2026-12-23 ("3d sahifasi mobil tezligiga nima halal beryabdi tekshir va kamchilikni to'g'irla")

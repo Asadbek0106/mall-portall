@@ -11,6 +11,13 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — Rate limits count visitors by X-Real-IP on Railway; public reads 600/min
+Why: live check of 1.13.1: 200 of 200 direct reads passed a limit of 120/min, and 17 of 17 direct POSTs to a login-limited address passed a limit of 10 per 15 min, while the same address through the panel answered 429. So neither X-Forwarded-For nor the peer address identified a visitor there (which of the two production used is not visible from outside). Railway's docs name X-Real-IP as the client's address, and its staff say the edge replaces a value sent by the client. The header is trusted only when RAILWAY_ENVIRONMENT_NAME exists or CLIENT_IP_HEADER is set; elsewhere a client could write it. 600/min, because pages are built by the Next.js server from a shared address and a rebuild asks for about 60 stores at once.
+Rejected: NUM_PROXIES=2 (Railway staff: the number of hops is not fixed); trusting a header from Vercel (anyone calling the API directly could fake it).
+Independent review (fresh agent, 2026-12-23): also found the 5-minute window (cache.incr resets the timeout) and the 300-row cache limit, both fixed here; it advised against shipping until the shared panel counter below is fixed too. Shipping anyway is recommended: the live version has the same shared counter and, on direct calls, no limit at all.
+Known limit: panel logins reach the API from Vercel's addresses, so staff behind the same Vercel address share the 10 tries. That can lock staff out for 15 minutes, never let a guesser in.
+Revisit when: the backend leaves Railway (set CLIENT_IP_HEADER or NUM_PROXIES for the new host and repeat the live check in docs/DEPLOY.md), or staff get locked out by other people's tries.
+
 ## 2026-12-23 — 3D: no attempt on software rendering, still objects drawn as plain instanced meshes
 Why: live Lighthouse gave /uz/3d 48 (TBT 16.9 s, CLS 0.177). Reproduced locally with a production build, 4x CPU throttling and Chrome's software renderer: the page tried high, medium and low quality for about 15 s, then fell back to the list and jumped (the same CLS, 0.177). Blocking time after the fix (one run each): 3832 → 311 ms without a graphics card, 2232 and 2618 → 1267 ms with one. drei's Instances recomputed ~700 matrices per frame for objects that never move.
 Rejected: loading 3D only after a tap (hides the main feature from phones that can draw it); lowering the quality for every phone (does not remove the freeze, makes good phones look worse).

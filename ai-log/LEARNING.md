@@ -512,3 +512,11 @@
 - **Muqobil:** Sifatni pasaytirish — rasm yomonlashadi, behuda hisob esa qoladi.
 - **Tekshiruv savoli:** Yuruvchi odamlar va mashinalar nega hali ham har kadrda hisoblanadi?
 - **Holat:** needs review
+
+## 2026-12-23 — Rate limit kimni sanaydi?
+- **Faza / stage:** 5 / audit
+- **Qaror / vaziyat:** Railway'da cheklov endi `X-Real-IP` headeridagi manzil bo'yicha sanaydi.
+- **Nega:** Server oldida proxy turadi. Proxy manzilini sanasak, har so'rov boshqa "odam" bo'lib ko'rinishi mumkin va limit hech qachon to'lmaydi. Testlarda proxy yo'q, shuning uchun xato faqat jonli saytda ko'rindi.
+- **Muqobil:** `X-Forwarded-For` ro'yxatidan N-manzilni olish — proxylar soni o'zgarsa, buziladi.
+- **Tekshiruv savoli:** Nega `X-Real-IP` ga Railway'da ishonamiz, o'z kompyuterimizda esa yo'q?
+- **Holat:** needs review

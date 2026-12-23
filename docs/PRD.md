@@ -4,11 +4,12 @@
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md` (havola: `Q#`). Taxminlar **ASSUMPTION** deb belgilanadi.
 > Manba belgilari: **O1/O2/O3** = 1/2/3-ovozli xabar, **TZ** = buyurtmachi TZ si, **DEV** = dasturchi qarori, **AI** = tahlildan kelib chiqqan taklif.
 
-- **Versiya:** 0.4 · **Sana:** 2026-12-15 · **Holat:** draft (Faza 1 yakuni)
+- **Versiya:** 0.5 · **Sana:** 2026-12-23 · **Holat:** qurilgan va jonli (1.13.2); talablar bajarilishi 17-bo'limda
 - **Loyiha:** "Asadbek" savdo markazi onlayn portali. "Asadbek" demo nomi; haqiqiy nom buyurtmachi materialidan olib tashlangan (DEV)
 - **Tarix:** 0.1: birinchi variant · 0.2: qabul mezonlari, ma'lumotlar modeli, biznes qoidalar, demo ma'lumot, kesim chizig'i, kuzatuv jadvali qo'shildi; F9 va "Do'kon" roli aniqlashtirildi
   · 0.3: ikki til (uz + ru) Must bo'ldi (mijoz talabi, dasturchi tasdiqladi); demo nomlar keyin mijoz talabiga moslab almashtiriladi
   · 0.4: demo 3 qavat va ~24 do'kon (dasturchi qarori: qavatdan qavatga o'tishni ko'rsatish kerak); Faza 3 qarorlari: ISR, admin login/parol, dizayn yo'nalishi tanlanadi
+  · 0.5: bot, kabinet, analitika, rollar, 2FA qurilgani uchun eskirgan joylar tuzatildi; 17-bo'lim (audit) qo'shildi
 
 ## 1. Muammo
 Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni oldindan bilolmaydi. Markazning raqamli vitrinasi va navigatsiyasi yo'q; markaz o'zining "darajasini" onlayn ko'rsata olmaydi (O1).
@@ -60,6 +61,7 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 - Natija: 6 asosiy sahifa ≥ 80, **3D sahifa yetmaydi**. Sababi aniqlanmagan: asosiy oqim 23.5 s band. TAXMIN: Google mashinasida videokarta yo'q va 3D protsessorda chizilgan; haqiqiy telefonda tekshirish kerak.
 - **3D: sabab topildi va tuzatildi (2026-12-23, 1.13.1; jonli saytda hali qayta o'lchanmagan).** Yuqoridagi taxmin lokal takrorlandi: videokartasiz sahifa 3 sifat bosqichini ~15 s sinab, keyin ro'yxatga o'tgan (CLS aynan 0.177). Bloklash vaqti (CPU 4x sekin, bittadan o'lchov, Lighthouse emas): videokartasiz 3832 → 311 ms, videokarta bilan 2232 va 2618 → 1267 ms. Diqqat: videokartasiz mashinada endi 3D emas, ro'yxat ko'rsatiladi, ya'ni yangi Lighthouse bali 3D chizish tezligini bildirmaydi; u haqiqiy telefonda tekshiriladi.
 - Chiqarib tashlangan o'lchov: 5 sahifa bir vaqtda o'lchanganda `/uz/stores` CSS'siz, yarim yuklangan holda baholandi (90; `robots.txt` "Timed out"). `/uz/promotions` va `/uz/about` ham shu to'plamdan edi. Uchalasi bittalab qayta o'lchandi, jadvalda o'shalar.
+- **`/uz/3d` qayta o'lchandi (2026-12-23 11:48, 1.13.1):** Performance **100**, qolganlari 100, LCP 0.9 s, TBT 30 ms, CLS 0 (bitta o'lchov). Bu o'lchovda 3D emas, ro'yxat ko'rsatiladi (yuqoridagi diqqatga qarang).
 
 **Ekran o'qigich (qisman tekshirildi).** Haqiqiy ekran o'qigich (NVDA, TalkBack) bilan sinov **qilinmadi**: buning uchun odam ovozni eshitishi kerak. Brauzerda (375 px) tekshirilgani: 5 sahifada (`/uz`, `/uz/stores`, do'kon sahifasi, `/uz/map`, `/uz/promotions`) `lang="uz"`, sahifa nomi, bitta `h1`, landmark'lar (header, nav, main, footer, qidiruv formasi), `alt`siz rasm 0, nomsiz tugma/havola/maydon 0; xaritada SVG `role="group"` va nomi bor, `aria-live` holat bor. Klaviatura: birinchi Tab — "Asosiy mazmunga oʻtish" (ko'rinadigan 2.4 px fokus chizig'i), Enter fokusni `main` ga o'tkazadi, keyingi Tab — qidiruv maydoni. Qolgani: dasturchi NVDA (Windows, bepul) yoki TalkBack bilan quyidagi M1 vazifalarini ko'zni yumib bajarib, qiyin joylarni yozadi.
 
@@ -98,8 +100,8 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 | U5 | Xaridor sifatida joriy aksiyalarni va qaysi do'konga tegishliligini ko'rmoqchiman (O2) | Faqat faol aksiyalar chiqadi; har birida muddat, shart va do'kon havolasi bor |
 | U6 | Xaridor sifatida bosh sahifadan ish vaqti, manzil va aloqani 2–3 bosishda topmoqchiman (TZ) | Bosh sahifada yoki bir bosishda ochiladi |
 | U7 | Admin sifatida do'kon, qavat, aksiya va kontentni qo'shmoqchiman va o'zgartirmoqchiman (TZ) | Faqat kirgan admin o'zgartira oladi; har o'zgarish jurnalda (kim, qachon, nima) yoziladi |
-| U8 | Admin sifatida do'kon yuborgan yangi tovarni tasdiqlamoqchiman (DEV) | Tasdiqlanmagan tovar ommaviy sahifada ko'rinmaydi; tasdiqlangach ko'rinadi. **Keyingi bosqich**, chunki kabinet kerak |
-| U9 | Do'kon sifatida narxni o'zim belgilamoqchiman (DEV) | Narx o'zgarishi tasdiqsiz kuchga kiradi. **Keyingi bosqich** |
+| U8 | Admin sifatida do'kon yuborgan yangi tovarni tasdiqlamoqchiman (DEV) | Tasdiqlanmagan tovar ommaviy sahifada ko'rinmaydi; tasdiqlangach chop etiladi. Bajarildi (panel moderatsiyasi) |
+| U9 | Do'kon sifatida narxni o'zim belgilamoqchiman (DEV) | Narx o'zgarishi tasdiqsiz kuchga kiradi. Bajarildi (bot, Mini App) |
 
 ## 5. Funksional talablar
 Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Could** = ixtiyoriy; **Later** = keyingi bosqich.
@@ -134,7 +136,7 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 | Foydalanish | Ro'yxatdan o'tmasdan; asosiy ma'lumotga 2–3 bosishda; ko'zni chalg'itmaydigan, minimalistik | O3, TZ |
 | Tillar | O'zbek (lotin) va rus ikkalasi Must (mijoz talabi); kirill qidiruvi Could | TZ, DEV |
 | SEO | Server tomonida ko'rinadigan sahifalar, sitemap, meta-teglar | TZ |
-| Xavfsizlik | HTTPS; admin kirishi parol bilan; kiritilgan ma'lumotni tekshirish; rate limiting; maxfiy kalitlar kodda emas (AGENTS.md). 2FA va rollar: Later | TZ, AGENTS |
+| Xavfsizlik | HTTPS; admin kirishi parol bilan; kiritilgan ma'lumotni tekshirish; rate limiting; maxfiy kalitlar kodda emas (AGENTS.md); rollar va majburiy 2FA (1.3.0 dan) | TZ, AGENTS |
 | Accessibility | Klaviatura bilan boshqarish, rang kontrasti, rasmlarga alt-matn; xarita faqat rangga tayanmaydi (ro'yxat variant ham bor) | TZ, AI |
 | Ishonchlilik | Zaxira nusxa va tiklash tartibi hujjatda (Faza 5); uptime 99.5% (TZ) hozircha maqsad, kafolat emas | TZ |
 | Maxfiylik | Xaridordan ma'lumot yig'ilmaydi; ko'rsatiladigan telefon/Telegram do'konning ish aloqasi (Q12) | TZ |
@@ -142,10 +144,9 @@ Muhimlik: **Must** = demo ishlashi uchun shart; **Should** = vaqt bo'lsa; **Coul
 ## 7. Doiradan tashqari (Out of scope) va nega
 | Nima | Nega | Qachon qaytamiz |
 |---|---|---|
-| Telegram bot, Mini App (F18) | Muddat 1–2 hafta; MVP ni to'liq tugatish muhimroq (DEV) | MVP dan keyin, buyurtmachi ustuvorlik bersa (Q8) |
-| Ijarachi kabineti, tovar katalogi, narx boshqaruvi (F16, F17) | Login, huquqlar, tasdiqlash oqimi kerak: alohida bosqich | 2-bosqich |
+| Saytda tovarlar katalogi (F16). Bot, Mini App, kabinet va narx boshqaruvi (F17, F18) qurildi | TZ ning 2-bosqichi | 2-bosqich |
 | Marketplace, buyurtma, to'lov (Click/Payme), yetkazib berish | To'lov uchun yuridik shaxs/YTT kerak; iqtisodi tasdiqlanmagan (TZ) | Buyurtmachi yuridik tomonni hal qilgach (Q5) |
-| Analitika, 2FA, loyalty, CRM/POS, QR navigatsiya, tadbirlar | TZ ning 2–3 bosqichi | 2–3 bosqich |
+| Loyalty, CRM/POS, QR navigatsiya, tadbirlar | TZ ning 2–3 bosqichi | 2–3 bosqich |
 | Haqiqiy reja va tarkib | Berilmagan; demo ma'lumot ishlatiladi | Buyurtmachi bergach (Q1, Q2) |
 
 ## 8. Ekranlar / sahifalar ro'yxati
@@ -191,7 +192,7 @@ Kesim chizig'i (vaqt yetmasa pastdan tashlanadi):
 1. **Birinchi:** F7 demo ma'lumot, F2 katalog, F4 kartochka, F3 xarita (eng xavfli qism: SVG, erta boshlanadi).
 2. **Keyin:** F5 aksiyalar, F1 bosh sahifa, F6 admin, F8 dizayn silliqlash, F9, F10 (ikki til birinchi kundan ma'lumot modeliga kiritiladi, keyin qo'shish qimmat).
 3. **Vaqt qolsa:** F12, F14, F13, F15.
-4. **Keyingi bosqich:** F16–F19.
+4. **Keyingi bosqich:** F16. (F17–F19 keyin Must bo'ldi va qurildi.)
 Aniq bosqichlar va versiyalar Faza 3 da (`STAGES.md`).
 
 ## 13. Texnik yo'nalish (Faza 3 da to'ldiriladi)
@@ -256,3 +257,50 @@ Har kuni ishlatiladi (topshiriq: "kun bo'yi"): eng ko'p takrorlanadigan ishlar �
 | A7 | Sessiya 8 soat harakatsizlikdan keyin tugaydi | "Kun bo'yi ishlatiladi"; OPEN_QUESTIONS #50 |
 | A8 | Foydalanuvchi o'chirilmaydi, faqat nofaol qilinadi (audit va tarix saqlanadi) | TZ 5: tarix saqlanadi |
 | A9 | Demo ma'lumot mavjud `seed_demo` dan; admin ekranlarida "DEMO" belgisi | Topshiriq: "soxta ma'lumotni aniq belgila" |
+
+## 17. Talablar auditi (2026-12-23, jonli 1.13.1)
+
+Belgilar: ✅ dalil bilan bajarilgan · ⚠️ qisman · ❌ yo'q. "Jonli" = `mallportal.uz` da tekshirildi, "test" = avtomatik test.
+
+### 17.1 MVP (TZ 3-bo'lim)
+| Modul | Holat | Dalil yoki kamchilik |
+|---|---|---|
+| Bosh sahifa | ⚠️ | Jonli: qidiruv, ish vaqti, manzil, telefon, aksiyalar. Banner funksiyasi bor, lekin jonli bazada banner yo'q (`/api/banners` bo'sh) |
+| Katalog | ✅ | Jonli: 60 do'kon, 5 kategoriya; lotin, kirill va xatoli yozuv topiladi. Tovar turi bo'yicha maydon faqat kategoriya nomini takrorlaydi, shuning uchun "krossovka" 0 natija |
+| Xarita | ✅ | Jonli: 12 reja, 60 do'konning hammasi o'z bino, qavat va zonasida (M2) |
+| Do'kon kartochkasi | ⚠️ | Hamma maydon bor, 60 tasida ham **foto yo'q** (Q2, Q26) |
+| Aksiyalar | ✅ | Jonli: 4 ta faol; muddat test bilan |
+| Telegram bot | ✅ | TZ menyusining 7 bandi kodda; test; dasturchi haqiqiy Telegramda ko'rgan |
+| Admin panel | ✅ | Rollar, jurnal, CSV/Excel import: test |
+| Analitika | ✅ | Sahifa ochilishi, qidiruv, kartochka, aloqa bosishi, kun/hafta/oy hisoboti (kod, test) |
+
+M1 ❌ (odamlar bilan sinov o'tkazilmagan) · M2 ✅ · M3 ✅ (test) · M4 ✅ (7 sahifa 99–100; 360 px da 11 manzilda gorizontal skroll 0) · M5 ✅ (60/60).
+
+### 17.2 Xavfsizlik (TZ 7)
+| Talab | Holat | Dalil yoki kamchilik |
+|---|---|---|
+| HTTPS | ✅ | Uchala domen http → https; HSTS 1 soat (hosting yakuniy bo'lguncha, dasturchi qarori) |
+| Rollar bo'yicha ruxsat | ✅ | Kirmasdan 10 ta panel manzili 403; rollar testda |
+| Adminlar uchun 2FA | ✅ | Kod kiritilmaguncha ma'lumot berilmaydi (test) |
+| O'zgarishlar jurnali | ✅ | Eski → yangi qiymat (test) |
+| API rate limit | ⚠️ | Jonli 1.13.1 da to'g'ridan-to'g'ri so'rovda **ishlamadi**; 1.13.2 da tuzatildi, deploydan keyin jonli tekshirish shart |
+| Kiritilgan ma'lumotni tekshirish | ✅ | Serializerlar, rasm qayta saqlanadi, SVG ruxsat ro'yxati (test); bot va Mini App soxta so'rovni rad etadi (jonli 401/403) |
+| Maxfiy kalitlar | ✅ | Git tarixida qidirilgan andozalar (bot tokeni, baza manzili, API kalitlari) topilmadi |
+| Kutubxonalar | ⚠️ | npm: 0. Pillow 13.0.0: CVE-2026-137940, tuzatilgan versiya hali yo'q; faqat `ImageMath` ga tegishli, bizning kod uni ishlatmaydi |
+| Maxfiylik siyosati, rozilik, saqlash muddati | ❌ | Matnni buyurtmachi/yurist beradi (Q51, Q35) |
+| Kunlik zaxira | ❌ | Neon bepul: faqat 6 soat (Q56) |
+| Tiklash sinovi | ⚠️ | Lokal bazada dump → tiklash ishladi (60 do'kon, 5 aksiya mos); production zaxirasidan sinalmagan |
+| Xatolar monitoringi | ❌ | Ulanmagan (Q57) |
+
+### 17.3 Mijoz ovozli xabarlari
+| So'rov | Holat |
+|---|---|
+| Kategoriyalar, qavat va qizil belgili xarita, qulay qidiruv, aksiya qaysi do'konda | ✅ |
+| Telefon va Telegram orqali aloqa | ✅ (demo raqamlar) |
+| Do'kon egasi botdan tovar va narx yuboradi | ✅; lekin **saytda tovarlar ko'rinmaydi** (F16, 2-bosqich) |
+| Tovarlar haqida qisqa ma'lumot | ⚠️ faqat kategoriya darajasida |
+| Zamonaviy foto va dron video | ❌ buyurtmachi materiali yo'q (Q2, Q26); joyi tayyor |
+| Markaz haqida to'liq ma'lumot | ⚠️ "Biz haqimizda" matni jonli bazada bo'sh |
+
+### 17.4 Topshirish (TZ 8, 11)
+✅ manba kodi, API sxemasi (Swagger, xodimlarga), tuzilma hujjati, deploy qo'llanma · ❌ panel uchun foydalanuvchi qo'llanmasi, 2 soatlik o'qitish, domen/hosting/repo egaligini buyurtmachiga o'tkazish (Q15), alohida test muhiti.

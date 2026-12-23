@@ -1,9 +1,17 @@
 ## Now
-Phase 5 (Ship): 1.13.0 is live, CI gates Railway and Vercel, the test promotion is gone. 1.13.1 (3D page speed) is ready locally, not pushed.
-Next: push 1.13.1, set APP_VERSION, measure /uz/3d on the live site and on a real phone; then Phase 6 (Reflect).
+Phase 5 (Ship): full audit done (docs/PRD.md section 17). It found that rate limits do not stop direct API calls on the live 1.13.1; fixed in 1.13.2, not pushed.
+Next: push 1.13.2, set APP_VERSION, repeat the live 429 check (docs/DEPLOY.md, Admin panel item 4); then close Phase 5 and start Phase 6 (Reflect).
 HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 
 ## Open
+- [ ] Phase 5, blocks closing: push 1.13.2 and confirm 429 on direct API calls
+- [ ] Developer: set REVALIDATE_SECRET on the site's Vercel project (live /api/revalidate answers 503, so panel changes can take up to 60 s to appear)
+- [ ] Developer: decide on daily backups (OPEN_QUESTIONS #56) and error/uptime monitoring (#57)
+- [ ] Pillow: upgrade when a fix for CVE-2026-137940 is released (not reachable from our code)
+- [ ] Before a real client handover: staff manual, training, separate test environment, ownership of domain and hosting (#15)
+- [ ] Login limit through the panel is shared by everyone behind one Vercel address: 10 junk tries can lock staff out for 15 min (independent review 2026-12-23); fix needs a secret shared by the panel and the backend
+- [ ] Site pages show and cache an error notice for up to 60 s when the API refuses a rebuild; keep the last good page instead (independent review 2026-12-23)
+- [ ] Live content is empty: banners, store photos, "about" text (stakeholder material, #26)
 - [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects — after the hosting is final
 - [ ] Manually check RESEARCH.md section 6 items
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
@@ -11,18 +19,17 @@ HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 - [ ] Developer: run the M1 user test with 3–5 people (protocol and empty table in docs/PRD.md) and write the results
 - [ ] Developer: screen reader pass with NVDA (Windows) or TalkBack (Android) on the 5 public pages; write what was hard
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
-- [ ] Developer: answer OPEN_QUESTIONS #40 (2FA), #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
+- [ ] Developer: answer OPEN_QUESTIONS #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
 - [ ] Phase 5: hosting choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
 - [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52)
 - [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
 - [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
-- [ ] 3D page: measure 1.13.1 on the live site, then on a real phone and inside a real Telegram Mini App (OPEN_QUESTIONS #29)
+- [ ] 3D page: check on a real phone and inside a real Telegram Mini App (OPEN_QUESTIONS #29)
 - [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
 - [ ] Developer: confirm the 4 buildings are 4 blocks of one building as in the reference image (OPEN_QUESTIONS #31)
 - [ ] Stakeholder: real photos, drone video and real floor plans (OPEN_QUESTIONS #26, #27)
-- [ ] Stakeholder: should search match Cyrillic spelling of Uzbek names (OPEN_QUESTIONS #25)?
 - [ ] Give the deadline date (OPEN_QUESTIONS #22)
 
 ## Phases
@@ -30,6 +37,8 @@ HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Full audit against the PRD, TZ and the client's voice messages (docs/PRD.md section 17) (1.13.2)
+- [x] 1.13.1 live; /uz/3d mobile Lighthouse 48 -> 100 (2026-12-23) (1.13.1)
 - [x] 3D page: cause of the mobile freeze found and fixed (1.13.1)
 - [x] Developer: Vercel "Deployment Checks" on in both projects, test promotion removed (2026-12-23) (1.13.0)
 - [x] Developer: CI passed on GitHub, Railway "Wait for CI" is on (2026-12-23) (1.13.0)

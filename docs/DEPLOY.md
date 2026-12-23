@@ -27,7 +27,7 @@ Noldan ishga tushirish, shu tartibda. Tartib muhim: backendga baza kerak, sayt v
 | `FRONTEND_REVALIDATE_URL` | `https://www.<domen>/api/revalidate` |
 | `REVALIDATE_SECRET` | tasodifiy satr, saytdagi (Vercel) bilan bir xil |
 | `MEDIA_ROOT`, `SERVE_MEDIA`, `RAILWAY_RUN_UID` | `/app/media`, `true`, `0` |
-| `NUM_PROXIES` | pastdagi "Admin panel" 4-bandiga qarang |
+| `CLIENT_IP_HEADER` | qo'ymang: Railway'da kod o'zi `X-Real-IP` ni oladi. Faqat boshqa hostda kerak ("Admin panel" 4-band) |
 | `APP_VERSION` | `VERSION` faylidagi raqam, har relizda yangilanadi |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | bot yoqilganda (6-qadam) |
 | `HSTS_SECONDS`, `API_DOCS_PUBLIC` | ixtiyoriy; standart 3600 va yopiq |
@@ -84,7 +84,8 @@ Manbalar (2026-12-22 o'qildi): docs.railway.com/guides/deployment-actions, docs.
    - Tekshirish: panelda do'konga rasm yuklang → saytda ko'rinadi → backendni Redeploy qiling → rasm hali ham ko'rinadi.
    - Zaxira: servis sozlamalarida Backups (qo'lda yoki jadval bilan); qaysi rejada ishlashi hujjatda yozilmagan — dashboardda tekshiring.
    - Ko'chirish (kattaroq serverga): `railway ssh` bilan `/app/media` ni arxivlab oling va yangi serverdagi `MEDIA_ROOT` ga qo'ying; bazadagi yo'llar (`stores/...`, `plans/...`) o'zgarmaydi.
-4. `NUM_PROXIES=1` — kirish/2FA rate limiti haqiqiy IP ni ko'rishi uchun. Admin so'rovlari brauzer → Vercel (admin) → Railway → Django yo'lidan keladi, shuning uchun deploydan keyin bir marta tekshiring: Railway loglarida `X-Forwarded-For` va `REMOTE_ADDR` ni ko'ring; agar ro'yxatning oxirgi manzili Vercel serveri bo'lsa, `NUM_PROXIES=2` qo'ying va limit haqiqiy IP ni ko'rayotganini qayta tekshiring (mustaqil ko'rik M2, 2026-12-19).
+4. **Rate limit haqiqiy IP ni ko'rishi (1.13.2).** Railway'da hech narsa sozlanmaydi: `RAILWAY_ENVIRONMENT_NAME` bor bo'lsa, kod Railway yozadigan `X-Real-IP` ni o'qiydi; eski `NUM_PROXIES` bunda ishlatilmaydi. Boshqa hostga ko'chsangiz, shu host mijoz IP sini qaysi headerda berishini uning hujjatidan toping va `CLIENT_IP_HEADER` (yoki `NUM_PROXIES`) ni qo'ying. Host mijoz yuborgan qiymatni almashtirmasa, headerga ishonmang.
+   - Tekshirish (har host almashganda): `https://api.<domen>/api/admin/auth/recovery-codes` ga 11 marta bo'sh POST yuboring. Birinchi 10 tasi 403, 11-si **429** bo'lishi kerak. Hisoblagich kirish limitidan alohida, shu manzildan parol almashtirish 15 daqiqa to'xtaydi.
 4a. Rate limit hisoblagichlari bazadagi `cache_table` jadvalida (hamma gunicorn worker'lar uchun umumiy). Jadvalni `python manage.py migrate` yaratadi (`accounts.0002_cache_table`), alohida qadam kerak emas.
 4b. HTTPS: `DEBUG=false` da Django http so'rovlarni https ga yo'naltiradi (`/health` bundan mustasno, ichki health check uchun). HSTS bir soatdan boshlanadi (`HSTS_SECONDS=3600`, Railway va ikkala Vercel loyihasida). Jonli sayt https da to'liq ishlashini tekshirgach `HSTS_SECONDS=31536000` qiling. Qaytarish: `HSTS_SECONDS=0` (brauzerlar eski qiymatni u tugaguncha eslab qoladi, shuning uchun avval kichik qiymat).
 5. Tekshirish: admin domenida kirish → 2FA ulash → Do'konlar ro'yxati ochiladi; begona `Origin` bilan POST 403 qaytaradi.
@@ -104,7 +105,7 @@ Manbalar (2026-12-22 o'qildi): docs.railway.com/guides/deployment-actions, docs.
 | `/api/docs/`, `/api/schema/` | 200 hammaga — Railway'da `API_DOCS_PUBLIC=true` qo'yilgan bo'lishi kerak (standart: faqat xodimlar) |
 | Ma'lumot | baza bo'sh: `/api/stores` `[]`, `/api/floors` `[]`, `/api/mall` 404 "not filled in yet"; jadvallar bor (migrate ishlagan) |
 | `/media/` | tekshirib bo'lmadi: fayl hali yo'q |
-Tashqaridan ko'rinmaydi (dashboard/loglarda dasturchi tekshiradi): volume va `SERVE_MEDIA`, pre-deploy `migrate`, superadmin, `NUM_PROXIES` (X-Forwarded-For).
+Tashqaridan ko'rinmaydi (dashboard/loglarda dasturchi tekshiradi): volume va `SERVE_MEDIA`, pre-deploy `migrate`, superadmin.
 
 ## Serverda superadmin, rollar va xodimlar (Railway)
 Manbalar: kod (`accounts/roles.py`, `accounts/apps.py`, `adminapi/views.py` UserViewSet, `adminapi/serializers.py`), Railway hujjatlari (docs.railway.com/guides/pre-deploy-command, /guides/cli, /cli/run; 2026-12-21 o'qildi).
