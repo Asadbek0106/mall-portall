@@ -535,4 +535,5 @@
 - **Nega:** DNS'dagi CNAME yozuvi har subdomenni o'z serveriga yo'naltiradi. Shu sabab bitta domen ostida uchta alohida xizmat ishlaydi.
 - **Muqobil:** Vercel va Railway bergan tayyor manzillar — bepul, lekin esda qolmaydi va xizmat almashsa, manzil ham o'zgaradi.
 - **Tekshiruv savoli:** Backend Railway'dan boshqa serverga ko'chsa, `api.mallportal.uz` manzili o'zgaradimi? Nimani o'zgartirish kerak?
-- **Holat:** needs review
+- **Javob (2026-12-24):** "Manzil o'zgarmaydi, chunki domen meniki, Railway'niki emas. aHOST'dagi DNS yozuvini yangi serverga qarataman. Sayt, panel va botda manzilni almashtirish shart emas." To'g'ri va to'liq. Qo'shimcha: yangi serverga domen avval qo'shiladi (HTTPS sertifikati uchun); DNS yozuvi 1 soatgacha keshda turadi (TTL 3600), shuning uchun eski server darhol o'chirilmaydi.
+- **Holat:** understood
