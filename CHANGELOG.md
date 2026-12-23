@@ -5,6 +5,19 @@ Notable changes to this project. Newest first. Format: [Keep a Changelog](https:
 <!--
 Every release (end of a stage) gets one entry. The version in parentheses equals the VERSION file.
 
+## 2026-12-23 — The 3D page no longer freezes phones (1.13.1)
+
+Source: developer, 2026-12-23 ("3d sahifasi mobil tezligiga nima halal beryabdi tekshir va kamchilikni to'g'irla")
+
+### Changed
+- A device without a usable graphics card gets the shop list at once, with a "3D view" button, instead of about 15 seconds of trying.
+- The 3D scene stops drawing while it is scrolled out of view.
+
+### Fixed
+- The 3D page blocked the main thread: shaders now compile in the background, and about 700 still objects are placed once instead of on every frame.
+- The title and the list of buildings are in the page's HTML; before, visitors saw only "loading" until the script ran.
+- The page no longer jumps when it switches from 3D to the list by itself.
+
 ## YYYY-MM-DD — Short description (X.Y.Z)
 Source: <who asked>, <date> (<their words or the reason>)
 

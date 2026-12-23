@@ -2,7 +2,7 @@
 
 <p align="center">
   An online directory for a shopping mall: visitors find any store, see it on an interactive floor map and check current promotions, in Uzbek and Russian.<br>
-  <sub>Version 1.13.0 · web, Telegram bot and Mini App · Next.js, Django REST Framework, PostgreSQL</sub>
+  <sub>Version 1.13.1 · web, Telegram bot and Mini App · Next.js, Django REST Framework, PostgreSQL</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> <a href="https://www.mallportal.uz">www.mallportal.uz</a> · Telegram <a href="https://t.me/mall_portal_bot">@mall_portal_bot</a> (staff panel: admin.mallportal.uz; deploy notes: docs/DEPLOY.md) · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -19,7 +19,7 @@ This project is a mobile-first website for a mall (the real client's name is rem
 
 ## What the visitor can do
 
-The live demo runs with demo data (version 1.13.0).
+The live demo runs with demo data (version 1.13.1).
 
 <p align="center"><img src="docs/screenshots/site-home.jpg" alt="Home page on a phone: search box, opening hours, call and address buttons, categories" width="30%"> <img src="docs/screenshots/site-stores.jpg" alt="Store list on a phone: four buildings, search, category and floor filters" width="30%"> <img src="docs/screenshots/site-map.jpg" alt="Floor map on a phone: the chosen store is highlighted with a red pin" width="30%"></p>
 <p align="center"><sub>The site at phone size, 22 December 2026. The mall and the stores are invented.</sub></p>

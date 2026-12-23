@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-23 — The 3D page's quality steps looked safe, but on a device without a graphics card they meant 15 s of freezing before the list appeared → Rule: test every automatic fallback on the device it is for (Chrome can force software rendering), and measure how long it takes to give up.
 - 2026-12-22 — Five PageSpeed tests at once scored a half-loaded, unstyled page. Rule: measure live pages one at a time and look at the screenshot in the report before writing the number down.
 - 2026-12-22 — A test for "Telegram refused the message" passed for the wrong reason: the exception class was not imported, and the NameError was logged at a level the test accepted too → Rule: when a test expects a logged failure, check the text of the message, not only that something was logged.
 - 2026-12-22 — The background poll did not extend the session, but it made the start page refetch `/dashboard`, which did (independent review) → Rule: when a background call must not count as activity, nothing it triggers may call another endpoint; pass the data along instead.

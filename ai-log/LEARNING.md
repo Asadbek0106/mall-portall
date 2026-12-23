@@ -494,6 +494,7 @@
 - **Nega:** "Menda ishlayapti" yetarli emas: kompyuterda eski fayl yoki sozlama qolgan bo'lishi mumkin. CI har safar noldan boshlaydi va testni ishlatishni unutib bo'lmaydi.
 - **Muqobil:** Git hook (`pre-push`) — faqat bitta kompyuterda ishlaydi va uni chetlab o'tish mumkin.
 - **Tekshiruv savoli:** CI fayli repoda bor, lekin Railway'da "Wait for CI" yoqilmagan. Test yiqilsa, deploy ketadimi?
+- **Javob (2026-12-23):** Qaysi himoya qaysi qismga tegishli ekani to'g'ri aytildi; "test yiqilsa nima bo'ladi" qismiga javob berilmadi, backend xosti Render deb adashtirildi (aslida Railway).
 - **Holat:** needs review
 
 ## 2026-12-22 — Rollback kodni qaytaradi, bazani emas
@@ -502,4 +503,12 @@
 - **Nega:** Yangi jadval eski kodga xalaqit bermaydi. Migratsiyani orqaga qaytarish esa jadvalni ichidagi ma'lumot bilan o'chiradi.
 - **Muqobil:** Bazani Neon tarixidan tiklash — faqat ma'lumot buzilganda, chunki undan keyingi yozuvlar ham yo'qoladi.
 - **Tekshiruv savoli:** Nega productionda `migrate bot zero` xavfli?
+- **Holat:** needs review
+
+## 2026-12-23 — Har kadrda bajariladigan ish
+- **Faza / stage:** 5 / 3D tezligi
+- **Qaror / vaziyat:** Qimirlamaydigan 700 ga yaqin buyum (deraza, daraxt, chiroq) joyi endi bir marta hisoblanadi, har kadrda emas.
+- **Nega:** Ekran sekundiga 60 marta chizilsa, bir kadrga ~16 ms bor. Shu vaqtda behuda hisob qilinsa, sahifa bosishga javob bermay qoladi.
+- **Muqobil:** Sifatni pasaytirish — rasm yomonlashadi, behuda hisob esa qoladi.
+- **Tekshiruv savoli:** Yuruvchi odamlar va mashinalar nega hali ham har kadrda hisoblanadi?
 - **Holat:** needs review

@@ -1,12 +1,10 @@
 ## Now
-Phase 5 (Ship): 1.13.0 is live and pushed; CI passes and Railway "Wait for CI" is on (developer, 2026-12-23).
-Required output of the phase is ready: live URL and screenshots in README, DEPLOY.md with rollback, /health.
-Next: Vercel "Deployment Checks", hide the test promotion, HSTS; then Phase 6 (Reflect).
+Phase 5 (Ship): 1.13.0 is live, CI gates Railway and Vercel, the test promotion is gone. 1.13.1 (3D page speed) is ready locally, not pushed.
+Next: push 1.13.1, set APP_VERSION, measure /uz/3d on the live site and on a real phone; then Phase 6 (Reflect).
+HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 
 ## Open
-- [ ] Phase 5 (developer): switch on Vercel "Deployment Checks" in both projects (docs/DEPLOY.md)
-- [ ] Phase 5 (developer): hide or delete the test promotion "regjeifvi" (id 9) on the live site
-- [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects
+- [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects — after the hosting is final
 - [ ] Manually check RESEARCH.md section 6 items
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
@@ -19,7 +17,7 @@ Next: Vercel "Deployment Checks", hide the test promotion, HSTS; then Phase 6 (R
 - [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52)
 - [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
 - [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
-- [ ] 3D page: Lighthouse mobile is 48 on the live site (TBT 16.9 s, CLS 0.177): find the cause, check on a real phone; test inside a real Telegram Mini App (OPEN_QUESTIONS #29)
+- [ ] 3D page: measure 1.13.1 on the live site, then on a real phone and inside a real Telegram Mini App (OPEN_QUESTIONS #29)
 - [ ] 3D demo: measure fps of the enriched scene on a real mid-range phone; tune the medium tier if under 30 fps
 - [ ] Stakeholder: status names and whether the 3D concept is wanted (OPEN_QUESTIONS #28, #30)
 - [ ] Developer: confirm the 4 buildings are 4 blocks of one building as in the reference image (OPEN_QUESTIONS #31)
@@ -32,6 +30,8 @@ Next: Vercel "Deployment Checks", hide the test promotion, HSTS; then Phase 6 (R
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] 3D page: cause of the mobile freeze found and fixed (1.13.1)
+- [x] Developer: Vercel "Deployment Checks" on in both projects, test promotion removed (2026-12-23) (1.13.0)
 - [x] Developer: CI passed on GitHub, Railway "Wait for CI" is on (2026-12-23) (1.13.0)
 - [x] Live mobile Lighthouse: 6 main pages 99-100, 3D page 48 (PRD M4, 2026-12-22) (1.13.0)
 - [x] DEPLOY.md: from scratch, CI gate, rollback of every part; CI workflow; README screenshots of the site (1.13.0)

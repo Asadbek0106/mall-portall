@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — 3D: no attempt on software rendering, still objects drawn as plain instanced meshes
+Why: live Lighthouse gave /uz/3d 48 (TBT 16.9 s, CLS 0.177). Reproduced locally with a production build, 4x CPU throttling and Chrome's software renderer: the page tried high, medium and low quality for about 15 s, then fell back to the list and jumped (the same CLS, 0.177). Blocking time after the fix (one run each): 3832 → 311 ms without a graphics card, 2232 and 2618 → 1267 ms with one. drei's Instances recomputed ~700 matrices per frame for objects that never move.
+Rejected: loading 3D only after a tap (hides the main feature from phones that can draw it); lowering the quality for every phone (does not remove the freeze, makes good phones look worse).
+Revisit when: a real mid-range phone still stutters, or a browser reports a software renderer on a device that has a graphics card.
+
 ## 2026-12-22 — GitHub Actions runs the tests; Railway and Vercel wait for it
 Why: AGENTS.md section 7 says a deploy must not go out when tests fail, and until now every push to main was deployed untested. Both hosts can wait for GitHub checks on their own (Railway "Wait for CI", Vercel "Deployment Checks"), so the workflow only runs checks and holds no deploy keys. It uses a real PostgreSQL 17, like production.
 Rejected: deploying from the workflow with the Railway and Vercel command line tools (two more secrets to store and rotate); a git pre-push hook (runs only on one computer and can be skipped).
