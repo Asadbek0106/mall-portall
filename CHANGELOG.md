@@ -17,6 +17,13 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-23 — Panel login limit counts each person (1.13.3)
+
+Source: independent review of 1.13.2; developer, 2026-12-23 ("qolgan havni tekshir hatolik bersa tuzat")
+
+### Fixed
+- Somebody else's failed logins no longer lock the staff out of the panel: each visitor has their own limit. Needs PANEL_PROXY_SECRET on Railway and in the panel's Vercel project; without it the limit stays shared.
+
 ## 2026-12-23 — Rate limits work on direct API calls (1.13.2)
 
 Source: Phase 5 audit, 2026-12-23 (developer: "loyhani toliq tekshirib chiq")

@@ -27,6 +27,7 @@ Noldan ishga tushirish, shu tartibda. Tartib muhim: backendga baza kerak, sayt v
 | `FRONTEND_REVALIDATE_URL` | `https://www.<domen>/api/revalidate` |
 | `REVALIDATE_SECRET` | tasodifiy satr, saytdagi (Vercel) bilan bir xil |
 | `MEDIA_ROOT`, `SERVE_MEDIA`, `RAILWAY_RUN_UID` | `/app/media`, `true`, `0` |
+| `PANEL_PROXY_SECRET` | tasodifiy satr, panel (Vercel, 2-loyiha) bilan bir xil. Busiz panelga kirish limiti hamma xodimga umumiy |
 | `CLIENT_IP_HEADER` | qo'ymang: Railway'da kod o'zi `X-Real-IP` ni oladi. Faqat boshqa hostda kerak ("Admin panel" 4-band) |
 | `APP_VERSION` | `VERSION` faylidagi raqam, har relizda yangilanadi |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | bot yoqilganda (6-qadam) |
@@ -37,7 +38,7 @@ Noldan ishga tushirish, shu tartibda. Tartib muhim: backendga baza kerak, sayt v
 
 **3. Sayt (Vercel, 1-loyiha).** Repo, Root Directory: `frontend`. O'zgaruvchilar: `API_URL=https://api.<domen>`, `SITE_URL=https://www.<domen>`, `REVALIDATE_SECRET` (backenddagi bilan bir xil). Domen: `www.<domen>`, `<domen>` esa unga yo'naltiriladi. Hech biriga `NEXT_PUBLIC_` qo'shmang: bunday qiymat brauzerga chiqadi.
 
-**4. Panel (Vercel, 2-loyiha).** Xuddi shu repo, Root Directory: `admin`. O'zgaruvchi: `API_URL=https://api.<domen>`. Domen: `admin.<domen>`.
+**4. Panel (Vercel, 2-loyiha).** Xuddi shu repo, Root Directory: `admin`. O'zgaruvchilar: `API_URL=https://api.<domen>`, `PANEL_PROXY_SECRET` (backenddagi bilan bir xil). Domen: `admin.<domen>`.
 
 **5. Birinchi superadmin.** Pastdagi "Serverda superadmin, rollar va xodimlar" bo'limi. Bo'sh bazaga namuna ma'lumot kerak bo'lsa: `railway ssh` → `python manage.py seed_demo` (faqat demo uchun, haqiqiy markazda ishlatmang).
 
@@ -75,7 +76,7 @@ Bilish shart:
 Manbalar (2026-12-22 o'qildi): docs.railway.com/guides/deployment-actions, docs.railway.com/reference/backups, vercel.com/docs/instant-rollback, neon.com/docs/postgres/backup-restore/history-window. Production'da rollback **sinab ko'rilmagan**.
 
 ## Admin panel (Stage 12–13; deploy qilinganda)
-1. Admin ilovasi (`admin/`) alohida Next.js loyiha sifatida deploy qilinadi (masalan, ikkinchi Vercel loyihasi, root: `admin/`). Unda faqat `API_URL=https://<backend domeni>` (NEXT_PUBLIC_ siz) kerak: `/api/admin/*` va `/media/*` shu manzilga proxy qilinadi.
+1. Admin ilovasi (`admin/`) alohida Next.js loyiha sifatida deploy qilinadi (masalan, ikkinchi Vercel loyihasi, root: `admin/`). Unda `API_URL=https://<backend domeni>` va `PANEL_PROXY_SECRET` (ikkalasi ham NEXT_PUBLIC_ siz) kerak: `/api/admin/*` va `/media/*` shu manzilga proxy qilinadi.
 2. Backend (Railway) da `CSRF_TRUSTED_ORIGINS` ga admin domenini qo'shing (masalan `https://admin.<domen>`). Sabab: brauzer `Origin: https://admin.<domen>` yuboradi, proxy uni o'zgartirmaydi; ro'yxatda bo'lmasa har bir POST/PATCH 403 (CSRF) qaytaradi.
 3. Fayllar (rasm, banner, SVG reja) — Railway diskida (qaror 2026-12-21, OPEN_QUESTIONS #46):
    - Backend servisiga volume ulang, mount path: `/app/media`.
@@ -86,6 +87,7 @@ Manbalar (2026-12-22 o'qildi): docs.railway.com/guides/deployment-actions, docs.
    - Ko'chirish (kattaroq serverga): `railway ssh` bilan `/app/media` ni arxivlab oling va yangi serverdagi `MEDIA_ROOT` ga qo'ying; bazadagi yo'llar (`stores/...`, `plans/...`) o'zgarmaydi.
 4. **Rate limit haqiqiy IP ni ko'rishi (1.13.2).** Railway'da hech narsa sozlanmaydi: `RAILWAY_ENVIRONMENT_NAME` bor bo'lsa, kod Railway yozadigan `X-Real-IP` ni o'qiydi; eski `NUM_PROXIES` bunda ishlatilmaydi. Boshqa hostga ko'chsangiz, shu host mijoz IP sini qaysi headerda berishini uning hujjatidan toping va `CLIENT_IP_HEADER` (yoki `NUM_PROXIES`) ni qo'ying. Host mijoz yuborgan qiymatni almashtirmasa, headerga ishonmang.
    - Tekshirish (har host almashganda): `https://api.<domen>/api/admin/auth/recovery-codes` ga 11 marta bo'sh POST yuboring. Birinchi 10 tasi 403, 11-si **429** bo'lishi kerak. Hisoblagich kirish limitidan alohida, shu manzildan parol almashtirish 15 daqiqa to'xtaydi.
+   - **Panel orqali (1.13.3).** Kalit yasash: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Qiymatni Railway va panelning Vercel loyihasiga `PANEL_PROXY_SECRET` nomi bilan qo'ying, keyin panelni qayta deploy qiling. Tartib muhim emas: ikkalasi mos kelguncha limit umumiy bo'ladi, kirish ishlayveradi. Tekshirish: `https://admin.<domen>/api/admin/auth/recovery-codes` ga 11 marta POST → 11-si 429; shundan keyin boshqa tarmoqdan (masalan telefon interneti) bitta POST → 403, 429 emas.
 4a. Rate limit hisoblagichlari bazadagi `cache_table` jadvalida (hamma gunicorn worker'lar uchun umumiy). Jadvalni `python manage.py migrate` yaratadi (`accounts.0002_cache_table`), alohida qadam kerak emas.
 4b. HTTPS: `DEBUG=false` da Django http so'rovlarni https ga yo'naltiradi (`/health` bundan mustasno, ichki health check uchun). HSTS bir soatdan boshlanadi (`HSTS_SECONDS=3600`, Railway va ikkala Vercel loyihasida). Jonli sayt https da to'liq ishlashini tekshirgach `HSTS_SECONDS=31536000` qiling. Qaytarish: `HSTS_SECONDS=0` (brauzerlar eski qiymatni u tugaguncha eslab qoladi, shuning uchun avval kichik qiymat).
 5. Tekshirish: admin domenida kirish → 2FA ulash → Do'konlar ro'yxati ochiladi; begona `Origin` bilan POST 403 qaytaradi.

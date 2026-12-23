@@ -1,15 +1,14 @@
 ## Now
-Phase 5 (Ship): full audit done (docs/PRD.md section 17). It found that rate limits do not stop direct API calls on the live 1.13.1; fixed in 1.13.2, not pushed.
-Next: push 1.13.2, set APP_VERSION, repeat the live 429 check (docs/DEPLOY.md, Admin panel item 4); then close Phase 5 and start Phase 6 (Reflect).
+Phase 5 (Ship): 1.13.2 is live and direct API calls are limited (429 on the 11th try). 1.13.3 gives each panel visitor their own login limit; not pushed yet.
+Next: push 1.13.3, set PANEL_PROXY_SECRET on Railway and the panel's Vercel project, repeat the live check; then close Phase 5 and start Phase 6 (Reflect).
 HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 
 ## Open
-- [ ] Phase 5, blocks closing: push 1.13.2 and confirm 429 on direct API calls
+- [ ] Phase 5, blocks closing: push 1.13.3, set PANEL_PROXY_SECRET on both sides, check that two networks have separate limits (docs/DEPLOY.md)
 - [ ] Developer: set REVALIDATE_SECRET on the site's Vercel project (live /api/revalidate answers 503, so panel changes can take up to 60 s to appear)
 - [ ] Developer: decide on daily backups (OPEN_QUESTIONS #56) and error/uptime monitoring (#57)
 - [ ] Pillow: upgrade when a fix for CVE-2026-137940 is released (not reachable from our code)
 - [ ] Before a real client handover: staff manual, training, separate test environment, ownership of domain and hosting (#15)
-- [ ] Login limit through the panel is shared by everyone behind one Vercel address: 10 junk tries can lock staff out for 15 min (independent review 2026-12-23); fix needs a secret shared by the panel and the backend
 - [ ] Site pages show and cache an error notice for up to 60 s when the API refuses a rebuild; keep the last good page instead (independent review 2026-12-23)
 - [ ] Live content is empty: banners, store photos, "about" text (stakeholder material, #26)
 - [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects — after the hosting is final
@@ -37,6 +36,8 @@ HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Login limit through the panel: one counter per visitor (1.13.3)
+- [x] 1.13.2 live: direct API calls get 429, a fake address does not help (2026-12-23) (1.13.2)
 - [x] Full audit against the PRD, TZ and the client's voice messages (docs/PRD.md section 17) (1.13.2)
 - [x] 1.13.1 live; /uz/3d mobile Lighthouse 48 -> 100 (2026-12-23) (1.13.1)
 - [x] 3D page: cause of the mobile freeze found and fixed (1.13.1)

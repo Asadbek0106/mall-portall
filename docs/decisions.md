@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — The panel's server tells Django the visitor's address, proved by a shared secret
+Why: live check of 1.13.2: with our own address blocked on the direct API (429), the same request through the panel was still accepted (403, not 429), so Railway sees Vercel's address there and everyone using the panel shares one counter: ten junk tries lock out the whole staff for 15 minutes. admin/proxy.ts now adds the visitor's address and PANEL_PROXY_SECRET to every API request; Django believes the address only with the right secret. A second independent review (2026-12-23) found that /api/ADMIN/... skipped a narrower rule; fixed before release. This supersedes the "known limit" in the entry below.
+Rejected: trusting Vercel's own address headers (a direct caller could write them); Vercel's outgoing address list (not found documented for our plan); counting per user name (anyone who knows a login could lock that person out).
+Revisit when: the panel moves to the same host as the backend, or the secret leaks (put a new value on both sides).
+
 ## 2026-12-23 — Rate limits count visitors by X-Real-IP on Railway; public reads 600/min
 Why: live check of 1.13.1: 200 of 200 direct reads passed a limit of 120/min, and 17 of 17 direct POSTs to a login-limited address passed a limit of 10 per 15 min, while the same address through the panel answered 429. So neither X-Forwarded-For nor the peer address identified a visitor there (which of the two production used is not visible from outside). Railway's docs name X-Real-IP as the client's address, and its staff say the edge replaces a value sent by the client. The header is trusted only when RAILWAY_ENVIRONMENT_NAME exists or CLIENT_IP_HEADER is set; elsewhere a client could write it. 600/min, because pages are built by the Next.js server from a shared address and a rebuild asks for about 60 stores at once.
 Rejected: NUM_PROXIES=2 (Railway staff: the number of hops is not fixed); trusting a header from Vercel (anyone calling the API directly could fake it).

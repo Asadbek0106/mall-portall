@@ -520,3 +520,11 @@
 - **Muqobil:** `X-Forwarded-For` ro'yxatidan N-manzilni olish — proxylar soni o'zgarsa, buziladi.
 - **Tekshiruv savoli:** Nega `X-Real-IP` ga Railway'da ishonamiz, o'z kompyuterimizda esa yo'q?
 - **Holat:** needs review
+
+## 2026-12-23 — Server serverga o'zini qanday tanitadi?
+- **Faza / stage:** 5 / xavfsizlik
+- **Qaror / vaziyat:** Panel serveri mijoz manzilini maxfiy kalit bilan yuboradi. Django kalit to'g'ri bo'lsagina ishonadi.
+- **Nega:** Headerni har kim yoza oladi. Kalitsiz ishonsak, hujumchi har safar yangi manzil yozib, limitni aylanib o'tadi.
+- **Muqobil:** Login nomi bo'yicha sanash — loginni bilgan begona odam o'sha xodimni bloklab qo'yishi mumkin.
+- **Tekshiruv savoli:** Kalit nega `NEXT_PUBLIC_` bilan boshlanmasligi kerak?
+- **Holat:** needs review

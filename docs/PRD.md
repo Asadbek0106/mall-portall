@@ -283,7 +283,7 @@ M1 ❌ (odamlar bilan sinov o'tkazilmagan) · M2 ✅ · M3 ✅ (test) · M4 ✅ 
 | Rollar bo'yicha ruxsat | ✅ | Kirmasdan 10 ta panel manzili 403; rollar testda |
 | Adminlar uchun 2FA | ✅ | Kod kiritilmaguncha ma'lumot berilmaydi (test) |
 | O'zgarishlar jurnali | ✅ | Eski → yangi qiymat (test) |
-| API rate limit | ⚠️ | Jonli 1.13.1 da to'g'ridan-to'g'ri so'rovda **ishlamadi**; 1.13.2 da tuzatildi, deploydan keyin jonli tekshirish shart |
+| API rate limit | ⚠️ | To'g'ridan-to'g'ri so'rovda 1.13.2 dan ishlaydi (jonli: 11-urinish 429, soxta manzil yordam bermaydi). Panel orqali limit hamma uchun umumiy edi; 1.13.3 da tuzatildi, `PANEL_PROXY_SECRET` qo'yilgach jonli tekshirish shart |
 | Kiritilgan ma'lumotni tekshirish | ✅ | Serializerlar, rasm qayta saqlanadi, SVG ruxsat ro'yxati (test); bot va Mini App soxta so'rovni rad etadi (jonli 401/403) |
 | Maxfiy kalitlar | ✅ | Git tarixida qidirilgan andozalar (bot tokeni, baza manzili, API kalitlari) topilmadi |
 | Kutubxonalar | ⚠️ | npm: 0. Pillow 13.0.0: CVE-2026-137940, tuzatilgan versiya hali yo'q; faqat `ImageMath` ga tegishli, bizning kod uni ishlatmaydi |
