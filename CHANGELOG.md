@@ -5,6 +5,18 @@ Notable changes to this project. Newest first. Format: [Keep a Changelog](https:
 <!--
 Every release (end of a stage) gets one entry. The version in parentheses equals the VERSION file.
 
+## YYYY-MM-DD — Short description (X.Y.Z)
+Source: <who asked>, <date> (<their words or the reason>)
+
+### Added
+- One item per bullet; the first line stands alone.
+### Changed
+### Fixed
+### Removed
+
+Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
+-->
+
 ## 2026-12-23 — The 3D page no longer freezes phones (1.13.1)
 
 Source: developer, 2026-12-23 ("3d sahifasi mobil tezligiga nima halal beryabdi tekshir va kamchilikni to'g'irla")
@@ -17,18 +29,6 @@ Source: developer, 2026-12-23 ("3d sahifasi mobil tezligiga nima halal beryabdi 
 - The 3D page blocked the main thread: shaders now compile in the background, and about 700 still objects are placed once instead of on every frame.
 - The title and the list of buildings are in the page's HTML; before, visitors saw only "loading" until the script ran.
 - The page no longer jumps when it switches from 3D to the list by itself.
-
-## YYYY-MM-DD — Short description (X.Y.Z)
-Source: <who asked>, <date> (<their words or the reason>)
-
-### Added
-- One item per bullet; the first line stands alone.
-### Changed
-### Fixed
-### Removed
-
-Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
--->
 
 ## 2026-12-22 — The bot tells the tenant about the decision (1.13.0)
 Source: developer, 2026-12-22 ("the store owner must get a notification that the request was approved or rejected")
