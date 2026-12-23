@@ -12,5 +12,8 @@
 | 2026-12-17 | Claude Code / unknown | 4 | 0.9 | unknown | unknown (Pro obuna) | 3 prompt (08:49–09:45) |
 | 2026-12-18 | Claude Code / unknown | 4 | 13.1 | unknown | unknown (Pro obuna) | 8 prompt (10:01–23:06) |
 | 2026-12-19 | Claude Code / Opus 5.5 | 4 | 10.0 | unknown | unknown (Pro obuna) | 5 prompt (00:01–10:00); 2026-12-20 dagi skrinshot: Pro reja, haftalik limit (barcha modellar) 84% ishlatilgan, 5 soatlik limit 8% — token va $ ko'rsatilmagan |
+| 2026-12-20 | Claude Code / unknown | 4 | 7.1 | unknown | unknown (Pro obuna) | 4 prompt; vaqt raw logdan: birinchi va oxirgi prompt orasi (12:10–19:16), tanaffuslar ichida |
+| 2026-12-21 | Claude Code / unknown | 4–5 | 8.3 | unknown | unknown (Pro obuna) | 4 prompt (raw 13:59–22:15) |
+| 2026-12-22 | Claude Code / unknown | 5 | 9.3 | unknown | unknown (Pro obuna) | 14 prompt (raw 10:49–20:08) |
 
-**Jami:** 45.9 soat · tokenlar unknown · $ unknown (Pro obuna; haftalik limitning 84% i 2026-12-20 holatiga)
+**Jami:** 70.6 soat · tokenlar unknown · $ unknown (Pro obuna; haftalik limitning 84% i 2026-12-20 holatiga)

@@ -4,7 +4,7 @@
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md` (havola: `Q#`). Taxminlar **ASSUMPTION** deb belgilanadi.
 > Manba belgilari: **O1/O2/O3** = 1/2/3-ovozli xabar, **TZ** = buyurtmachi TZ si, **DEV** = dasturchi qarori, **AI** = tahlildan kelib chiqqan taklif.
 
-- **Versiya:** 0.5 · **Sana:** 2026-12-23 · **Holat:** qurilgan va jonli (1.13.2); talablar bajarilishi 17-bo'limda
+- **Versiya:** 0.5 · **Sana:** 2026-12-23 · **Holat:** qurilgan va jonli (1.13.3); talablar bajarilishi 17-bo'limda
 - **Loyiha:** "Asadbek" savdo markazi onlayn portali. "Asadbek" demo nomi; haqiqiy nom buyurtmachi materialidan olib tashlangan (DEV)
 - **Tarix:** 0.1: birinchi variant · 0.2: qabul mezonlari, ma'lumotlar modeli, biznes qoidalar, demo ma'lumot, kesim chizig'i, kuzatuv jadvali qo'shildi; F9 va "Do'kon" roli aniqlashtirildi
   · 0.3: ikki til (uz + ru) Must bo'ldi (mijoz talabi, dasturchi tasdiqladi); demo nomlar keyin mijoz talabiga moslab almashtiriladi
@@ -283,7 +283,7 @@ M1 ❌ (odamlar bilan sinov o'tkazilmagan) · M2 ✅ · M3 ✅ (test) · M4 ✅ 
 | Rollar bo'yicha ruxsat | ✅ | Kirmasdan 10 ta panel manzili 403; rollar testda |
 | Adminlar uchun 2FA | ✅ | Kod kiritilmaguncha ma'lumot berilmaydi (test) |
 | O'zgarishlar jurnali | ✅ | Eski → yangi qiymat (test) |
-| API rate limit | ⚠️ | To'g'ridan-to'g'ri so'rovda 1.13.2 dan ishlaydi (jonli: 11-urinish 429, soxta manzil yordam bermaydi). Panel orqali limit hamma uchun umumiy edi; 1.13.3 da tuzatildi, `PANEL_PROXY_SECRET` qo'yilgach jonli tekshirish shart |
+| API rate limit | ✅ | To'g'ridan-to'g'ri so'rovda 1.13.2 dan ishlaydi (jonli: 11-urinish 429, soxta manzil yordam bermaydi). Panel orqali limit hamma uchun umumiy edi; 1.13.3 da tuzatildi (jonli tekshirildi 2026-12-23: panel mijozning o'z manzilini sanaydi) |
 | Kiritilgan ma'lumotni tekshirish | ✅ | Serializerlar, rasm qayta saqlanadi, SVG ruxsat ro'yxati (test); bot va Mini App soxta so'rovni rad etadi (jonli 401/403) |
 | Maxfiy kalitlar | ✅ | Git tarixida qidirilgan andozalar (bot tokeni, baza manzili, API kalitlari) topilmadi |
 | Kutubxonalar | ⚠️ | npm: 0. Pillow 13.0.0: CVE-2026-137940, tuzatilgan versiya hali yo'q; faqat `ImageMath` ga tegishli, bizning kod uni ishlatmaydi |

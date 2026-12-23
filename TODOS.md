@@ -1,17 +1,16 @@
 ## Now
-Phase 5 (Ship): 1.13.2 is live and direct API calls are limited (429 on the 11th try). 1.13.3 gives each panel visitor their own login limit; not pushed yet.
-Next: push 1.13.3, set PANEL_PROXY_SECRET on Railway and the panel's Vercel project, repeat the live check; then close Phase 5 and start Phase 6 (Reflect).
-HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
+Phase 6 (Reflect): 1.13.3 is live and checked; Phase 5 closed on 2026-12-23. PROGRESS.md is up to date.
+Next: the developer answers the PORTFOLIO.md questions in their own words, one section at a time.
+Before a real client: daily backups, error monitoring and the privacy text are still missing (docs/PRD.md section 17).
 
 ## Open
-- [ ] Phase 5, blocks closing: push 1.13.3, set PANEL_PROXY_SECRET on both sides, check that two networks have separate limits (docs/DEPLOY.md)
-- [ ] Developer: set REVALIDATE_SECRET on the site's Vercel project (live /api/revalidate answers 503, so panel changes can take up to 60 s to appear)
+- [ ] Developer: change something in the panel and see it on the site at once (proves REVALIDATE_SECRET is the same on both sides)
 - [ ] Developer: decide on daily backups (OPEN_QUESTIONS #56) and error/uptime monitoring (#57)
 - [ ] Pillow: upgrade when a fix for CVE-2026-137940 is released (not reachable from our code)
 - [ ] Before a real client handover: staff manual, training, separate test environment, ownership of domain and hosting (#15)
 - [ ] Site pages show and cache an error notice for up to 60 s when the API refuses a rebuild; keep the last good page instead (independent review 2026-12-23)
 - [ ] Live content is empty: banners, store photos, "about" text (stakeholder material, #26)
-- [ ] Phase 5: raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects — after the hosting is final
+- [ ] Raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects — after the hosting is final
 - [ ] Manually check RESEARCH.md section 6 items
 - [ ] Check for old tenant logins in production (/admin/ → Users, column "Ijarachi doʻkoni") and give those owners a bot code
 - [ ] Test the Mini App in Telegram on iOS (Desktop and Android work, 2026-12-22)
@@ -20,7 +19,7 @@ HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 - [ ] Stakeholder: privacy policy and consent text (OPEN_QUESTIONS #51); the place for it is ready
 - [ ] Developer: answer OPEN_QUESTIONS #42 (analyst sees history?); stakeholder: #41 (report delivery), #43 (tenant renames/deletes products)
 - [ ] Security review: login now tells whether a login exists (developer's override 2026-12-19) — decide before deploy
-- [ ] Phase 5: hosting choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
+- [ ] Hosting choice: Vercel Hobby commercial use unconfirmed (read the ToS, OPEN_QUESTIONS #19); Railway plan (#20); domain owner (#15)
 - [ ] Developer: first login of a new staff member (OPEN_QUESTIONS #52)
 - [ ] Stage 14 rest: design critique from screenshots, contrast measurement, error/empty/long text states in the panel
 - [ ] Stage 15 rest: testing-strategy note; component tests for the panel (vitest has 72 lib tests, no component tests)
@@ -32,10 +31,11 @@ HSTS stays at one hour until the hosting is final (developer, 2026-12-23).
 - [ ] Give the deadline date (OPEN_QUESTIONS #22)
 
 ## Phases
-- [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Phase 5. Ship: live on mallportal.uz, DEPLOY.md with rollback, /health, CI gate, full audit (1.13.3)
+- [x] PANEL_PROXY_SECRET and REVALIDATE_SECRET set (developer, 2026-12-23); live panel limit counts the visitor, not Vercel (1.13.3)
 - [x] Login limit through the panel: one counter per visitor (1.13.3)
 - [x] 1.13.2 live: direct API calls get 429, a fake address does not help (2026-12-23) (1.13.2)
 - [x] Full audit against the PRD, TZ and the client's voice messages (docs/PRD.md section 17) (1.13.2)
