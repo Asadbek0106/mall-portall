@@ -1,10 +1,9 @@
 ## Now
 Phase 6 (Reflect): 1.13.3 is live and checked; Phase 5 closed on 2026-12-23. PROGRESS.md is up to date.
-PORTFOLIO.md: all sections are written from the developer's answers; only the demo video link is missing. Next: the video, then the next project.
+PORTFOLIO.md is complete, with a demo video (docs/demo.mp4); the repo is public since 2026-12-23. Next: push, then the next project.
 Before a real client: daily backups, error monitoring and the privacy text are still missing (docs/PRD.md section 17).
 
 ## Open
-- [ ] Developer: record a 1–2 minute demo video and put the link in PORTFOLIO.md; decide who can open the private repo
 - [ ] Developer: change something in the panel and see it on the site at once (proves REVALIDATE_SECRET is the same on both sides)
 - [ ] Developer: decide on daily backups (OPEN_QUESTIONS #56) and error/uptime monitoring (#57)
 - [ ] Pillow: upgrade when a fix for CVE-2026-137940 is released (not reachable from our code)

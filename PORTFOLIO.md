@@ -14,7 +14,7 @@ Katta savdo markazida buni bilish qiyin. Odam vaqtini qidirishga sarflaydi, foyd
 - Jonli sayt: https://www.mallportal.uz
 - Telegram bot: https://t.me/mall_portal_bot
 - Repo: https://github.com/Asadbek0106/mall-portall
-- Demo video (1–2 daqiqa): <URL>
+- Demo video (1–2 daqiqa, ovozsiz, izohli): https://github.com/Asadbek0106/mall-portall/blob/main/docs/demo.mp4
 
 ## 3. Mening rolim va jarayon
 Qarorlarni men qabul qildim: nima quriladi, kim uchun va qaysi xizmatlardan foydalaniladi. Kodning asosiy qismini mening topshiriqlarim bo'yicha AI yozdi, natijani ko'rib chiqib, kerak joyini o'zgartirtirdim.
