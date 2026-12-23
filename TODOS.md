@@ -1,6 +1,6 @@
 ## Now
-Phase 6 (Reflect): 1.13.3 is live and checked; Phase 5 closed on 2026-12-23. PROGRESS.md is up to date.
-PORTFOLIO.md is complete, with a demo video (docs/demo.mp4); the repo is public since 2026-12-23. Next: push, then the next project.
+All six phases are done (2026-12-23); 1.13.3 is live and checked.
+PORTFOLIO.md is complete, with a demo video (docs/demo.mp4); the repo is public since 2026-12-23. Next: user test M1 or the next project.
 Before a real client: daily backups, error monitoring and the privacy text are still missing (docs/PRD.md section 17).
 
 ## Open
@@ -31,9 +31,10 @@ Before a real client: daily backups, error monitoring and the privacy text are s
 - [ ] Give the deadline date (OPEN_QUESTIONS #22)
 
 ## Phases
-- [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
+None left.
 
 ## Done
+- [x] Phase 6. Reflect: PORTFOLIO.md, demo video, public repo, PROGRESS.md (1.13.3)
 - [x] Phase 5. Ship: live on mallportal.uz, DEPLOY.md with rollback, /health, CI gate, full audit (1.13.3)
 - [x] PANEL_PROXY_SECRET and REVALIDATE_SECRET set (developer, 2026-12-23); live panel limit counts the visitor, not Vercel (1.13.3)
 - [x] Login limit through the panel: one counter per visitor (1.13.3)
