@@ -528,3 +528,11 @@
 - **Muqobil:** Login nomi bo'yicha sanash — loginni bilgan begona odam o'sha xodimni bloklab qo'yishi mumkin.
 - **Tekshiruv savoli:** Kalit nega `NEXT_PUBLIC_` bilan boshlanmasligi kerak?
 - **Holat:** needs review
+
+## 2026-12-24 — Bitta domen, uch xil server: subdomenlar
+- **Faza / stage:** 6 / dasturchi o'zi qo'shgan bilim
+- **Qaror / vaziyat:** Dasturchi `mallportal.uz` ni ahost'dan sotib olgan. `www` va `admin` Vercel'ga, `api` Railway'ga ulangan.
+- **Nega:** DNS'dagi CNAME yozuvi har subdomenni o'z serveriga yo'naltiradi. Shu sabab bitta domen ostida uchta alohida xizmat ishlaydi.
+- **Muqobil:** Vercel va Railway bergan tayyor manzillar — bepul, lekin esda qolmaydi va xizmat almashsa, manzil ham o'zgaradi.
+- **Tekshiruv savoli:** Backend Railway'dan boshqa serverga ko'chsa, `api.mallportal.uz` manzili o'zgaradimi? Nimani o'zgartirish kerak?
+- **Holat:** needs review

@@ -35,6 +35,7 @@ Batafsil: `docs/decisions.md`
 1. **Serverlar.** Oldin faqat Render.com'da ishlaganman va loyihani bitta serverga joylash yetadi deb o'ylardim. Endi tushunaman: har qismni o'ziga mos xizmatga qo'yish mumkin. Sayt va admin panel Vercel'da, backend Railway'da, baza Neon'da. Ularni bir-biriga o'zim uladim. (`docs/DEPLOY.md`)
 2. **Rasmlarni saqlash.** Oldin rasm saytda ko'rinsa, saqlangan deb o'ylardim. Endi tushunaman: doimiy disk bo'lmasa, sayt yangilanganda rasm o'chib ketadi. Railway'da diskni birinchi marta o'zim uladim va qayta deploy qilib tekshirdim. (`docs/DEPLOY.md`)
 3. **Avval rejalash.** Oldin loyihani qura turib, yo'l-yo'lakay o'ylab ketsa ham bo'ladi deb o'ylardim. Endi tushunaman: avval tadqiqot qilib, loyihani to'liq rejalab olish kerak, qurayotganda esa faqat chiqqan kamchiliklarni tuzatgan yaxshi. Ikkalasini bir vaqtda qilish ko'p vaqt oladi va qo'shimcha muammolar chiqaradi. (`docs/RESEARCH.md`, `docs/STAGES.md`)
+4. **Domen va subdomenlar.** Ahost saytidan domen sotib oldim va uni loyihamda qo'lladim. Subdomenlardan ham foydalandim: sayt `www.mallportal.uz`, admin panel `admin.mallportal.uz`, backend `api.mallportal.uz` manzilida ishlaydi. (`docs/DEPLOY.md`)
 
 ## 6. AI bilan qanday ishladim
 - Loyiha qanchaga tushdi: 70.6 soat (2026-12-15 – 12-22, tanaffuslar bilan), token va $ o'lchanmagan (Pro obuna) (`ai-log/COSTS.md`)
