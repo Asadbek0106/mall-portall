@@ -2,16 +2,32 @@
 
 Covers the Django admin login page and the staff panel's password and two-factor steps
 (settings.PANEL_RATE_LIMITED_POSTS). Neither has a limit of its own. Every POST to the login page counts (success or not):
-after ADMIN_LOGIN_MAX_ATTEMPTS in ADMIN_LOGIN_WINDOW seconds the IP gets HTTP 429 until the window ends.
+after ADMIN_LOGIN_MAX_ATTEMPTS in ADMIN_LOGIN_WINDOW seconds the IP gets HTTP 429 until the oldest try is that old.
 Counts live in Django's cache (a database table shared by all workers; see docs/decisions.md).
 """
+from ipaddress import ip_address, ip_network
+
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse
 
 
 def client_ip(request):
-    """REMOTE_ADDR, or the address the last trusted proxy saw (NUM_PROXIES, same rule as DRF throttling)."""
+    """The visitor's address, for every rate limit (DRF throttles use it too: config/throttling.py).
+
+    First the header the host's own edge writes (CLIENT_IP_HEADER, X-Real-IP on Railway); without it REMOTE_ADDR,
+    or the address the last trusted proxy saw (NUM_PROXIES).
+    """
+    header = settings.CLIENT_IP_HEADER
+    if header:
+        address = request.META.get("HTTP_" + header.upper().replace("-", "_"), "").strip()
+        try:
+            parsed = ip_address(address)
+        except ValueError:  # missing or not an address: fall through
+            pass
+        else:
+            # One home or phone gets a whole IPv6 /64, so a new address from it is not a new visitor.
+            return str(parsed if parsed.version == 4 else ip_network(f"{parsed}/64", strict=False))
     num_proxies = settings.REST_FRAMEWORK.get("NUM_PROXIES") or 0
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
     if num_proxies and forwarded:
@@ -30,13 +46,10 @@ class AdminLoginRateLimitMiddleware:
         if request.method == "POST" and bucket:
             key = f"{bucket}:{client_ip(request)}"
             window = settings.ADMIN_LOGIN_WINDOW
-            cache.add(key, 0, timeout=window)  # starts the window only on the first attempt
-            try:
-                attempts = cache.incr(key)
-            except ValueError:  # expired between add and incr
-                cache.set(key, 1, timeout=window)
-                attempts = 1
-            if attempts > settings.ADMIN_LOGIN_MAX_ATTEMPTS:
+            # Each attempt takes one free slot for the whole window. Not cache.incr(): it resets the timeout to the
+            # cache's default (5 minutes), and two requests at once could be counted as one. add() is one INSERT.
+            slots = range(settings.ADMIN_LOGIN_MAX_ATTEMPTS)
+            if not any(cache.add(f"{key}:{slot}", 1, timeout=window) for slot in slots):
                 response = HttpResponse(
                     "Too many login attempts. Try again later. / Juda ko'p urinish, keyinroq qayta urinib ko'ring.",
                     status=429,

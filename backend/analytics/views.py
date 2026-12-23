@@ -2,10 +2,10 @@
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from catalog.models import Store
+from config.throttling import ScopedRateThrottle
 
 from .models import Event
 

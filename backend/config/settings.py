@@ -149,15 +149,22 @@ if not DEBUG:
     # bind every subdomain to https for a long time, which cannot be undone quickly.
     SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
+# The header in which the host's edge puts the visitor's address, replacing whatever the client sent. Railway documents
+# X-Real-IP; X-Forwarded-For and the peer address did not identify a visitor there, so no limit ever fired on direct
+# API calls (live check 2026-12-23). Trusted only on Railway: elsewhere a client could write the header itself.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "X-Real-IP" if "RAILWAY_ENVIRONMENT_NAME" in os.environ else "")
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     # Session only. DRF's default also turns on HTTP Basic, which let anyone check passwords on any public endpoint
     # with an "Authorization: Basic" header, outside the login rate limit (independent review 2026-12-19).
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
-    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
+    "DEFAULT_THROTTLE_CLASSES": ["config.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "120/min",
+        # Most public reads come from the Next.js server, one address for every visitor, and one build or rebuild asks
+        # for every store at once: 120/min would refuse the site itself. A ceiling against floods.
+        "anon": "600/min",
         # /api/events comes from the Next.js server (one address for every visitor), which limits each visitor
         # itself (frontend/app/api/events/route.ts). This is only a ceiling against floods.
         "events": "600/min",
@@ -167,8 +174,7 @@ REST_FRAMEWORK = {
         "cabinet_forged": "600/min",
         "cabinet": "60/min",
     },
-    # How many proxies sit in front of the app. 0 = trust REMOTE_ADDR (local). On Railway set NUM_PROXIES=1,
-    # otherwise all visitors share the proxy's address. Never leave it unset: then X-Forwarded-For can be faked.
+    # Only for a host without CLIENT_IP_HEADER: how many proxies sit in front of the app. 0 = trust REMOTE_ADDR.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -198,7 +204,14 @@ SPECTACULAR_SETTINGS = {
 # Rate limits (login, two-factor, bot, API throttling) keep counters in the cache. A table in the database is shared
 # by every gunicorn worker and survives restarts; a per-process LocMemCache let each worker count alone (2 workers =
 # 20 login tries instead of 10). The table is created by accounts/migrations/0002_cache_table.py.
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache_table"}}
+# MAX_ENTRIES: the default is 300 rows, after which other visitors' counters would push out the login ones.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache_table",
+        "OPTIONS": {"MAX_ENTRIES": 50_000},
+    }
+}
 
 # Admin login: at most 10 POSTs per IP in 15 minutes (config/ratelimit.py).
 ADMIN_LOGIN_PATH = "/admin/login/"

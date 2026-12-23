@@ -102,6 +102,24 @@ class ApiThrottleTests(TestCase):
             codes = [self.client.get("/api/stores").status_code for _ in range(4)]
         self.assertEqual(codes, [200, 200, 200, 429])
 
+    @override_settings(CLIENT_IP_HEADER="X-Real-IP")
+    def test_behind_railway_a_visitor_is_counted_by_x_real_ip(self):
+        """The edge's own address and X-Forwarded-For change from request to request there."""
+
+        def get(i, real_ip):
+            return self.client.get("/api/stores", REMOTE_ADDR=f"100.64.0.{i}", HTTP_X_REAL_IP=real_ip,
+                                   HTTP_X_FORWARDED_FOR=f"198.51.100.{i}").status_code
+
+        with mock.patch.object(AnonRateThrottle, "THROTTLE_RATES", {"anon": "3/min"}):
+            self.assertEqual([get(i, "203.0.113.7") for i in range(4)], [200, 200, 200, 429])
+            self.assertEqual(get(9, "203.0.113.8"), 200)
+
+    @override_settings(CLIENT_IP_HEADER="")
+    def test_x_real_ip_is_not_trusted_without_the_setting(self):
+        with mock.patch.object(AnonRateThrottle, "THROTTLE_RATES", {"anon": "3/min"}):
+            codes = [self.client.get("/api/stores", HTTP_X_REAL_IP=f"203.0.113.{i}").status_code for i in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+
 
 @override_settings(ADMIN_LOGIN_MAX_ATTEMPTS=3)
 class AdminLoginRateLimitTests(TestCase):
@@ -127,10 +145,49 @@ class AdminLoginRateLimitTests(TestCase):
 
         for _ in range(3):
             self.post_login()
-        # The counter is a row in the database, which every gunicorn worker reads (a per-process cache would not be).
+        # Every attempt is a row in the database, which every gunicorn worker reads (a per-process cache would not be).
         with connection.cursor() as cursor:
-            cursor.execute("SELECT COUNT(*) FROM cache_table WHERE cache_key LIKE %s", ["%admin-login:203.0.113.7"])
-            self.assertEqual(cursor.fetchone()[0], 1)
+            cursor.execute("SELECT COUNT(*) FROM cache_table WHERE cache_key LIKE %s", ["%admin-login:203.0.113.7:%"])
+            self.assertEqual(cursor.fetchone()[0], 3)
+
+    @override_settings(CLIENT_IP_HEADER="X-Real-IP")
+    def test_behind_railway_attempts_are_counted_by_x_real_ip(self):
+        def post(i, path="/admin/login/"):
+            return self.client.post(path, {"username": "x", "password": "y"}, REMOTE_ADDR=f"100.64.0.{i}",
+                                    HTTP_X_FORWARDED_FOR=f"198.51.100.{i}", HTTP_X_REAL_IP="203.0.113.7").status_code
+
+        self.assertEqual([post(i) for i in range(4)], [200, 200, 200, 429])
+        self.assertEqual([post(i, "/api/admin/auth/otp/verify") for i in range(4)], [403, 403, 403, 429])
+
+    def test_the_block_lasts_the_whole_window(self):
+        """cache.incr() used to shorten it to the cache's default of 5 minutes."""
+        from datetime import timedelta
+
+        from django.db import connection
+        from django.utils import timezone
+
+        for _ in range(3):
+            self.post_login()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT MIN(expires) FROM cache_table WHERE cache_key LIKE %s", ["%admin-login:%"])
+            left = cursor.fetchone()[0] - timezone.now()
+        self.assertGreater(left, timedelta(minutes=14))
+
+    def test_client_ip_reads_the_edge_header_only_when_it_holds_an_address(self):
+        from django.test import RequestFactory
+
+        from .ratelimit import client_ip
+
+        def ip(value):
+            return client_ip(RequestFactory().get("/", REMOTE_ADDR="100.64.0.1", HTTP_X_REAL_IP=value))
+
+        with override_settings(CLIENT_IP_HEADER="X-Real-IP"):
+            self.assertEqual(ip("203.0.113.7"), "203.0.113.7")
+            self.assertEqual(ip("not an address"), "100.64.0.1")
+            self.assertEqual(ip("2001:db8:1:2::5"), ip("2001:db8:1:2:ffff::9"))
+            self.assertNotEqual(ip("2001:db8:1:2::5"), ip("2001:db8:1:3::5"))
+        with override_settings(CLIENT_IP_HEADER=""):
+            self.assertEqual(ip("203.0.113.7"), "100.64.0.1")
 
     @override_settings(REST_FRAMEWORK={"NUM_PROXIES": 0})
     def test_a_faked_forwarded_header_does_not_reset_the_count(self):
