@@ -6,7 +6,6 @@
 // wooden entrance tower with the mall's name, a paved plaza with a fountain, flower beds, benches and street lamps,
 // a road with kerbs, parking at both ends, layered trees. Everything is made in code: no model or texture files.
 // Repeated parts are instanced: a few dozen draw calls for all of it.
-import { Instance, Instances } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, CanvasTexture, Color, DataTexture, LinearFilter, MeshBasicMaterial, MeshStandardMaterial, RGBAFormat, SRGBColorSpace } from "three";
@@ -15,9 +14,9 @@ import { BUILDING_D, BUILDING_W, BUILDINGS, CATEGORIES, ENTRANCE_W, FLOOR_H, FLO
 import { qualitySettings, type Quality } from "../../lib/demo3d/quality";
 import { rng } from "../../lib/demo3d/texture-data";
 import { makeTexture, useEnv } from "./env";
+import StaticInstances, { type InstancePart as Part } from "./StaticInstances";
 
 type V3 = [number, number, number];
-type Part = { p: V3; s: V3; c?: string; r?: V3 };
 
 const H = FLOORS.length * FLOOR_H;
 const FRONT = BUILDING_D / 2;
@@ -258,17 +257,14 @@ function Boxes({
   });
   if (parts.length === 0) return null;
   return (
-    <Instances limit={parts.length} range={parts.length} frustumCulled={false} castShadow={cast} receiveShadow={receive}>
+    <StaticInstances parts={parts} cast={cast} receive={receive}>
       {/* Unit-sized shapes; each instance's scale gives its real size in metres. */}
       {shape === "box" && <boxGeometry />}
       {shape === "sphere" && <sphereGeometry args={[0.5, 14, 10]} />}
       {shape === "cone" && <coneGeometry args={[0.5, 1, 10]} />}
       {shape === "cylinder" && <cylinderGeometry args={[0.5, 0.5, 1, 14]} />}
       <meshStandardMaterial ref={mat} color={color} emissive={emissive ?? "#000000"} emissiveIntensity={emissiveIntensity} roughness={roughness} metalness={metalness} />
-      {parts.map((part, i) => (
-        <Instance key={i} position={part.p} scale={part.s} rotation={part.r} color={part.c} />
-      ))}
-    </Instances>
+    </StaticInstances>
   );
 }
 
@@ -395,17 +391,15 @@ function LightPools({ points }: { points: Part[] }) {
     return t;
   }, []);
   useEffect(() => () => map.dispose(), [map]);
+  const pools = useMemo<Part[]>(() => points.map((p) => ({ p: [p.p[0], 0.06, p.p[2]], r: [-Math.PI / 2, 0, 0], s: [9, 9, 1] })), [points]);
   useFrame(() => {
     if (mat.current) mat.current.opacity = env.current.night * 0.55;
   });
   return (
-    <Instances limit={points.length} range={points.length} frustumCulled={false}>
+    <StaticInstances parts={pools}>
       <planeGeometry args={[1, 1]} />
       <meshBasicMaterial ref={mat} map={map} transparent opacity={0} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
-      {points.map((p, i) => (
-        <Instance key={i} position={[p.p[0], 0.06, p.p[2]]} rotation={[-Math.PI / 2, 0, 0]} scale={[9, 9, 1]} />
-      ))}
-    </Instances>
+    </StaticInstances>
   );
 }
 

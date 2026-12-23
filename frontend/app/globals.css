@@ -952,6 +952,12 @@ button.chip:focus-visible {
   background: #1f2737;
   border: 1px solid var(--d3-line);
 }
+/* The page gave up on 3D by itself: same frame, the reason inside, so the lists below do not jump. */
+.d3-stage--off {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
 .d3-canvas {
   position: absolute;
   inset: 0;

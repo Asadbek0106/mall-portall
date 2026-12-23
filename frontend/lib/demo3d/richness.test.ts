@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BUILDING_D, BUILDING_W, CORRIDOR_D, SHOPS } from "./data";
 import { approach, mix, otherTime, PALETTES } from "./daynight";
 import { corridorPieces, doorPoint, DOORWAY_DEPTH, shopInterior } from "./interior";
-import { initialQuality, lowerQuality, qualitySettings, type Quality } from "./quality";
+import { initialQuality, isSoftwareRenderer, lowerQuality, qualitySettings, type Quality } from "./quality";
 import { SHOP_H } from "./scene";
 import { makeTextureData, rng, type TextureKind } from "./texture-data";
 
@@ -112,6 +112,14 @@ describe("quality tiers", () => {
     }
     expect(seen).toEqual(["high", "medium", "low"]);
     expect(lowerQuality("low")).toBeNull();
+  });
+
+  it("recognises drawing without a graphics card, and only that", () => {
+    expect(isSoftwareRenderer("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)")).toBe(true);
+    expect(isSoftwareRenderer("llvmpipe (LLVM 15.0.7, 256 bits)")).toBe(true);
+    expect(isSoftwareRenderer("ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(true);
+    for (const real of ["ANGLE (Intel, Intel(R) UHD Graphics (0x0000A721) Direct3D11 vs_5_0 ps_5_0, D3D11)", "Adreno (TM) 610", "Mali-G57 MC2", "Apple GPU", "WebKit WebGL", ""])
+      expect(isSoftwareRenderer(real)).toBe(false);
   });
 
   it("only gets cheaper going down", () => {

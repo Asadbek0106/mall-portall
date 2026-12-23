@@ -40,6 +40,14 @@ export function initialQuality(h: DeviceHints): Quality {
   return cores <= 4 ? "medium" : "high";
 }
 
+/**
+ * True when the browser draws WebGL on the processor because there is no usable graphics card (the renderer names
+ * itself). 3D would freeze such a device for seconds, so the page offers the list first.
+ */
+export function isSoftwareRenderer(renderer: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+}
+
 /** One step down, or null when already at the lowest tier (then the page should show the list). */
 export function lowerQuality(q: Quality): Quality | null {
   if (q === "high") return "medium";

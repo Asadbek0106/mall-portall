@@ -5,7 +5,7 @@
 // lib/demo3d/scene.ts (tested); this file only draws them.
 import { Edges, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Vector3, type PerspectiveCamera, type Texture } from "three";
 
 import { BUILDING_D, BUILDING_W, BUILDINGS, CATEGORIES, FLOOR_H, shopsOn, type Building, type Shop } from "../../lib/demo3d/data";
@@ -309,6 +309,25 @@ function BuildingView({ building, sel, onSelect, now, shellMap }: { building: Bu
   );
 }
 
+/**
+ * Compiles every shader in the background before the first frame. Without this the first render waits for the graphics
+ * driver shader by shader and the whole page freezes meanwhile.
+ */
+function Warmup({ onReady }: { onReady: () => void }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let alive = true;
+    const done = () => {
+      if (alive) onReady();
+    };
+    gl.compileAsync(scene, camera).then(done, done);
+    return () => {
+      alive = false;
+    };
+  }, [gl, scene, camera, onReady]);
+  return null;
+}
+
 /** Turns the compass needle so "N" always points north (-z) on screen, whatever way the visitor orbits. */
 function CompassUpdater({ needle }: { needle: RefObject<HTMLSpanElement | null> }) {
   const camera = useThree((s) => s.camera);
@@ -344,6 +363,11 @@ export default function Scene({ selection, onSelect, onSlow, onError, resetKey, 
   // After a lost WebGL context the scene gets one more try at the lowest tier (new canvas); a second loss shows the list.
   const [attempt, setAttempt] = useState(0);
   const [dpr, setDpr] = useState(1);
+  const [ready, setReady] = useState(false); // shaders compiled
+  const [onScreen, setOnScreen] = useState(true);
+  const running = ready && onScreen;
+  const box = useRef<HTMLDivElement>(null);
+  const markReady = useCallback(() => setReady(true), []);
   const q = qualitySettings(quality);
   const start = cameraGoal(sel, FOV, 0.6);
   const labels = useMemo(() => labelsFor(sel, lang, t, now), [sel, lang, t, now]);
@@ -353,6 +377,14 @@ export default function Scene({ selection, onSelect, onSlow, onError, resetKey, 
   const shellMap = useMemo(() => makeTexture("stone", 3, 2), []);
 
   useEffect(() => () => shellMap.dispose(), [shellMap]);
+
+  // Scrolled away (reading the shop list): stop drawing, so the list scrolls smoothly and the battery lasts.
+  useEffect(() => {
+    if (!box.current) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     setDpr(Math.min(window.devicePixelRatio || 1, q.maxDpr));
@@ -366,10 +398,11 @@ export default function Scene({ selection, onSelect, onSlow, onError, resetKey, 
 
   return (
     // data-quality: which tier is running (handy when testing on a real phone; not shown to visitors).
-    <div className="d3-canvas" data-quality={quality}>
+    <div className="d3-canvas" data-quality={quality} data-running={running} ref={box}>
       <Canvas
         key={attempt}
         dpr={dpr}
+        frameloop={running ? "always" : "never"}
         // Shadows are switched on once; a lower tier turns the sun's shadow off instead (no shader rebuild mid-way).
         shadows={shadowsAtStart ? "percentage" : false}
         camera={{ fov: FOV, near: 0.5, far: 900, position: start.position }}
@@ -396,14 +429,17 @@ export default function Scene({ selection, onSelect, onSlow, onError, resetKey, 
         {/* Slow: one quality tier down (fewer shadows, people and cars). Still slow at the lowest tier: the list.
             No `flipflops`/`onFallback`: drei counts every judgement, good ones too, so a fast 60 fps device used to
             hit the fallback after ~12 s and lose the 3D (docs/lessons.md, 2026-12-16). */}
-        <PerformanceMonitor
-          bounds={() => [28, 55]}
-          onDecline={() => {
-            const next = lowerQuality(quality);
-            if (next) setQuality(next);
-            else onSlow();
-          }}
-        />
+        {running && ( // unmounted while paused: the pause must not be counted as a slow frame
+          <PerformanceMonitor
+            bounds={() => [28, 55]}
+            onDecline={() => {
+              const next = lowerQuality(quality);
+              if (next) setQuality(next);
+              else onSlow();
+            }}
+          />
+        )}
+        <Warmup onReady={markReady} />
         <EnvContext.Provider value={env}>
           <Atmosphere mode={timeOfDay} quality={quality} envRef={env} />
           <Grounds quality={quality} />

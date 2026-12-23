@@ -3,7 +3,6 @@
 // Inside the selected floor (cutaway): tiled shop floors, furniture and goods per category, corridor benches and
 // plants, and a coloured strip at every shop door that shows its status. The layout itself comes from
 // lib/demo3d/interior.ts (tested); this file only draws it, instanced per shape.
-import { Instance, Instances } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import { Color } from "three";
 
@@ -12,6 +11,7 @@ import { corridorPieces, doorPoint, shopInterior, type Piece, type Shape } from 
 import { floorBaseY, SLAB_H } from "../../lib/demo3d/scene";
 import { shopStatus, type ShopStatus } from "../../lib/demo3d/status";
 import { makeTexture } from "./env";
+import StaticInstances, { type InstancePart } from "./StaticInstances";
 
 /** Status colours of the door strips. Colour is not the only signal: the labels and the legend carry icon and text. */
 export const STATUS_COLOR: Record<ShopStatus, string> = {
@@ -23,17 +23,17 @@ export const STATUS_COLOR: Record<ShopStatus, string> = {
 type Placed = Piece & { at: [number, number, number] };
 
 function PieceGroup({ pieces, shape, glow }: { pieces: Placed[]; shape: Shape; glow?: string }) {
-  if (pieces.length === 0) return null;
+  const parts = useMemo<InstancePart[]>(
+    () => pieces.map((p) => ({ p: [p.at[0] + p.p[0], p.p[1], p.at[2] + p.p[2]], s: p.s, c: glow ? undefined : p.color })),
+    [pieces, glow],
+  );
   return (
-    <Instances limit={pieces.length} range={pieces.length} frustumCulled={false} castShadow={!glow} receiveShadow>
+    <StaticInstances parts={parts} cast={!glow} receive>
       {shape === "box" && <boxGeometry />}
       {shape === "cylinder" && <cylinderGeometry args={[0.5, 0.5, 1, 14]} />}
       {shape === "sphere" && <sphereGeometry args={[0.5, 12, 10]} />}
       <meshStandardMaterial color={glow ? glow : "#ffffff"} emissive={glow ?? "#000000"} emissiveIntensity={glow ? 0.9 : 0} roughness={0.7} toneMapped={!glow} />
-      {pieces.map((p, i) => (
-        <Instance key={i} position={[p.at[0] + p.p[0], p.p[1], p.at[2] + p.p[2]]} scale={p.s} color={glow ? undefined : p.color} />
-      ))}
-    </Instances>
+    </StaticInstances>
   );
 }
 

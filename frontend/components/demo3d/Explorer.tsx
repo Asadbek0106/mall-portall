@@ -3,12 +3,12 @@
 // The 3D shop picker page body. Holds the selection (complex -> building -> floor -> shop) and shows it twice:
 // in the 3D scene (loaded only on this page, only in the browser) and as plain lists and cards that always work.
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BUILDINGS, getBuilding, getShop, shopsIn, shopsOn } from "../../lib/demo3d/data";
 import { otherTime, type TimeOfDay } from "../../lib/demo3d/daynight";
 import { fromSearch, levelOf, normalize, selectShop, step, toSearch, trail, up, type Selection } from "../../lib/demo3d/navigation";
+import { isSoftwareRenderer } from "../../lib/demo3d/quality";
 import { launchedFromTelegram, loadTelegramScript } from "../../lib/demo3d/telegram";
 import { fill } from "../../lib/i18n";
 import { tr, type Locale } from "../../lib/locale";
@@ -19,12 +19,18 @@ const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 type Mode = { kind: "checking" } | { kind: "3d" } | { kind: "list"; reason: "nowebgl" | "slow" | "error" | "user" };
 
-function hasWebGL(): boolean {
+/** Can this browser draw 3D, and with a real graphics card? */
+function probeWebGL(): "none" | "software" | "ok" {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    if (!gl) return "none";
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext(); // browsers allow only a few contexts at once
+    return isSoftwareRenderer(renderer) ? "software" : "ok";
   } catch {
-    return false;
+    return "none";
   }
 }
 
@@ -43,8 +49,7 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
 }
 
 export default function Explorer({ lang, t, siteName }: { lang: Locale; t: T3; siteName: string }) {
-  const params = useSearchParams();
-  const [sel, setSel] = useState<Selection>(() => fromSearch(params));
+  const [sel, setSel] = useState<Selection>({});
   const [mode, setMode] = useState<Mode>({ kind: "checking" });
   const [now, setNow] = useState<Date | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -52,17 +57,21 @@ export default function Explorer({ lang, t, siteName }: { lang: Locale; t: T3; s
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const root = useRef<HTMLElement>(null);
-  // Read once from the first render: the URL effect below rewrites the address bar later.
-  const [wantList] = useState(() => params.get("view") === "list");
 
-  // Decide 3D or list once, in the browser.
+  // Read the address and decide 3D or list once, in the browser. Not useSearchParams: that would keep the whole page
+  // out of the static HTML, so visitors would wait for the script to see even the title.
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setSel(fromSearch(params));
+    const wantList = params.get("view") === "list";
+    const webgl = probeWebGL();
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (wantList || saveData) setMode({ kind: "list", reason: "user" });
-    else if (!hasWebGL()) setMode({ kind: "list", reason: "nowebgl" });
+    else if (webgl === "none") setMode({ kind: "list", reason: "nowebgl" });
+    else if (webgl === "software") setMode({ kind: "list", reason: "slow" });
     else setMode({ kind: "3d" });
     if (launchedFromTelegram(window.location.hash)) loadTelegramScript();
-  }, [wantList]);
+  }, []);
 
   // "Hozir yopiq" depends on the clock: refresh every minute.
   useEffect(() => {
@@ -118,6 +127,20 @@ export default function Explorer({ lang, t, siteName }: { lang: Locale; t: T3; s
       ? { nowebgl: t.fallbackNoWebgl, slow: t.fallbackSlow, error: t.fallbackError, user: t.fallbackUser }[mode.reason]
       : null;
 
+  // The visitor asked for the list: the 3D frame goes away. The page gave up on 3D by itself: the frame stays, with the
+  // reason in it, so nothing jumps under the visitor's finger.
+  const framed = mode.kind !== "list" || mode.reason !== "user";
+  const noticeBody = (
+    <>
+      {notice}{" "}
+      {mode.kind === "list" && mode.reason !== "nowebgl" && mode.reason !== "error" && (
+        <button type="button" className="d3-link" onClick={() => setMode({ kind: "3d" })}>
+          {t.view3d}
+        </button>
+      )}
+    </>
+  );
+
   return (
     <section className="d3" aria-labelledby="d3-title" ref={root}>
       <div className="d3-head">
@@ -170,15 +193,16 @@ export default function Explorer({ lang, t, siteName }: { lang: Locale; t: T3; s
         </button>
       </div>
 
-      {mode.kind === "list" ? (
+      {!framed ? (
         <p className="d3-notice" role="status">
-          {notice}{" "}
-          {mode.reason !== "nowebgl" && mode.reason !== "error" && (
-            <button type="button" className="d3-link" onClick={() => setMode({ kind: "3d" })}>
-              {t.view3d}
-            </button>
-          )}
+          {noticeBody}
         </p>
+      ) : mode.kind === "list" ? (
+        <div className="d3-stage d3-stage--off">
+          <p className="d3-notice" role="status">
+            {noticeBody}
+          </p>
+        </div>
       ) : (
         <div className="d3-stage">
           {mode.kind === "3d" ? (
@@ -268,9 +292,14 @@ export default function Explorer({ lang, t, siteName }: { lang: Locale; t: T3; s
           </span>
         </p>
       )}
-      {mode.kind !== "list" && <p className="d3-hint">{t.hint}</p>}
-      {mode.kind === "3d" && (
-        <p className="d3-switch">
+      {/* Hidden, not removed, while there is no 3D in the frame: the lists below keep their place. */}
+      {framed && (
+        <p className="d3-hint" style={mode.kind === "list" ? { visibility: "hidden" } : undefined}>
+          {t.hint}
+        </p>
+      )}
+      {framed && (
+        <p className="d3-switch" style={mode.kind !== "3d" ? { visibility: "hidden" } : undefined}>
           <button type="button" className="d3-link" onClick={() => setMode({ kind: "list", reason: "user" })}>
             {t.viewList}
           </button>
