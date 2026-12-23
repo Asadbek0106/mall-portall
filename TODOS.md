@@ -1,6 +1,6 @@
 ## Now
 Phase 6 (Reflect): 1.13.3 is live and checked; Phase 5 closed on 2026-12-23. PROGRESS.md is up to date.
-Next: the developer answers the PORTFOLIO.md questions in their own words, one section at a time.
+PORTFOLIO.md: sections 1, 2, 3 and 7 are written from the developer's answers. Next: sections 4, 5, 6 and 8, in their own words.
 Before a real client: daily backups, error monitoring and the privacy text are still missing (docs/PRD.md section 17).
 
 ## Open

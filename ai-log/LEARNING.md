@@ -462,7 +462,7 @@
 - **Nega:** Har deployda Railway yangi konteyner yaratadi, eski konteyner ichidagi fayllar u bilan birga o'chadi. `MEDIA_ROOT=/app/media` faqat papka nomini aytadi, uni doimiy qilmaydi; doimiy qiladigan narsa — shu yo'lga ulangan volume.
 - **Muqobil:** Object storage (Cloudflare R2, S3): fayllar serverdan butunlay tashqarida, bir nechta server ishlatsa ham bo'ladi, lekin yana bitta xizmat va kalitlar kerak.
 - **Tekshiruv savoli:** Nega redeploydan keyin aksiya matni joyida qoldi-yu, rasmi yo'qoldi?
-- **Holat:** needs review
+- **Holat:** needs review (2026-12-23, portfolio javobi: rasm vaqtinchalik xotirada edi, doimiy disk ulandi — to'g'ri; matn nega qolgani, ya'ni baza alohida turishi aytilmadi)
 
 ## 2026-12-22 — Polling va sessiya muddati
 - **Faza / stage:** 5 / 1.11.0
