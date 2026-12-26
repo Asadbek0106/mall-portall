@@ -11,6 +11,98 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-26 — Store page checks the slug against the cached store list before asking the backend
+Source: developer, 2026-12-26 (OPEN_QUESTIONS #59, independent review 2026-12-23 A2).
+Why: every made-up /stores/<slug> cost one uncached backend call from the site server's single address, so a few hundred a minute could use up the 600/min limit for all page rebuilds. The page and generateMetadata now look the slug up in /api/stores, the same cached request as the stores page. Production build, 50 made-up slugs: backend calls for them 50 → 0 (all 404), a real store still 200. If the list cannot be read, the page shows the error notice as before, never a 404. A newly published store: 404 until the save triggers /api/revalidate, then 200 at once (checked with a temporary store in the local database, removed afterwards); without REVALIDATE_SECRET it appears within 60 s, like on the stores page.
+Rejected: a separate limit for the site server with a secret header, and keeping the last good page on 429 (developer: later, #59).
+Revisit when: there are so many stores that the list is heavy to fetch, or a store must open before revalidation.
+
+## 2026-12-26 — Panel sends the visitor's address only on Vercel
+Source: developer, 2026-12-26 (OPEN_QUESTIONS #63, review 2026-12-23 B2).
+Why: Vercel writes X-Forwarded-For itself; a self-hosted Next (Docker prod target, compose) keeps whatever the caller sent, and the panel would sign that address with the secret, giving an attacker a new login counter per try. VERCEL is set by Vercel at build and run time (vercel.com/docs/environment-variables/system-environment-variables, checked 2026-12-26). Elsewhere neither header is sent, so the login limit is shared but cannot be cheated.
+Rejected: only a warning in the docs (one wrong env value would remove the limit); trusting a configurable list of proxies (more settings for a case we do not have).
+Revisit when: the panel moves off Vercel; then read the visitor address the new host guarantees.
+
+## 2026-12-26 — Panel proxy runs for /api/ and /media/ in any letter case, before the language redirect
+Source: developer, 2026-12-26 (independent review of 2026-12-23, #1: "/api/ADMIN/auth/login" skips the matcher but reaches the rewrite).
+Why: Next's rewrites ignore letter case, its middleware matchers do not. 1.13.3 already covered /api/ADMIN/; /API/admin/ was saved only by the language redirect, and /media/..%2Fapi/admin/auth/login reached Django without the visitor's address (Django then refused it with 400, so it was not a bypass). Probed 30 path forms against a production build with a stand-in backend: before, that one path arrived without the address; after, every request that reaches the backend carries the address and the secret, and pages, the "/" redirect and static files still work. admin/lib/proxy.test.ts checks the matcher and proxy() with these paths.
+Rejected: matching only the login paths (a new path or letter case would slip through again); running the proxy for every request including static files (needless work).
+Revisit when: the panel gets another rewrite to Django, or Vercel's edge is found to route differently (check /API/admin/auth/login on the deployed panel).
+
+## 2026-12-26 — "About us" counts blocks, floors of the mall and stores; no block count for a one-block mall
+Source: developer, 2026-12-26 ("12 ta qavat" o'rniga "4 ta blok", "3 qavat", "60 ta do'kon").
+Why: the page counted floor plans (4 blocks x 3 = 12) and called them floors. lib/place.ts mallStats counts distinct blocks and distinct floor numbers.
+Rejected: "3 floors in each block" as fixed text (wrong as soon as a block has a different number of floors); showing "1 block" (says nothing to a visitor).
+Revisit when: blocks have different numbers of floors (then say "up to N floors").
+
+## 2026-12-26 — seed_demo takes goods words from backend/catalog/demo_goods.csv and stops when a store has none
+Source: developer, 2026-12-26 ("seed_demo tovar so'zlarini yangi ro'yxatdan olsin, kategoriya nomiga qaytarmasin").
+Why: search finds stores by their goods; the category name as goods hid 60 stores from searches like "krossovka". The file has the same columns as the store import file, so seeding and importing give the same words (checked: identical to the developer's import file). A missing store raises CommandError inside the transaction, so nothing is half-written.
+Rejected: goods inside demo_mall.json (that file is generated from the 3D data and must not be edited by hand); falling back to the category name (the bug itself).
+Revisit when: the demo stores change in the 3D data (add their goods to the CSV first).
+
+## 2026-12-26 — No web fonts: Inter and Lora removed from the site and the panel; system fonts stay
+Source: developer, 2026-12-26 ("Inter va Lora'ni olib tashla, tizim shriftlari qoladi (2026-12-16 qarori)").
+Supersedes "Preload only the latin subset of Inter and Lora" below. Keeps "System fonts stay" from 2026-12-16.
+Why: tokens.css (and the panel's copy brand-tokens.css) set --font-sans/--font-serif to system fonts, so both fonts were downloaded but never drawn. Before removing them: nothing else used them (the 3D sign text reads the body's computed font, which is the system stack; other 3D labels say sans-serif). After: 14 full-page screenshots of the production builds (/uz, /ru, /uz/stores, /uz/map, /uz/3d and the panel's login in uz/ru, phone 375 px at 2x and computer 1280 px) are pixel-identical to the ones before; the WebGL 3D scene looks the same in the in-app browser. Mobile Lighthouse (3 runs, median): fonts 85 → 0 KB, /uz 93 → 96, /ru 92 → 96, LCP 3.3 → 2.7/2.8 s, CLS 0.
+og.jpg keeps Lora: the text is part of the picture, no font is loaded for it.
+Rejected: wiring tokens.css to Inter and Lora (a design change nobody asked for, and the Cyrillic files would load on /ru).
+Revisit when: the client gives a brand font; then load only that font, latin subset preloaded, and check which font Chrome draws.
+
+## 2026-12-26 — Preload only the latin subset of Inter and Lora
+Source: developer, 2026-12-26 (option A after the speed check).
+Why: with photos on the home page, mobile Lighthouse (production build, 3 runs, median) fell from 92 to 86–87 and LCP rose to 4.1 s: the hero photo (78 KB) downloaded together with six preloaded font files (228 KB) on slow 4G. Page text has no latin-ext characters (oʻ/gʻ use U+02BB, which is in latin) and /uz has no Cyrillic. Preloading only latin: fonts 229 → 85 KB, /uz 93, /ru 92, LCP 3.3 s, CLS 0. The other subsets stay in the CSS and load only when text needs them.
+Found while checking: tokens.css has set --font-sans/--font-serif to system fonts since 2026-12-16, so Inter and Lora are downloaded but never drawn (Chrome's own font report shows system fonts on /uz and /ru). Not changed here (developer: no more speed changes); OPEN_QUESTIONS #58.
+Rejected: preload: false (smallest download, but any later switch to the web fonts would show a visible font swap); per-language font instances (more code for 40 KB).
+Revisit when: #58 is decided.
+
+## 2026-12-26 — Category photos: 480x360 on phones, 800x600 on computers (srcset + sizes)
+Source: developer, 2026-12-26.
+Why: phone cards are about 165 px wide. sizes="(max-width: 599px) 160px, 800px" makes even a 3x phone pick the 480w file (checked at 2x and 3x in Chromium), and computers always take 800w. Phone image bytes 317 → 186 KB.
+Rejected: honest sizes for computers (a 1x screen would take the 480 file; the developer wants 800 there); one 800 file everywhere (240 KB on a phone below the first screen).
+Revisit when: the card layout changes width.
+
+## 2026-12-26 — Hero photo: two files in <picture>, two preloads with opposite media, plain <img>
+Source: developer, 2026-12-26 (photos chosen by the developer, docs/IMAGES.md).
+Why: phones get an 800x960 crop (78 KB), wider screens the 1920 photo (233 KB); <picture> plus preloads with media "(max-width: 599px)" / "(min-width: 600px)" mean each screen downloads exactly one file (checked in the network list on phone and computer). The preload cut the wait before the photo from 382 to 141 ms. A CSS shade (rgb(28 20 14) at 0.72 on phones, 0.86 → 0.35 left to right on wider screens) keeps the text at least 5.49:1 over the brightest pixel under it (measured from the real layout). The files are pre-compressed with Pillow, so plain <img> with width/height is enough.
+Rejected: next/image (uses Vercel's image quota for files that are already sized); baking the shade into the photo (cannot be tuned, and the phone and computer shades differ).
+Revisit when: the mall sends its own photos or the drone video (OPEN_QUESTIONS #48).
+
+## 2026-12-26 — Promotion "N days left" and hiding ended promotions happen in the browser; dates are written on the server
+Source: developer, 2026-12-26 ("3 kun qoldi" only within 7 days, "Bugun tugaydi" on the last day; an ended promotion disappears, and the home section with it).
+Why: pages are cached (ISR), so a server-written "3 kun qoldi" or a promotion that ended overnight would stay on screen. useNow() is null on the server and in the first browser render, then the cards update every minute. Days are counted in Tashkent's calendar. The period text ("18-dekabr – 29-dekabr") is made on the server: Chrome has no Uzbek month names and wrote "M12 18" when the card was drawn in the browser.
+Rejected: rendering every request on the server (slower, more load); showing "N days left" for any length (the developer limited it to 7 days).
+Revisit when: promotions get start/end times shown by the hour.
+
+## 2026-12-26 — One mall with blocks: "Blok"/"Блок" everywhere outside the 3D demo, in the site and the bot
+Source: developer, 2026-12-26 ("bitta savdo markazi, ichida bloklar bor").
+Why: the client has one shopping centre; "4 bino / 4 корпуса" read like four separate places. Home and About texts, the store page, the map and the bot (answer to "about", store buttons, map title) now say block. Tests check that no site text outside demo3d and no bot text says bino/корпус/здание. The 3D demo keeps its own wording (developer: do not touch it).
+Rejected: "Корпус" in Russian (the stores filter said Корпус while Uzbek said Blok).
+Revisit when: the client names the parts of the mall differently.
+
+## 2026-12-26 — Phone store card: the map link sits in the card's bottom-right corner
+Source: developer, 2026-12-26 ("Xaritada" stays as text, the card gets lower, tap target at least 44 px).
+Why: a separate row added 44 px to every card. The link is still a separate link (never inside the store link), positioned absolutely; the last text line keeps 88 px free so text never runs under it. Average card height on a 375 px phone ~160 → ~145 px.
+Rejected: an icon-only pin (saves ~20 px more, but the developer wants the word).
+Revisit when: the card shows more lines.
+
+## 2026-12-26 — The store list opens with all stores; search and category buttons first, the block is a small filter
+Supersedes "2026-12-17 — The store list opens with the 4 blocks". Why: the developer found that choosing "all categories" showed 0 stores, because the list waited for a filter; on a 375x812 phone the first result also began at 859 px, below the screen. Now all 60 stores show at once in the order search, category buttons, floor buttons, block select, results, and the first store sits at 441-583 px. Old `?building=B` links still work; an unknown block is ignored; the block select is hidden when there is one block.
+Rejected: keeping the block cards above the list (they push the results off the screen); a select for categories (two taps, and the choices are hidden).
+Revisit when: there are so many stores that one long list is slow or tiring, or categories no longer fit a sideways row.
+
+## 2026-12-26 — "Open / closed" badge in the store list, only when the working hours are one range for every day
+Changes the 2026-12-16 choice not to show "open now" on the site (hours are free text). Why: the developer asked for it, and all 60 stores use the form "Har kuni 10:00-22:00". lib/hours.ts reads only that form; any other text gives no badge, because a wrong "open" sends a visitor to a closed door. The time is Tashkent time, computed in the browser and renewed every minute and on return to the tab, so a cached page cannot show an old state; hours past midnight (08:00-01:00) work.
+Rejected: computing on the server (the page is cached); guessing from longer texts such as "Du-Ju" or two ranges.
+Known limit: holidays and unplanned closing are not known.
+Revisit when: stores get different hours per day (then store hours as data, not text).
+
+## 2026-12-26 — Search matches the start of words, whole words first; "oyoq kiyim" means footwear
+Why: with real goods words, matching anywhere in the text gave wrong stores: "etik" (boots) found 15 of 60 stores, 12 of them only through "kosmetika"; "lak" found 11 instead of 1. Now a query word must start a word, and whole-word matches come first ("sham" shows the candle store before the shampoos). Russian words also match in Latin letters ("obuv"), a name may be written as one word ("bahortech"), and a 3-letter word may have one typo only next to a word written exactly ("bahor teh"). "oyoq", alone or followed by the start or a form of "kiyim", is read as "poyabzal". On the 60 local stores the site and the bot gave the same stores in the same order for 942 queries.
+Rejected: adding "oyoq kiyim" to the category name (then "kiyim" would also find shoe stores); a synonym table in the database (one case so far); one search on the server for both (a request per keystroke, see 2026-12-15).
+Known limit: the middle of a word is no longer found ("fon" does not find "telefon"). "oyoq" depends on the category being called "Poyabzal", and hides goods that start with "oyoq" when typed alone.
+Revisit when: the not-found report shows more synonyms like this, or the footwear category is renamed.
+
 ## 2026-12-23 — The panel's server tells Django the visitor's address, proved by a shared secret
 Why: live check of 1.13.2: with our own address blocked on the direct API (429), the same request through the panel was still accepted (403, not 429), so Railway sees Vercel's address there and everyone using the panel shares one counter: ten junk tries lock out the whole staff for 15 minutes. admin/proxy.ts now adds the visitor's address and PANEL_PROXY_SECRET to every API request; Django believes the address only with the right secret. A second independent review (2026-12-23) found that /api/ADMIN/... skipped a narrower rule; fixed before release. This supersedes the "known limit" in the entry below.
 Rejected: trusting Vercel's own address headers (a direct caller could write them); Vercel's outgoing address list (not found documented for our plan); counting per user name (anyone who knows a login could lock that person out).

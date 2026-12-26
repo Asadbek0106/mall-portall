@@ -537,3 +537,35 @@
 - **Tekshiruv savoli:** Backend Railway'dan boshqa serverga ko'chsa, `api.mallportal.uz` manzili o'zgaradimi? Nimani o'zgartirish kerak?
 - **Javob (2026-12-24):** "Manzil o'zgarmaydi, chunki domen meniki, Railway'niki emas. aHOST'dagi DNS yozuvini yangi serverga qarataman. Sayt, panel va botda manzilni almashtirish shart emas." To'g'ri va to'liq. Qo'shimcha: yangi serverga domen avval qo'shiladi (HTTPS sertifikati uchun); DNS yozuvi 1 soatgacha keshda turadi (TTL 3600), shuning uchun eski server darhol o'chirilmaydi.
 - **Holat:** understood
+
+## 2026-12-26 — Qidiruv: so'z ichidan emas, so'z boshidan
+- **Faza / stage:** 4 / qidiruvni yaxshilash, 2-bosqich
+- **Qaror / vaziyat:** Matn so'zlarga (token) bo'linadi va so'rov so'zi tokenning boshi bilan solishtiriladi. To'liq mos kelganlar oldin chiqadi.
+- **Nega:** `"etik" in "kosmetika"` rost bo'lgani uchun etik qidirgan odamga 12 ta kosmetika do'koni chiqardi. `startswith` buni yo'qotadi, "krossovka" → "krossovkasi" esa ishlayveradi.
+- **Muqobil:** Faqat to'liq so'z — qo'shimchali so'zlar ("krossovkasi") va oxirigacha yozilmagan so'rov topilmay qoladi.
+- **Tekshiruv savoli:** Python'da `sorted()` teng elementlar tartibini saqlaydi. Bu "to'liq mos so'z oldin, qolganlari nom bo'yicha" qoidasiga qanday yordam beradi?
+- **Holat:** needs review
+
+## 2026-12-26 — Vaqtga bog'liq belgi keshda eskirmasin
+- **Faza / stage:** 4 / do'konlar sahifasi, 3-bosqich
+- **Qaror / vaziyat:** "Ochiq/Yopiq" serverda emas, brauzerda hisoblanadi: `useNow` birinchi chizishda `null` qaytaradi, keyin har daqiqada yangilanadi.
+- **Nega:** Sahifa keshda turadi. Serverda soat 21:59 da yozilgan "Ochiq" soat 22:05 da ham ko'rinib turardi.
+- **Muqobil:** Sahifani har so'rovda serverda yig'ish — to'g'ri ishlaydi, lekin sekinroq va serverga yuk.
+- **Tekshiruv savoli:** Nega vaqt telefonning o'z soat mintaqasida emas, `Asia/Tashkent` da hisoblanadi?
+- **Holat:** needs review
+
+## 2026-12-26 — Bitta kartada ikki havola: `position: absolute`
+- **Faza / stage:** 4 / do'konlar sahifasi, 3-bosqichdan keyingi tuzatish
+- **Qaror / vaziyat:** Telefonda "Xaritada" havolasi kartaning pastki o'ng burchagiga `position: absolute` bilan qo'yildi. Matn uning tagiga kirmasligi uchun oxirgi qatorga `padding-right` berildi.
+- **Nega:** Havolani do'kon havolasi ichiga qo'yib bo'lmaydi (havola ichida havola — noto'g'ri HTML). Alohida qator esa har kartaga ~44 px qo'shardi.
+- **Muqobil:** Faqat belgi (📍) qoldirish — joy ko'proq tejaladi, lekin yozuvsiz belgi hammaga tushunarli emas.
+- **Tekshiruv savoli:** Nega "Xaritada" havolasini `<Link className="store-card">` ichiga ko'chirib qo'ya qolmadik?
+- **Holat:** needs review
+
+## 2026-12-26 — Bitta ekran uchun bitta rasm: `<picture>`, `preload media`, `srcset/sizes`
+- **Faza / stage:** 4 / bosh sahifa, 4-bosqich
+- **Qaror / vaziyat:** Hero ikki faylda: telefonga 800x960, kompyuterga 1920. `<picture>` + ikkita `preload` qarama-qarshi `media` bilan, shuning uchun har ekran faqat bittasini yuklaydi. Kategoriyalar uchun `srcset` (480w, 800w) va `sizes`.
+- **Nega:** Sekin 4G'da har bayt muhim: 1920 px lik rasm telefonga 3 baravar ortiqcha. Preload rasmni HTML boshida e'lon qiladi, `<img>` gacha kutilmaydi (kutish 382 → 141 ms).
+- **Muqobil:** `next/image` — o'zi o'lchaydi, lekin Vercel'ning rasm limitini sarflaydi; biz rasmlarni oldindan siqib qo'ydik.
+- **Tekshiruv savoli:** Preload'larning `media` qiymatlari bir-biriga aniq qarama-qarshi bo'lmasa (masalan, ikkalasi ham 600 px da mos kelsa), nima bo'ladi?
+- **Holat:** needs review

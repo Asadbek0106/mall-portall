@@ -1,14 +1,18 @@
 ## Now
-All six phases are done (2026-12-23); 1.13.3 is live and checked.
-PORTFOLIO.md is complete, with a demo video (docs/demo.mp4); the repo is public since 2026-12-23. Next: user test M1 or the next project.
+Version 1.13.3 is live; all six phases are done (2026-12-23). Now improving search, the stores page and the home page in 4 steps (branch feature/search-home).
+All 4 steps are done and tested locally as 1.14.0 (mobile Lighthouse /uz 96, /ru 96, /uz/stores 96, LCP 2.7–2.8 s on the home page), not committed or deployed. Next: the developer commits in small steps; /uz/stores CLS 0.102 is open.
 Before a real client: daily backups, error monitoring and the privacy text are still missing (docs/PRD.md section 17).
 
 ## Open
+- [ ] Later (developer, 2026-12-26): OPEN_QUESTIONS #59 rest (separate limit for the site server, keep the last good page on 429), #60 (log a missing X-Real-IP), #61 (two missing tests)
+- [ ] After the next deploy: the login limit checks in docs/DEPLOY.md step 8 (OPEN_QUESTIONS #62)
+- [ ] Live panel: import the new tovar-turlari-import.csv (goods + block descriptions). Compared with the live API on 2026-12-26: in all 60 descriptions only the block word differs
+- [ ] /uz/stores: CLS 0.102 on mobile Lighthouse (the footer moves when the client list appears under Suspense fallback={null}; already so before this branch)
+- [ ] ai-log: the prompt hook did not save the prompts sent after 11:40 on 2026-12-26 to ai-log/raw; find out why
 - [ ] Developer: change something in the panel and see it on the site at once (proves REVALIDATE_SECRET is the same on both sides)
 - [ ] Developer: decide on daily backups (OPEN_QUESTIONS #56) and error/uptime monitoring (#57)
 - [ ] Pillow: upgrade when a fix for CVE-2026-137940 is released (not reachable from our code)
 - [ ] Before a real client handover: staff manual, training, separate test environment, ownership of domain and hosting (#15)
-- [ ] Site pages show and cache an error notice for up to 60 s when the API refuses a rebuild; keep the last good page instead (independent review 2026-12-23)
 - [ ] Live content is empty: banners, store photos, "about" text (stakeholder material, #26)
 - [ ] Raise HSTS_SECONDS from 3600 to 31536000 on Railway and both Vercel projects — after the hosting is final
 - [ ] Manually check RESEARCH.md section 6 items
@@ -34,6 +38,7 @@ Before a real client: daily backups, error monitoring and the privacy text are s
 None left.
 
 ## Done
+- [x] Search by goods, simpler store list, home page with photos, one mall with blocks (1.14.0)
 - [x] Phase 6. Reflect: PORTFOLIO.md, demo video, public repo, PROGRESS.md (1.13.3)
 - [x] Phase 5. Ship: live on mallportal.uz, DEPLOY.md with rollback, /health, CI gate, full audit (1.13.3)
 - [x] PANEL_PROXY_SECRET and REVALIDATE_SECRET set (developer, 2026-12-23); live panel limit counts the visitor, not Vercel (1.13.3)

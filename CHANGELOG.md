@@ -17,6 +17,36 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-26 — Search by goods, a simpler store list and a home page with photos (1.14.0)
+
+Source: developer, 2026-12-26 (4-step frontend task on branch feature/search-home)
+
+### Added
+- Search finds stores by the goods they sell ("krossovka", "atir", "telefon"), in the site and the bot alike; Russian words also match when typed in Latin letters.
+- Store list: "Ochiq / Yopiq" badge, kept up to date every minute, for stores whose hours are one range for every day.
+- Home page: a mall photo behind the search box, category cards with photos, and example searches.
+- Promotion cards say "N kun qoldi" in the last 7 days and "Bugun tugaydi" on the last day; a promotion that ends while the page is open disappears, and the home section with it when none is left.
+- Link previews (Telegram, social networks) show a picture and the mall's description in Uzbek or Russian.
+- docs/IMAGES.md: where every photo comes from, its licence and the brand names visible in it.
+
+### Changed
+- Store list opens with all stores; the order is search, category buttons, floor buttons, then a small block filter.
+- Search matches the start of words, whole words first, so "etik" no longer finds cosmetics shops; "oyoq kiyim" means footwear.
+- On phones the "Xaritada" link sits in the store card's corner, so each card is about 15 px lower.
+- The site and the bot speak of one mall with blocks: "Blok" / "Блок" instead of "Bino" / "Корпус" (the 3D demo is unchanged).
+
+### Fixed
+- Choosing "Hammasi" for the category no longer shows 0 stores.
+- A made-up store address (/stores/anything) answers 404 from the cached store list without a request to the backend, so nobody can use up the site's API limit with random addresses.
+- Staff panel: the visitor's address for the login limit is sent only when the panel runs on Vercel; on another host a caller can no longer choose their own address.
+- Staff panel: requests to the API in any letter case (/API/admin/...) or through /media/.. now carry the visitor's address, so every login attempt counts against that person's own limit.
+- "Biz haqimizda" said 12 floors; it now shows 4 blocks, 3 floors and 60 stores (no block count when the mall has one block).
+- Demo store descriptions say "Gulshan bloki" / "в блоке Гулшан" instead of "binosi" / "в корпусе".
+- seed_demo fills each demo store's goods from the goods list instead of the category name, and stops if a store has none.
+
+### Removed
+- The Inter and Lora web fonts, in the site and the staff panel: they were downloaded (229 KB per page) but never drawn, because the design uses system fonts. Nothing looks different; mobile Lighthouse /uz and /ru 96, LCP 2.7–2.8 s.
+
 ## 2026-12-23 — Panel login limit counts each person (1.13.3)
 
 Source: independent review of 1.13.2; developer, 2026-12-23 ("qolgan havni tekshir hatolik bersa tuzat")

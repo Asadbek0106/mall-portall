@@ -38,7 +38,7 @@ Noldan ishga tushirish, shu tartibda. Tartib muhim: backendga baza kerak, sayt v
 
 **3. Sayt (Vercel, 1-loyiha).** Repo, Root Directory: `frontend`. O'zgaruvchilar: `API_URL=https://api.<domen>`, `SITE_URL=https://www.<domen>`, `REVALIDATE_SECRET` (backenddagi bilan bir xil). Domen: `www.<domen>`, `<domen>` esa unga yo'naltiriladi. Hech biriga `NEXT_PUBLIC_` qo'shmang: bunday qiymat brauzerga chiqadi.
 
-**4. Panel (Vercel, 2-loyiha).** Xuddi shu repo, Root Directory: `admin`. O'zgaruvchilar: `API_URL=https://api.<domen>`, `PANEL_PROXY_SECRET` (backenddagi bilan bir xil). Domen: `admin.<domen>`.
+**4. Panel (Vercel, 2-loyiha).** Xuddi shu repo, Root Directory: `admin`. O'zgaruvchilar: `API_URL=https://api.<domen>`, `PANEL_PROXY_SECRET` (backenddagi bilan bir xil). Domen: `admin.<domen>`. Panel tashrif buyuruvchi manzilini va kalitni faqat Vercel'da yuboradi (Vercel o'zi qo'yadigan `VERCEL` o'zgaruvchisi bo'yicha; Settings → Environment Variables'da "Automatically expose System Environment Variables" yoqiq qolsin), boshqa hostda (Docker `prod`) ikkalasi ham yuborilmaydi va login limiti hamma xodimga umumiy bo'ladi.
 
 **5. Birinchi superadmin.** Pastdagi "Serverda superadmin, rollar va xodimlar" bo'limi. Bo'sh bazaga namuna ma'lumot kerak bo'lsa: `railway ssh` → `python manage.py seed_demo` (faqat demo uchun, haqiqiy markazda ishlatmang).
 
@@ -46,7 +46,8 @@ Noldan ishga tushirish, shu tartibda. Tartib muhim: backendga baza kerak, sayt v
 
 **7. Test yiqilsa deploy ketmasin.** Pastdagi "CI" bo'limi.
 
-**8. Yakuniy tekshiruv:** `/health` versiyasi to'g'ri → sayt uz/ru ochiladi → panelga 2FA bilan kirish → aksiya qo'shilsa saytda chiqadi → rasm yuklab, Redeploy qilinsa, rasm qoladi → botga `/start`.
+**8. Yakuniy tekshiruv:** `/health` versiyasi to'g'ri → sayt uz/ru ochiladi → panelga 2FA bilan kirish → aksiya qo'shilsa saytda chiqadi → panelda yangi do'kon e'lon qilinsa, uning sahifasi darrov ochiladi → rasm yuklab, Redeploy qilinsa, rasm qoladi → botga `/start`.
+   - Login limiti (OPEN_QUESTIONS #62): `curl -H "X-Real-IP: 1.2.3.4" https://api.<domen>/api/admin/auth/login -X POST` ni 11 marta yuboring: soxta header bilan ham 11-chisi 429 bo'lsa, Railway headerni almashtiradi. Panel orqali `POST https://admin.<domen>/API/admin/auth/login` (katta harf) 403 (CSRF) yoki 429 qaytarishi kerak, 404 yoki sahifa emas; Railway loglarida bu urinish xodimning manzili bilan sanalgan bo'lsin.
 
 ## CI: test yiqilsa deploy ketmasin
 `.github/workflows/ci.yml` har `main` push'ida va har pull request'da ishlaydi: backend testlari (haqiqiy PostgreSQL 17 bilan) va migratsiya tekshiruvi, sayt va panelning tip tekshiruvi va testlari, hujjat formati. Faylning o'zi deployni **to'xtatmaydi**, buni ikki joyda bir marta yoqish kerak (birinchi CI ishga tushgandan keyin):
