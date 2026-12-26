@@ -16,3 +16,17 @@ export function formatDay(iso: string | Date, lang: Locale): string {
 export function formatLastDay(endsAt: string, lang: Locale): string {
   return formatDay(new Date(new Date(endsAt).getTime() - 1), lang);
 }
+
+/**
+ * "18-dekabr – 29-dekabr" for each promotion, keyed by id. Made on the server: browsers lack Uzbek month names
+ * (Chrome formats uz-UZ as "M12 18"), so cards drawn in the browser get this ready text.
+ */
+export function promoPeriods(
+  list: { id: number; starts_at: string; ends_at: string }[],
+  lang: Locale,
+  template: string,
+): Record<number, string> {
+  return Object.fromEntries(
+    list.map((p) => [p.id, template.replace("{start}", formatDay(p.starts_at, lang)).replace("{end}", formatLastDay(p.ends_at, lang))]),
+  );
+}

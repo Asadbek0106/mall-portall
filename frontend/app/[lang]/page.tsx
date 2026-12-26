@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 
 import ErrorNotice from "../../components/ErrorNotice";
 import JsonLd from "../../components/JsonLd";
-import PromotionCard from "../../components/PromotionCard";
+import ActivePromotions from "../../components/ActivePromotions";
 import SafeImage from "../../components/SafeImage";
 import { ApiError, getBanners, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
+import { promoPeriods } from "../../lib/dates";
+import { CATEGORY_SIZES, categoryImage, HERO } from "../../lib/homeImages";
 import { fill, getDictionary } from "../../lib/i18n";
 import { mallJsonLd } from "../../lib/jsonLd";
 import { isLocale, tr } from "../../lib/locale";
@@ -15,6 +18,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLocale(lang)) return null;
   const t = getDictionary(lang);
+  // Tell the browser about the hero photo in <head>, before it reaches the <img> and while fonts download.
+  // Two preloads with opposite media: each screen fetches exactly one file, the same one <picture> then uses.
+  preload(HERO.phone.src, { as: "image", media: HERO.phoneMedia, fetchPriority: "high", type: "image/webp" });
+  preload(HERO.wide.src, { as: "image", media: HERO.wideMedia, fetchPriority: "high", type: "image/webp" });
 
   let data;
   try {
@@ -32,8 +39,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     <>
       {mall && <JsonLd data={mallJsonLd(mall, lang, siteUrl(process.env.SITE_URL))} />}
       <section className="hero">
-        {/* Placeholder art until the mall sends real photos and the drone video (OPEN_QUESTIONS). */}
-        <div className="hero-art" aria-hidden="true" />
+        {/* One photo per screen: <picture> lets the browser download only the file whose media matches.
+            Loaded first (fetchPriority): it is the largest thing on the first screen. Sources: docs/IMAGES.md. */}
+        <picture className="hero-art" aria-hidden="true">
+          <source media={HERO.phoneMedia} srcSet={HERO.phone.src} width={HERO.phone.width} height={HERO.phone.height} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- files are pre-sized and compressed (docs/IMAGES.md) */}
+          <img src={HERO.wide.src} width={HERO.wide.width} height={HERO.wide.height} alt="" fetchPriority="high" />
+        </picture>
         <div className="hero-content">
           <h1>{t.home.heroTitle}</h1>
           <p>{t.home.heroText}</p>
@@ -114,14 +126,26 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="section">
         <h2>{t.home.categories}</h2>
         <ul className="category-tiles">
-          {usedCategories.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/${lang}/stores?category=${c.slug}`}>
-                <span>{tr(c.name, lang)}</span>
-                <span className="tile-count">{fill(t.home.storesCount, { count: counts.get(c.slug) ?? 0 })}</span>
-              </Link>
-            </li>
-          ))}
+          {usedCategories.map((c) => {
+            const name = tr(c.name, lang);
+            const photo = categoryImage(c.slug);
+            return (
+              <li key={c.slug}>
+                <Link href={`/${lang}/stores?category=${c.slug}`} className="category-card">
+                  {/* Warm block with the first letter; the photo covers it. No photo (a new category) or a photo
+                      that fails to load: the letter stays, so the card is never empty. */}
+                  <span className="category-media" aria-hidden="true">
+                    <span className="category-letter">{name.charAt(0)}</span>
+                    {photo && <SafeImage src={photo.src} srcSet={photo.srcSet} sizes={CATEGORY_SIZES} alt="" />}
+                  </span>
+                  <span className="category-text">
+                    <span>{name}</span>
+                    <span className="tile-count">{fill(t.home.storesCount, { count: counts.get(c.slug) ?? 0 })}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
           <li>
             <Link href={`/${lang}/stores`} className="tile-all">
               <span>{t.home.allStores} →</span>
@@ -131,19 +155,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </ul>
       </section>
 
-      {promotions.length > 0 && (
-        <section className="section">
+      {/* Disappears in the browser, heading too, once every promotion has ended on a cached page. */}
+      <ActivePromotions
+        promotions={promotions}
+        periods={promoPeriods(promotions, lang, t.promotions.period)}
+        lang={lang}
+        t={t.promotions}
+        limit={3}
+        head={
           <div className="section-head">
             <h2>{t.home.currentPromotions}</h2>
             <Link href={`/${lang}/promotions`}>{t.home.allPromotions} →</Link>
           </div>
-          <div className="promo-grid">
-            {promotions.slice(0, 3).map((p) => (
-              <PromotionCard key={p.id} p={p} lang={lang} t={t.promotions} />
-            ))}
-          </div>
-        </section>
-      )}
+        }
+      />
 
       {mall && (
         <section className="section visit" id="visit">
