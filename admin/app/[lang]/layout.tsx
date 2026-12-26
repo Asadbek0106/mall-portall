@@ -1,4 +1,3 @@
-import { Inter, Lora } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import type { ReactNode } from "react";
@@ -10,9 +9,7 @@ import { THEME_SCRIPT } from "../../lib/theme";
 import "../brand-tokens.css";
 import "../admin.css";
 
-// The same fonts as the public site (frontend/app/[lang]/layout.tsx): Latin Extended (oʻ, gʻ) and Cyrillic.
-const serif = Lora({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["500", "600"], variable: "--font-serif" });
-const sans = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-sans" });
+// No web fonts: brand-tokens.css gives system fonts, the same as the public site (Inter and Lora removed 2026-12-26).
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -26,7 +23,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <html lang={lang} className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body>
         {/*
           Sets light or dark before the first paint (lib/theme.ts). next/script with beforeInteractive puts it into
