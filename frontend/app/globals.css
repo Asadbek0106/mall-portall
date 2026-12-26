@@ -131,28 +131,72 @@ img {
 /* Filters */
 .filters {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--card);
+  gap: var(--space-2);
+}
+.filters-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.filter-group select {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  font-size: var(--text-base);
 }
-/* Tablet: search on its own row, the two selects side by side (labels no longer cut off at 768px). */
-@media (min-width: 600px) {
-  .filters {
-    grid-template-columns: 1fr 1fr;
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--chip-gap, var(--space-2));
+}
+.filter-chips button.chip {
+  flex: none;
+  padding-inline: var(--chip-pad, 14px);
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+}
+.filter-chips button.chip[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+@media (max-width: 599px) {
+  .stores-head .page-title {
+    margin-bottom: var(--space-3);
   }
-  .filters .field-search {
-    grid-column: 1 / -1;
+  .main:has(.stores-head) {
+    padding-top: var(--space-4);
+  }
+  /* The search field right below says the same; on a phone the space goes to the results. */
+  .stores-head .lead {
+    display: none;
+  }
+  /* One row to the edge of the screen; the padding keeps the focus ring visible. */
+  .filter-chips-scroll {
+    position: relative;
+    flex-wrap: nowrap;
+    margin: -4px calc(-1 * var(--gutter));
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
-@media (min-width: 960px) {
-  .filters {
-    grid-template-columns: 2fr 1fr 1fr;
-  }
-  .filters .field-search {
-    grid-column: auto;
+@media (prefers-reduced-motion: no-preference) {
+  .filter-chips-scroll {
+    scroll-behavior: smooth;
   }
 }
 .field {
@@ -183,7 +227,8 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: var(--space-4) 0 var(--space-3);
+  min-height: var(--tap-target); /* the list must not jump when "reset" appears */
+  margin: var(--space-2) 0;
   color: var(--text-2);
 }
 .results-bar p {
@@ -225,11 +270,38 @@ img {
   border-color: var(--accent);
 }
 .store-card-body {
+  flex: 1;
   min-width: 0;
 }
 .store-card h2 {
   margin: 0 0 var(--space-1);
   font-size: var(--text-md);
+}
+.store-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* Text and colour together, so the colour is never the only sign. */
+.open-badge {
+  flex: none;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+.open-badge-closed {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+/* No photo: a small letter, so the text gets the width instead of an empty column under a big block. */
+.store-card .photo-placeholder {
+  width: 44px;
+  height: 44px;
+  font-size: var(--text-lg);
 }
 .store-card p {
   margin: 0 0 var(--space-1);
@@ -447,6 +519,10 @@ button.chip:focus-visible {
 .store-item:focus-within {
   border-color: var(--color-accent);
 }
+/* Bottom padding only when nothing follows; the map link has its own. */
+.store-item .store-card:not(:last-child) {
+  padding-bottom: 0;
+}
 .store-item .store-card {
   flex: 1;
   border: 0;
@@ -455,6 +531,26 @@ button.chip:focus-visible {
 .store-item .map-link {
   margin: 0 var(--card-padding) var(--space-1);
   padding-top: 0;
+}
+/* Phone: the map link sits on the card's last line (right corner) instead of a row of its own,
+   so each card is about 40px lower. Still a separate link, still 44px tall to tap. */
+@media (max-width: 599px) {
+  .store-item {
+    position: relative;
+  }
+  .store-item .store-card:not(:last-child) {
+    padding-bottom: var(--card-padding);
+  }
+  .store-item .store-card .meta {
+    padding-right: 88px; /* room for the map link, so the text never runs under it */
+  }
+  .store-item .map-link {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0 var(--card-padding) 0 var(--space-2);
+  }
 }
 .map-link {
   align-self: flex-start;
@@ -675,15 +771,32 @@ button.chip:focus-visible {
   background: var(--hero-bg);
   color: var(--hero-text);
 }
+/* Hero photo (2026-12-26) under a dark brown shade. Until the photo loads, the hero's own dark colour shows,
+   so the text is readable from the first paint. Shade values: checked against the photo's brightest pixel under
+   the text (docs/decisions.md 2026-12-26). */
 .hero-art {
   position: absolute;
   inset: 0;
-  background:
-    /* Glow kept at 0.35 so hero text stays >= 5:1 even over its brightest spot (WCAG 1.4.3). */
-    radial-gradient(circle at 85% 20%, rgb(198 160 98 / 0.35), transparent 45%),
-    radial-gradient(circle at 10% 90%, rgb(126 95 47 / 0.7), transparent 50%),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 64px),
-    linear-gradient(135deg, #3a2f22, #1c1a17);
+  display: block;
+}
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%; /* the escalator is in the middle of both files */
+}
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(28 20 14 / 0.72); /* phone: the text spans the whole width */
+}
+@media (min-width: 600px) {
+  .hero-art::after {
+    /* Text on the left: darker there, the photo shows more on the right. */
+    background: linear-gradient(90deg, rgb(28 20 14 / 0.86) 0%, rgb(28 20 14 / 0.74) 55%, rgb(28 20 14 / 0.35) 100%);
+  }
 }
 .hero-content {
   position: relative;
@@ -793,6 +906,23 @@ button.chip:focus-visible {
   object-fit: cover;
   border-radius: var(--radius-md);
   margin-bottom: 10px;
+}
+/* "3 kun qoldi": filled in by the browser, never by the cached page (components/PromotionCard.tsx). */
+.promo-days {
+  align-self: flex-start;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+.promo-card .promo-days {
+  margin-bottom: var(--space-2);
+}
+.promo-days-today {
+  background: var(--color-warning);
+  color: var(--color-surface);
 }
 .promo-meta {
   display: flex;
@@ -1265,11 +1395,63 @@ button.chip:focus-visible {
     white-space: nowrap;
   }
 }
-/* Tablet: the five category tiles fit one row instead of 4 + 1. */
+/* Category cards with photos (2026-12-26): 2 columns on a phone, 3 from a tablet up (5 categories + "All" = 3 × 2). */
 @media (min-width: 600px) {
   .category-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+.category-tiles li {
+  display: flex;
+}
+.category-tiles li > a {
+  flex: 1;
+}
+.category-tiles .category-card {
+  justify-content: flex-start;
+  padding: 0;
+  overflow: hidden;
+}
+.category-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, #ead7b4, #c6a062);
+}
+@media (min-width: 600px) {
+  .category-media {
+    aspect-ratio: 16 / 9; /* wider cards: a lower strip keeps the two rows short */
+  }
+}
+.category-letter {
+  color: rgb(255 255 255 / 0.9);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: var(--text-3xl);
+}
+.category-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The same light warm layer on every photo, so five different photos look like one set. */
+.category-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(198 160 98 / 0.12), rgb(126 95 47 / 0.28));
+}
+.category-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+.category-tiles .tile-all {
+  align-items: center;
+  text-align: center;
 }
 
 /* ---------- Home polish (2026-12-16) ---------- */
@@ -1639,74 +1821,6 @@ button.chip:focus-visible {
   margin: 0 0 var(--space-2);
   font-size: var(--text-lg);
 }
-
-/* ---------- Store list: blocks first (2026-12-17) ---------- */
-.building-picker h2 {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
-}
-.building-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: 0 0 var(--space-5);
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 760px) {
-  .building-cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.building-cards button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  width: 100%;
-  min-height: 80px;
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--card-radius);
-  color: var(--color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.building-cards button:hover {
-  border-color: var(--color-accent);
-}
-.building-cards button[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.building-card-name {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-.building-card-count {
-  font-size: var(--text-sm);
-  opacity: 0.85;
-}
-.building-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin: 0 0 var(--space-3);
-}
-.building-head h2 {
-  margin: 0;
-  font-size: var(--text-xl);
-}
-.building-head .link-button {
-  min-height: var(--tap-target);
-}
-
 
 /* Uploaded in the staff panel: store photo gallery and home banners. */
 .gallery,

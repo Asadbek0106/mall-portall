@@ -27,8 +27,10 @@ export default async function StoresPage({ params }: { params: Promise<{ lang: s
 
   return (
     <>
-      <h1 className="page-title">{t.stores.title}</h1>
-      <p className="lead">{t.stores.intro}</p>
+      <div className="stores-head">
+        <h1 className="page-title">{t.stores.title}</h1>
+        <p className="lead">{t.stores.intro}</p>
+      </div>
       {/* Filtering runs in the browser over all stores, so results update while typing. */}
       <Suspense fallback={null}>
         <StoreBrowser
