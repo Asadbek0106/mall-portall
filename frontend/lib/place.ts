@@ -32,3 +32,12 @@ export function mapHref(lang: Locale, store: { slug: string; building: string | 
   sp.set("store", store.slug);
   return `/${lang}/map?${sp.toString()}`;
 }
+
+/**
+ * Counts for "About us": blocks, floors of the mall (levels, not floor plans: 4 blocks x 3 floors is "3 floors"),
+ * stores. `blocks` is null when there is one block or none, so the page does not say "1 block".
+ */
+export function mallStats(floors: (HasBuilding & { number: number })[], storeCount: number) {
+  const blocks = buildingsOf(floors).length;
+  return { blocks: blocks > 1 ? blocks : null, floors: new Set(floors.map((f) => f.number)).size, stores: storeCount };
+}

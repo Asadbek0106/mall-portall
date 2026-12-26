@@ -17,7 +17,7 @@ from accounts.testing import login_verified
 from mallinfo.models import MallInfo
 from promotions.models import Promotion
 
-from .management.commands.seed_demo import load_demo_mall
+from .management.commands.seed_demo import load_demo_goods, load_demo_mall
 from .models import Building, Category, Floor, Store, Zone
 
 
@@ -171,6 +171,39 @@ class SeedDemoTests(TestCase):
             self.assertEqual(store.zone.floor.number, shop["floor"])
             self.assertEqual(store.zone.floor.building.code, shop["building"])
             self.assertEqual(store.zone.floor.svg_file, f"{shop['building']}-{shop['floor']}.svg")
+
+    def test_seed_takes_goods_from_the_list_not_from_the_category_name(self):
+        call_command("seed_demo", verbosity=0)
+        goods = load_demo_goods()
+        self.assertEqual(set(goods), {s["slug"] for s in load_demo_mall()["shops"]})
+        for store in Store.objects.prefetch_related("categories"):
+            self.assertEqual((store.product_types_uz, store.product_types_ru), goods[store.slug])
+            category = store.categories.get()
+            self.assertNotEqual(store.product_types_uz, category.name_uz)
+        # the bot and the site find a store by what it sells
+        self.assertEqual(Store.objects.get(slug="zilol-qadam").product_types_uz.split(", ")[-1], "patak")
+
+    def test_seed_stops_when_a_store_has_no_goods(self):
+        from unittest import mock
+
+        from django.core.management.base import CommandError
+
+        from .management.commands import seed_demo
+
+        goods = load_demo_goods()
+        goods.pop("zilol-qadam")
+        with mock.patch.object(seed_demo, "load_demo_goods", return_value=goods):
+            with self.assertRaisesMessage(CommandError, "zilol-qadam"):
+                call_command("seed_demo", verbosity=0)
+        self.assertFalse(Store.objects.exists())  # nothing half-written: the command is one transaction
+
+    def test_seed_descriptions_speak_of_blocks(self):
+        call_command("seed_demo", verbosity=0)
+        store = Store.objects.get(slug="bahor-beauty")
+        self.assertEqual(store.description_uz, "Bahor Beauty — Gulshan bloki, 1-qavatdagi demo doʻkon (72 m²). Maʼlumot oʻylab topilgan.")
+        self.assertEqual(store.description_ru, "Bahor Beauty — демо-магазин в блоке Гулшан, 1-й этаж (72 м²). Данные вымышлены.")
+        self.assertFalse(Store.objects.filter(description_uz__icontains="bino").exists())
+        self.assertFalse(Store.objects.filter(description_ru__icontains="корпус").exists())
 
     def test_seed_removes_the_old_demo(self):
         old_floor = Floor.objects.create(number=1, name="1", svg_file="floor-1.svg")

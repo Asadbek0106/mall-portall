@@ -6,10 +6,11 @@ No user accounts are created here: make an admin with `python manage.py createsu
 """
 from datetime import timedelta
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+import csv
 import json
 from pathlib import Path
 
@@ -22,8 +23,21 @@ from promotions.models import Promotion
 DEMO_MALL = Path(__file__).resolve().parents[2] / "demo_mall.json"
 
 
+# What each demo store sells (list from the developer, 2026-12-26): the same rows as the store import file
+# (columns slug;product_types_uz;product_types_ru), so seeding and importing give the same goods words.
+DEMO_GOODS = Path(__file__).resolve().parents[2] / "demo_goods.csv"
+
+
 def load_demo_mall():
     return json.loads(DEMO_MALL.read_text(encoding="utf-8"))
+
+
+def load_demo_goods():
+    """{slug: (goods uz, goods ru)}. Search finds stores by these words, so a store without them is an error."""
+    rows = list(csv.reader(DEMO_GOODS.read_text(encoding="utf-8-sig").splitlines(), delimiter=";"))
+    if rows[0] != ["slug", "product_types_uz", "product_types_ru"]:
+        raise CommandError(f"{DEMO_GOODS.name}: unexpected columns {rows[0]}")
+    return {slug: (uz, ru) for slug, uz, ru in rows[1:]}
 
 
 def hours_text(open_, close, lang):
@@ -37,6 +51,10 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         mall = load_demo_mall()
         shops = mall["shops"]
+        goods = load_demo_goods()
+        missing = sorted({s["slug"] for s in shops} - goods.keys())
+        if missing:  # never fall back to the category name: it hides the store from goods searches
+            raise CommandError(f"{DEMO_GOODS.name} has no goods for: {', '.join(missing)}")
 
         buildings = {}
         for b in mall["buildings"]:
@@ -83,12 +101,12 @@ class Command(BaseCommand):
                 defaults={
                     "name": s["name"],
                     "zone": zone,
-                    "description_uz": f"{s['name']} — {building_uz} binosi, {s['floor']}-qavatdagi demo doʻkon "
+                    "description_uz": f"{s['name']} — {building_uz} bloki, {s['floor']}-qavatdagi demo doʻkon "
                     f"({s['area_m2']} m²). Maʼlumot oʻylab topilgan.",
-                    "description_ru": f"{s['name']} — демо-магазин в корпусе {building_ru}, {s['floor']}-й этаж "
+                    "description_ru": f"{s['name']} — демо-магазин в блоке {building_ru}, {s['floor']}-й этаж "
                     f"({s['area_m2']} м²). Данные вымышлены.",
-                    "product_types_uz": category.name_uz,
-                    "product_types_ru": category.name_ru,
+                    "product_types_uz": goods[s["slug"]][0],
+                    "product_types_ru": goods[s["slug"]][1],
                     "working_hours_uz": hours_text(s["open"], s["close"], "uz"),
                     "working_hours_ru": hours_text(s["open"], s["close"], "ru"),
                     "phone": s["phone"],

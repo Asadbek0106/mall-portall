@@ -63,6 +63,53 @@ STORES = [
     fake_store("nozone", "No Zone", []),
 ]
 
+# The site must give the same stores in the same order: MALL and CASES are repeated in frontend/lib/search.test.ts.
+MALL_CATEGORIES = {
+    "elektronika": Cat(name_uz="Elektronika", name_ru="Электроника"),
+    "kiyim": Cat(name_uz="Kiyim", name_ru="Одежда"),
+    "kosmetika": Cat(name_uz="Kosmetika", name_ru="Косметика"),
+    "poyabzal": Cat(name_uz="Poyabzal", name_ru="Обувь"),
+}
+MALL = [
+    fake_store("bahor-beauty", "Bahor Beauty", [MALL_CATEGORIES["kosmetika"]], "Atir, tana spreyi", "Духи, спрей для тела"),
+    fake_store("bahor-tech", "Bahor Tech", [MALL_CATEGORIES["elektronika"]], "Telefon, quloqchin", "Телефон, наушники"),
+    fake_store("ipak-beauty", "Ipak Beauty", [MALL_CATEGORIES["kosmetika"]], "Shampun, soch yogʻi", "Шампунь, масло для волос"),
+    fake_store("ipak-qadam", "Ipak Qadam", [MALL_CATEGORIES["poyabzal"]], "Klassik tufli, charm kamar", "Классические туфли, кожаный ремень"),
+    fake_store("kamalak-moda", "Kamalak Moda", [MALL_CATEGORIES["kiyim"]], "Koʻylak, futbolka", "Платье, футболка"),
+    fake_store("lola-beauty", "Lola Beauty", [MALL_CATEGORIES["kosmetika"]], "Lak, gel-lak, qoʻl kremi", "Лак, гель-лак, крем для рук"),
+    fake_store("lola-qadam", "Lola Qadam", [MALL_CATEGORIES["poyabzal"]], "Qishki etik, krossovka", "Зимние сапоги, кроссовки"),
+    fake_store("samo-moda", "Samo Moda", [MALL_CATEGORIES["kiyim"]], "Jinsi shim, kofta, kamar", "Джинсы, кофта, ремень"),
+    fake_store("samo-qadam", "Samo Qadam", [MALL_CATEGORIES["poyabzal"]], "Yugurish krossovkasi, tufli", "Беговые кроссовки, туфли"),
+    fake_store("zilol-beauty", "Zilol Beauty", [MALL_CATEGORIES["kosmetika"]], "Arab atiri, xushboʻy sham", "Арабские духи, ароматическая свеча"),
+]
+CASES = [  # query, slugs in order, approximate
+    ("etik", ["lola-qadam"], False),
+    ("lak", ["lola-beauty"], False),
+    ("gel-lak", ["lola-beauty"], False),
+    ("sham", ["zilol-beauty", "ipak-beauty"], False),
+    ("krossovka", ["lola-qadam", "samo-qadam"], False),
+    ("oyoq", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("oyoq k", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("oyoq kiy", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("oyoq kiyim", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("oyoq kiyimi", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("oyoq kiyimlar", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("Оёқ кийим", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("qishki oyoq kiyim", ["lola-qadam"], False),
+    ("oyoq krem", [], False),
+    ("kiyim", ["kamalak-moda", "samo-moda"], False),
+    ("obuv", ["ipak-qadam", "lola-qadam", "samo-qadam"], False),
+    ("bahortech", ["bahor-tech"], False),
+    ("bahort", ["bahor-tech"], False),
+    ("bahor teh", ["bahor-tech"], True),
+    ("teh", [], False),
+    ("teh bor", [], False),
+    ("kamar", ["ipak-qadam", "samo-moda"], False),
+    ("remen", ["ipak-qadam", "samo-moda"], False),
+    ("rimen", ["ipak-qadam", "samo-moda"], True),
+    ("-", [], False),
+]
+
 
 def found(query):
     return [s.slug for s in search.search_stores(STORES, query)[0]]
@@ -96,6 +143,12 @@ class SearchTests(TestCase):
         self.assertIsNone(search.cyrillic_to_latin("nur"))
         self.assertEqual(found("ўйинчоқ"), ["kichik"])
         self.assertEqual(found("нур"), ["nur"])
+
+    def test_word_starts_order_and_spelling(self):
+        for query, slugs, approximate in CASES:
+            with self.subTest(query=query):
+                stores, near = search.search_stores(MALL, query)
+                self.assertEqual(([s.slug for s in stores], near), (slugs, approximate))
 
 
 # ---------- the bot on the demo mall ----------
@@ -153,7 +206,27 @@ class CustomerTests(BotTestCase):
         self.uz_user()
         self.send(message("пойабзал"))
         self.assertIn("Topildi: 12", self.client_.last()["text"])
-        self.assertTrue(all("binosi" in b["text"] for b in self.client_.buttons() if b["callback_data"].startswith("st:")))
+        self.assertTrue(all("bloki" in b["text"] for b in self.client_.buttons() if b["callback_data"].startswith("st:")))
+
+    def test_about_says_one_mall_with_blocks(self):
+        """One mall with blocks inside, not "4 buildings" (developer, 2026-12-26)."""
+        self.uz_user()
+        self.send(message(TEXTS["uz"]["menu_about"]))
+        text = self.client_.last()["text"]
+        self.assertIn("bitta savdo markazi: 4 ta blok", text)
+        self.assertNotIn("bino", text.lower())
+
+    def test_about_in_russian_says_one_mall_with_blocks(self):
+        BotUser.objects.create(telegram_id=USER_ID, language="ru")
+        self.send(message(TEXTS["ru"]["menu_about"]))
+        text = self.client_.last()["text"]
+        self.assertIn("один торговый центр. Блоков: 4", text)
+        self.assertNotIn("корпус", text.lower())
+
+    def test_no_bot_text_calls_the_blocks_buildings(self):
+        for lang in ("uz", "ru"):
+            for key, value in TEXTS[lang].items():
+                self.assertNotRegex(value.lower(), r"bino|корпус|здани", f"{lang}.{key}")
 
     def test_search_pages(self):
         self.uz_user()
@@ -176,7 +249,7 @@ class CustomerTests(BotTestCase):
         self.send(press(f"st:{store.id}"))
         card = self.client_.last()
         self.assertIn("Lola Beauty", card["text"])
-        self.assertIn("Chinor binosi, 3-qavat", card["text"])
+        self.assertIn("Chinor bloki, 3-qavat", card["text"])
         urls = {b["text"]: b.get("web_app", {}).get("url") or b.get("url") for b in self.client_.buttons()}
         self.assertEqual(urls[TEXTS["uz"]["btn_on_map"]], "https://mall.example/uz/map?building=B&floor=3&store=lola-beauty")
         self.assertEqual(urls[TEXTS["uz"]["btn_on_site"]], "https://mall.example/uz/stores/lola-beauty")
