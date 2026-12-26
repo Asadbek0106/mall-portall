@@ -6,7 +6,7 @@ import JsonLd from "../../../../components/JsonLd";
 import SafeImage from "../../../../components/SafeImage";
 import StorePhoto from "../../../../components/StorePhoto";
 import { TrackView } from "../../../../components/Track";
-import { ApiError, getCategories, getFloors, getMallInfo, getStore, telegramHref, telHref } from "../../../../lib/api";
+import { ApiError, getCategories, getFloors, getMallInfo, getStore, isListedStore, telegramHref, telHref } from "../../../../lib/api";
 import { formatLastDay } from "../../../../lib/dates";
 import { fill, getDictionary } from "../../../../lib/i18n";
 import { storeJsonLd } from "../../../../lib/jsonLd";
@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: Props) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) return {};
   try {
+    if (!(await isListedStore(slug))) return {}; // made-up address: no request for it
     const store = await getStore(slug);
     return store ? { title: store.name, description: tr(store.product_types, lang) } : {};
   } catch {
@@ -31,6 +32,16 @@ export default async function StorePage({ params }: Props) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
+
+  // A slug that is not in the cached list is a 404 without asking the backend; no list means the error notice.
+  let listed;
+  try {
+    listed = await isListedStore(slug);
+  } catch (err) {
+    if (err instanceof ApiError) return <ErrorNotice t={t} />;
+    throw err;
+  }
+  if (!listed) notFound();
 
   let data;
   try {

@@ -64,6 +64,18 @@ export async function getCatalog() {
   return { stores: stores ?? [], categories: categories ?? [], floors: floors ?? [] };
 }
 
+/**
+ * True when the slug is in the published store list. The list is the same cached request as the stores page (at most
+ * one backend call a minute, and renewed at once when the admin saves), so a made-up address costs the backend
+ * nothing (independent review 2026-12-23, A2). Throws ApiError when the list cannot be read: the page then shows the
+ * error notice, never a 404 for a store that may exist.
+ */
+export async function isListedStore(slug: string): Promise<boolean> {
+  const stores = await get<StoreSummary[]>("/api/stores");
+  if (!stores) throw new ApiError("The store list is missing");
+  return stores.some((s) => s.slug === slug);
+}
+
 export async function getStore(slug: string) {
   return get<StoreDetail>(`/api/stores/${encodeURIComponent(slug)}`);
 }
