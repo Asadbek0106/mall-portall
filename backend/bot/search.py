@@ -59,28 +59,65 @@ def nearly_contains(tokens, word):
     return False
 
 
-def store_text(store):
-    """Name, goods (uz+ru) and category names (uz+ru): the same fields the site searches."""
+def split_words(text):
+    return [t for t in TOKEN_SPLIT.split(normalize(text)) if t]
+
+
+def with_latin(words):
+    """The words plus the Latin spelling of the Cyrillic ones, so "obuv" finds "Обувь"."""
+    return words + [v for v in map(cyrillic_to_latin, words) if v]
+
+
+def query_words(query):
+    """One list of accepted spellings per query word. "oyoq kiyim" (footwear) is one idea in two words, and "kiyim"
+    alone means clothes: it becomes "poyabzal", also while "kiyim" is still being typed."""
+    result, after_oyoq = [], False
+    for word in split_words(query):
+        spellings = with_latin([word])
+        latin = spellings[-1]
+        if after_oyoq and ("kiyim".startswith(latin) or latin.startswith("kiyim")):
+            after_oyoq = False
+            continue
+        after_oyoq = latin == "oyoq"
+        result.append(["poyabzal"] if after_oyoq else spellings)
+    return result
+
+
+def store_tokens(store):
+    """Words of the name, goods (uz+ru) and category names (uz+ru), and the name written as one word ("bahortech")."""
     parts = [store.name, store.product_types_uz or "", store.product_types_ru or ""]
     for category in store.categories.all():
         parts += [category.name_uz or "", category.name_ru or ""]
-    return normalize(" ".join(parts))
+    return with_latin(split_words(" ".join(parts)) + ["".join(split_words(store.name))])
+
+
+def is_near(tokens, words, spellings):
+    """The word with small typos. A 3-letter word may have one only next to another word that is written exactly."""
+    if any(nearly_contains(tokens, v) for v in spellings):
+        return True
+    if not any(other is not spellings and any(v in tokens for v in other) for other in words):
+        return False
+    return any(len(v) == 3 and any(edit_distance(t, v) <= 1 for t in tokens) for v in spellings)
 
 
 def search_stores(stores, query):
-    """Returns (stores, approximate). Every query word must match; typos only when nothing matches exactly."""
-    words = [w for w in normalize(query).split(" ") if w]
-    candidates = []
-    for store in stores:
-        text = store_text(store)
-        candidates.append((store, text, [t for t in TOKEN_SPLIT.split(text) if t]))
-    if not words:
-        return [c[0] for c in candidates], False
-    variants = [[v for v in (w, cyrillic_to_latin(w)) if v] for w in words]
-    exact = [c for c in candidates if all(any(v in c[1] for v in vs) for vs in variants)]
+    """Returns (stores, approximate). Every query word must match the start of a word of the store; typos only when
+    nothing matches exactly. Stores with more whole-word matches come first, otherwise the given order stays."""
+    if not normalize(query):
+        return list(stores), False
+    words = query_words(query)
+    if not words:  # only signs, like "-"
+        return [], False
+    candidates = [(store, store_tokens(store)) for store in stores]
+
+    def starts(tokens, spellings):
+        return any(t.startswith(v) for t in tokens for v in spellings)
+
+    def best_first(found):
+        return [c[0] for c in sorted(found, key=lambda c: -sum(any(v in c[1] for v in vs) for vs in words))]
+
+    exact = [c for c in candidates if all(starts(c[1], vs) for vs in words)]
     if exact:
-        return [c[0] for c in exact], False
-    near = [
-        c for c in candidates if all(any(v in c[1] or nearly_contains(c[2], v) for v in vs) for vs in variants)
-    ]
-    return [c[0] for c in near], bool(near)
+        return best_first(exact), False
+    near = [c for c in candidates if all(starts(c[1], vs) or is_near(c[1], words, vs) for vs in words)]
+    return best_first(near), bool(near)

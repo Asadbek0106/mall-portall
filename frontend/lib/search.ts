@@ -5,7 +5,7 @@ const APOSTROPHES = /['`\u00B4\u2018\u2019\u02BB\u02BC]/g;
 
 /**
  * Make text comparable: lower case, no apostrophes (o'yinchoq = oʻyinchoq = oyinchoq),
- * single spaces. Works for Latin and Cyrillic. Cyrillic is NOT converted to Latin.
+ * single spaces. Works for Latin and Cyrillic. Cyrillic is NOT converted to Latin here (see withLatin).
  */
 export function normalize(text: string): string {
   return text
@@ -61,46 +61,85 @@ function nearlyContains(tokens: string[], word: string): boolean {
   });
 }
 
+function splitWords(text: string): string[] {
+  return normalize(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
+/** The words plus the Latin spelling of the Cyrillic ones, so "obuv" finds "Обувь". */
+function withLatin(words: string[]): string[] {
+  return [...words, ...words.map(cyrillicToLatin).filter((v): v is string => Boolean(v))];
+}
+
+/**
+ * One list of accepted spellings per query word. "oyoq kiyim" (footwear) is one idea in two words, and "kiyim"
+ * alone means clothes: it becomes "poyabzal", also while "kiyim" is still being typed.
+ */
+function queryWords(q: string): string[][] {
+  const result: string[][] = [];
+  let afterOyoq = false;
+  for (const word of splitWords(q)) {
+    const spellings = withLatin([word]);
+    const latin = spellings[spellings.length - 1];
+    if (afterOyoq && ("kiyim".startsWith(latin) || latin.startsWith("kiyim"))) {
+      afterOyoq = false;
+      continue;
+    }
+    afterOyoq = latin === "oyoq";
+    result.push(afterOyoq ? ["poyabzal"] : spellings);
+  }
+  return result;
+}
+
+/** The word with small typos. A 3-letter word may have one only next to another word that is written exactly. */
+function isNear(tokens: string[], words: string[][], spellings: string[]): boolean {
+  if (spellings.some((v) => nearlyContains(tokens, v))) return true;
+  if (!words.some((other) => other !== spellings && other.some((v) => tokens.includes(v)))) return false;
+  return spellings.some((v) => v.length === 3 && tokens.some((t) => editDistance(t, v) <= 1));
+}
+
 export type SearchResult = { stores: StoreSummary[]; approximate: boolean };
 
 /**
- * All words of the query must appear in the store's name, goods (uz+ru) or category names (uz+ru).
- * A Cyrillic word also matches its Latin spelling. If nothing matches exactly, words with small typos
- * are accepted and the result is marked approximate, so the page can say "similar results".
+ * Every query word must match the start of a word in the store's name, goods (uz+ru) or category names (uz+ru);
+ * the name also counts written as one word ("bahortech"). Cyrillic matches in its Latin spelling too, both ways.
+ * Stores with more whole-word matches come first, otherwise the given order stays. If nothing matches exactly, words
+ * with small typos are accepted and the result is marked approximate, so the page can say "similar results".
+ * backend/bot/search.py is the same search for the bot: change both together.
  */
 export function searchStores(
   stores: StoreSummary[],
   categories: Category[],
   { q, category, floor, building = "" }: StoreFilters,
 ): SearchResult {
-  const words = normalize(q).split(" ").filter(Boolean);
-  const categoryNames = new Map(categories.map((c) => [c.slug, `${c.name.uz} ${c.name.ru}`]));
-
-  const candidates = stores
+  const filtered = stores
     .filter((store) => !category || store.categories.includes(category))
     .filter((store) => !building || store.building === building)
-    .filter((store) => !floor || String(store.floor) === floor)
-    .map((store) => {
-      const text = normalize(
-        [
-          store.name,
-          store.product_types.uz,
-          store.product_types.ru,
-          ...store.categories.map((slug) => categoryNames.get(slug) ?? ""),
-        ].join(" "),
-      );
-      return { store, text, tokens: text.split(/[^\p{L}\p{N}]+/u).filter(Boolean) };
-    });
-  if (words.length === 0) return { stores: candidates.map((c) => c.store), approximate: false };
+    .filter((store) => !floor || String(store.floor) === floor);
+  if (!normalize(q)) return { stores: filtered, approximate: false };
+  const words = queryWords(q);
+  if (words.length === 0) return { stores: [], approximate: false }; // only signs, like "-"
 
-  const variants = words.map((w) => [w, cyrillicToLatin(w)].filter((v): v is string => Boolean(v)));
-  const exact = candidates.filter((c) => variants.every((vs) => vs.some((v) => c.text.includes(v))));
-  if (exact.length > 0) return { stores: exact.map((c) => c.store), approximate: false };
+  const categoryNames = new Map(categories.map((c) => [c.slug, `${c.name.uz} ${c.name.ru}`]));
+  const candidates = filtered.map((store) => {
+    const text = [
+      store.name,
+      store.product_types.uz,
+      store.product_types.ru,
+      ...store.categories.map((slug) => categoryNames.get(slug) ?? ""),
+    ].join(" ");
+    return { store, tokens: withLatin([...splitWords(text), splitWords(store.name).join("")]) };
+  });
+  type Candidate = (typeof candidates)[number];
 
-  const near = candidates.filter((c) =>
-    variants.every((vs) => vs.some((v) => c.text.includes(v) || nearlyContains(c.tokens, v))),
-  );
-  return { stores: near.map((c) => c.store), approximate: near.length > 0 };
+  const starts = (tokens: string[], spellings: string[]) => tokens.some((t) => spellings.some((v) => t.startsWith(v)));
+  const whole = (c: Candidate) => words.filter((vs) => vs.some((v) => c.tokens.includes(v))).length;
+  const bestFirst = (found: Candidate[]) => [...found].sort((a, b) => whole(b) - whole(a)).map((c) => c.store);
+
+  const exact = candidates.filter((c) => words.every((vs) => starts(c.tokens, vs)));
+  if (exact.length > 0) return { stores: bestFirst(exact), approximate: false };
+
+  const near = candidates.filter((c) => words.every((vs) => starts(c.tokens, vs) || isNear(c.tokens, words, vs)));
+  return { stores: bestFirst(near), approximate: near.length > 0 };
 }
 
 /** The stores only (see searchStores). */

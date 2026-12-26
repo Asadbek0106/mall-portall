@@ -16,6 +16,14 @@ describe("messages", () => {
     expect(strings(uz).filter((s) => /[A-Za-z]'[A-Za-z]/.test(s))).toEqual([]);
   });
 
+  // One mall with blocks inside (developer, 2026-12-26). The 3D demo keeps its own words (demo3d), so it is skipped.
+  it("calls the parts of the mall blocks, not buildings, outside the 3D demo", () => {
+    for (const dict of [uz, ru]) {
+      const { demo3d: _skip, ...site } = dict;
+      expect(strings(site).filter((s) => /bino|корпус|здани/i.test(s))).toEqual([]);
+    }
+  });
+
   it("ru has the same home example count as uz", () => {
     expect(ru.home.examples).toHaveLength(uz.home.examples.length);
   });

@@ -118,3 +118,59 @@ describe("building filter", () => {
   });
 });
 
+// The bot must give the same stores in the same order: MALL and CASES are repeated in backend/bot/tests.py.
+const MALL_CATEGORIES: Category[] = [
+  { slug: "elektronika", name: { uz: "Elektronika", ru: "Электроника" } },
+  { slug: "kiyim", name: { uz: "Kiyim", ru: "Одежда" } },
+  { slug: "kosmetika", name: { uz: "Kosmetika", ru: "Косметика" } },
+  { slug: "poyabzal", name: { uz: "Poyabzal", ru: "Обувь" } },
+];
+const MALL = [
+  store("bahor-beauty", "Bahor Beauty", ["kosmetika"], 1, "Atir, tana spreyi", "Духи, спрей для тела"),
+  store("bahor-tech", "Bahor Tech", ["elektronika"], 1, "Telefon, quloqchin", "Телефон, наушники"),
+  store("ipak-beauty", "Ipak Beauty", ["kosmetika"], 1, "Shampun, soch yogʻi", "Шампунь, масло для волос"),
+  store("ipak-qadam", "Ipak Qadam", ["poyabzal"], 1, "Klassik tufli, charm kamar", "Классические туфли, кожаный ремень"),
+  store("kamalak-moda", "Kamalak Moda", ["kiyim"], 1, "Koʻylak, futbolka", "Платье, футболка"),
+  store("lola-beauty", "Lola Beauty", ["kosmetika"], 1, "Lak, gel-lak, qoʻl kremi", "Лак, гель-лак, крем для рук"),
+  store("lola-qadam", "Lola Qadam", ["poyabzal"], 1, "Qishki etik, krossovka", "Зимние сапоги, кроссовки"),
+  store("samo-moda", "Samo Moda", ["kiyim"], 1, "Jinsi shim, kofta, kamar", "Джинсы, кофта, ремень"),
+  store("samo-qadam", "Samo Qadam", ["poyabzal"], 1, "Yugurish krossovkasi, tufli", "Беговые кроссовки, туфли"),
+  store("zilol-beauty", "Zilol Beauty", ["kosmetika"], 1, "Arab atiri, xushboʻy sham", "Арабские духи, ароматическая свеча"),
+];
+// query, slugs in order, approximate
+const CASES: [string, string[], boolean][] = [
+  ["etik", ["lola-qadam"], false],
+  ["lak", ["lola-beauty"], false],
+  ["gel-lak", ["lola-beauty"], false],
+  ["sham", ["zilol-beauty", "ipak-beauty"], false],
+  ["krossovka", ["lola-qadam", "samo-qadam"], false],
+  ["oyoq", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["oyoq k", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["oyoq kiy", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["oyoq kiyim", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["oyoq kiyimi", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["oyoq kiyimlar", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["Оёқ кийим", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["qishki oyoq kiyim", ["lola-qadam"], false],
+  ["oyoq krem", [], false],
+  ["kiyim", ["kamalak-moda", "samo-moda"], false],
+  ["obuv", ["ipak-qadam", "lola-qadam", "samo-qadam"], false],
+  ["bahortech", ["bahor-tech"], false],
+  ["bahort", ["bahor-tech"], false],
+  ["bahor teh", ["bahor-tech"], true],
+  ["teh", [], false],
+  ["teh bor", [], false],
+  ["kamar", ["ipak-qadam", "samo-moda"], false],
+  ["remen", ["ipak-qadam", "samo-moda"], false],
+  ["rimen", ["ipak-qadam", "samo-moda"], true],
+  ["-", [], false],
+];
+
+// Protects PRD M1/U2: real words find the right stores, best match first, and nothing from the middle of a word.
+describe("word starts, order and spelling", () => {
+  it.each(CASES)("%s", (q, expected, approximate) => {
+    const r = searchStores(MALL, MALL_CATEGORIES, { ...all, q });
+    expect(slugs(r.stores)).toEqual(expected);
+    expect(r.approximate).toBe(approximate);
+  });
+});

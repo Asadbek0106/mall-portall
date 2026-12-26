@@ -18,9 +18,8 @@
     "title": "Doʻkonlar",
     "intro": "Doʻkonni nomi, tovari yoki kategoriyasi boʻyicha toping.",
     "searchLabel": "Qidiruv",
-    "searchPlaceholder": "Masalan: poyabzal, kosmetika, Bahor",
+    "searchPlaceholder": "Masalan: telefon, krossovka, atir",
     "category": "Kategoriya",
-    "allCategories": "Barcha kategoriyalar",
     "floor": "Qavat",
     "allFloors": "Barcha qavatlar",
     "found": "{count} ta doʻkon topildi",
@@ -30,13 +29,11 @@
     "showOnMap": "Xaritada",
     "approximate": "Aynan shunday doʻkon topilmadi. Oʻxshashlari:",
     "suggest": "Kategoriya boʻyicha qidiring:",
-    "building": "Bino",
-    "allBuildings": "Barcha binolar",
+    "building": "Blok",
     "floorN": "{n}-qavat",
-    "buildingsTitle": "Binolar",
-    "storesCount": "{count} ta doʻkon",
-    "storesIn": "{name} binosi doʻkonlari",
-    "pickBuilding": "Binoni tanlang — undagi doʻkonlar chiqadi. Yoki yuqorida nomi yoki tovari boʻyicha qidiring."
+    "all": "Hammasi",
+    "open": "Ochiq",
+    "closed": "Yopiq"
   },
   "store": {
     "back": "Barcha doʻkonlar",
@@ -49,7 +46,7 @@
     "promotions": "Aksiyalar",
     "until": "{date} gacha",
     "showOnMap": "Xaritada koʻrish",
-    "building": "Bino",
+    "building": "Blok",
     "photos": "Rasmlar",
     "photoAlt": "{name} doʻkoni rasmi"
   },
@@ -60,7 +57,7 @@
   "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan.",
   "map": {
     "title": "Qavatlar xaritasi",
-    "intro": "Binoni va qavatni tanlang, doʻkonni bosing — joyi qizil belgi bilan koʻrinadi.",
+    "intro": "Blokni va qavatni tanlang, doʻkonni bosing — joyi qizil belgi bilan koʻrinadi.",
     "floors": "Qavatlar",
     "zoomIn": "Kattalashtirish",
     "zoomOut": "Kichiklashtirish",
@@ -83,15 +80,15 @@
     "escalatorAction": "Eskalator: keyingi qavatga oʻtish",
     "liftInfo": "Lift: qaysi qavatga borasiz?",
     "escalatorInfo": "Eskalator: {from} → {to}.",
-    "escalatorNone": "Bu binoda boshqa qavat yoʻq.",
+    "escalatorNone": "Bu blokda boshqa qavat yoʻq.",
     "entranceInfo": "Asosiy kirish shu yerda, 1-qavatda. Koridor boʻylab yurib, lift yoki eskalator bilan yuqori qavatlarga chiqasiz.",
     "close": "Yopish",
-    "buildings": "Binolar",
-    "where": "{building} binosi, {floor}"
+    "buildings": "Bloklar",
+    "where": "{building} bloki, {floor}"
   },
   "home": {
     "heroTitle": "Asadbek savdo markazi",
-    "heroText": "Kiyim, poyabzal, kosmetika, elektronika va kafelar — 4 bino, bitta markaz. Doʻkonni toping va xaritada joyini koʻring.",
+    "heroText": "Kiyim, poyabzal, kosmetika, elektronika va kafelar bitta savdo markazida. Doʻkonni toping va xaritada joyini koʻring.",
     "searchButton": "Qidirish",
     "categories": "Kategoriyalar",
     "currentPromotions": "Joriy aksiyalar",
@@ -100,9 +97,9 @@
     "openMap": "Xaritani ochish",
     "searchPlaceholder": "Doʻkon yoki tovar nomi",
     "examples": [
-      "Poyabzal",
-      "Kosmetika",
-      "Bahor"
+      "Telefon",
+      "Krossovka",
+      "Atir"
     ],
     "examplesLabel": "Masalan:",
     "allStores": "Barchasi",
@@ -118,16 +115,24 @@
     "empty": "Hozircha faol aksiya yoʻq. Keyinroq qayta kirib koʻring.",
     "mallWide": "Butun markaz boʻyicha",
     "period": "{start} – {end}",
-    "store": "Doʻkon"
+    "store": "Doʻkon",
+    "endsToday": "Bugun tugaydi",
+    "daysLeft": {
+      "one": "{count} kun qoldi",
+      "few": "{count} kun qoldi",
+      "many": "{count} kun qoldi",
+      "other": "{count} kun qoldi"
+    }
   },
   "about": {
     "title": "Biz haqimizda",
-    "intro": "Asadbek — 4 binodan (Navroʻz, Chinor, Zarafshon, Gulshan) iborat savdo markazi: kiyim, poyabzal, kosmetika, elektronika doʻkonlari va kafelar. Har binoda uch qavat, qulay navigatsiya va doimiy aksiyalar.",
+    "intro": "Asadbek — bitta savdo markazi, ichida bloklar bor: Navroʻz, Chinor, Zarafshon va Gulshan. Kiyim, poyabzal, kosmetika, elektronika doʻkonlari va kafelar shu yerda. Har blokda uch qavat, qulay navigatsiya va doimiy aksiyalar.",
     "address": "Manzil",
     "hours": "Ish vaqti",
     "phone": "Telefon",
     "telegram": "Telegram",
-    "floorsCount": "{count} ta qavat",
+    "blocksCount": "{count} ta blok",
+    "floorsCount": "{count} qavat",
     "storesCount": "{count} ta doʻkon",
     "notFilled": "Markaz haqida maʼlumot hali qoʻshilmagan.",
     "video": "Videoni koʻrish"
