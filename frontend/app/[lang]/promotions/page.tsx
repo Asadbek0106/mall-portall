@@ -1,7 +1,8 @@
 import ErrorNotice from "../../../components/ErrorNotice";
-import PromotionCard from "../../../components/PromotionCard";
+import ActivePromotions from "../../../components/ActivePromotions";
 import { TrackView } from "../../../components/Track";
 import { ApiError, getPromotions } from "../../../lib/api";
+import { promoPeriods } from "../../../lib/dates";
 import { getDictionary } from "../../../lib/i18n";
 import { isLocale } from "../../../lib/locale";
 
@@ -10,7 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return isLocale(lang) ? { title: getDictionary(lang).promotions.title } : {};
 }
 
-// The API returns only active promotions (published, started, not ended), so nothing is filtered here.
+// The API returns only active promotions (published, started, not ended). The page is cached, so the browser also
+// hides a promotion that ends while the page waits in the cache (ActivePromotions).
 export default async function PromotionsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) return null;
@@ -29,15 +31,14 @@ export default async function PromotionsPage({ params }: { params: Promise<{ lan
       <TrackView event={{ kind: "promo_view" }} lang={lang} />
       <h1 className="page-title">{t.promotions.title}</h1>
       <p className="lead">{t.promotions.intro}</p>
-      {promotions.length === 0 ? (
-        <p className="notice">{t.promotions.empty}</p>
-      ) : (
-        <div className="promo-grid">
-          {promotions.map((p) => (
-            <PromotionCard key={p.id} p={p} lang={lang} t={t.promotions} heading="h2" />
-          ))}
-        </div>
-      )}
+      <ActivePromotions
+        promotions={promotions}
+        periods={promoPeriods(promotions, lang, t.promotions.period)}
+        lang={lang}
+        t={t.promotions}
+        heading="h2"
+        empty={<p className="notice">{t.promotions.empty}</p>}
+      />
     </>
   );
 }

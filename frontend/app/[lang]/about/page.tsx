@@ -4,6 +4,7 @@ import ErrorNotice from "../../../components/ErrorNotice";
 import { ApiError, getCatalog, getMallInfo, telegramHref, telHref } from "../../../lib/api";
 import { fill, getDictionary } from "../../../lib/i18n";
 import { isLocale, tr } from "../../../lib/locale";
+import { mallStats } from "../../../lib/place";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -25,6 +26,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const [mall, catalog] = data;
   // The text from the staff panel (Kontent → "Biz haqimizda"); the built-in demo intro until it is filled in.
   const about = mall ? tr(mall.about, lang) : "";
+  const stats = mallStats(catalog.floors, catalog.stores.length);
 
   return (
     <>
@@ -46,8 +48,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         </p>
       )}
       <ul className="chips about-stats">
-        <li className="chip">{fill(t.about.floorsCount, { count: catalog.floors.length })}</li>
-        <li className="chip">{fill(t.about.storesCount, { count: catalog.stores.length })}</li>
+        {stats.blocks && <li className="chip">{fill(t.about.blocksCount, { count: stats.blocks })}</li>}
+        <li className="chip">{fill(t.about.floorsCount, { count: stats.floors })}</li>
+        <li className="chip">{fill(t.about.storesCount, { count: stats.stores })}</li>
       </ul>
       {mall ? (
         <dl className="facts">

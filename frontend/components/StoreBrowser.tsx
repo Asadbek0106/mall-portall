@@ -7,10 +7,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { searchToCount, track } from "../lib/analytics";
 import type { Category, StoreSummary } from "../lib/api";
 import type { Dictionary } from "../lib/i18n";
+import { isOpenNow } from "../lib/hours";
 import { fill } from "../lib/i18n";
 import { tr, type Locale, type Translated } from "../lib/locale";
 import { mapHref, placeLabel, type BuildingRef } from "../lib/place";
 import { searchStores } from "../lib/search";
+import { useNow } from "../lib/useNow";
+import FilterChips from "./FilterChips";
 import StorePhoto from "./StorePhoto";
 
 type Props = {
@@ -31,7 +34,9 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
   const [q, setQ] = useState(params.get("q") ?? "");
   const category = params.get("category") ?? "";
   const floor = params.get("floor") ?? "";
-  const building = params.get("building") ?? "";
+  const blockParam = params.get("building") ?? "";
+  // An unknown block in an old link must not leave an empty list with no way to see why.
+  const building = buildings.some((b) => b.code === blockParam) ? blockParam : "";
 
   function update(next: Record<string, string>) {
     const sp = new URLSearchParams(params.toString());
@@ -62,44 +67,13 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
   const usedCategories = categories.filter((c) => stores.some((s) => s.categories.includes(c.slug)));
   const categoryName = new Map(categories.map((c) => [c.slug, tr(c.name, lang)]));
   const hasFilters = Boolean(q || category || floor || building);
-  // Developer, 2026-12-17: the page starts with the 4 blocks; a block shows its own stores.
-  // A search or filter without a block still searches all blocks, so nothing becomes harder to find.
-  const chosen = buildings.find((b) => b.code === building);
-  const showList = Boolean(chosen || q || category || floor);
-  const countIn = (code: string) => stores.filter((s) => s.building === code).length;
+  const now = useNow();
 
   return (
     <>
-      <section aria-labelledby="buildings-title" className="building-picker">
-        <h2 id="buildings-title">{t.buildingsTitle}</h2>
-        <ul className="building-cards">
-          {buildings.map((b) => (
-            <li key={b.code}>
-              <button
-                type="button"
-                aria-pressed={b.code === building}
-                onClick={() => update({ building: b.code === building ? "" : b.code })}
-              >
-                <span className="building-card-name">{tr(b.name, lang)}</span>
-                <span className="building-card-count">{fill(t.storesCount, { count: countIn(b.code) })}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {chosen && (
-        <div className="building-head">
-          <h2>{fill(t.storesIn, { name: tr(chosen.name, lang) })}</h2>
-          <button type="button" className="link-button" onClick={() => update({ building: "" })}>
-            ← {t.allBuildings}
-          </button>
-        </div>
-      )}
-
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
-        <label className="field field-search">
-          <span>{t.searchLabel}</span>
+        <label className="field">
+          <span className="visually-hidden">{t.searchLabel}</span>
           <input
             type="search"
             value={q}
@@ -110,34 +84,42 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
             }}
           />
         </label>
-        <label className="field">
-          <span>{t.category}</span>
-          <select value={category} onChange={(e) => update({ category: e.target.value })}>
-            <option value="">{t.allCategories}</option>
-            {categories.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {tr(c.name, lang)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>{t.floor}</span>
-          <select value={floor} onChange={(e) => update({ floor: e.target.value })}>
-            <option value="">{t.allFloors}</option>
-            {floors.map((f) => (
-              <option key={f.number} value={String(f.number)}>
-                {tr(f.name, lang)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FilterChips
+          scroll
+          label={t.category}
+          value={category}
+          onChange={(value) => update({ category: value })}
+          options={[{ value: "", label: t.all }, ...categories.map((c) => ({ value: c.slug, label: tr(c.name, lang) }))]}
+        />
+        <div className="filters-place">
+          <div className="filter-group">
+            <span aria-hidden="true">{t.floor}</span>
+            <FilterChips
+              label={t.floor}
+              value={floor}
+              onChange={(value) => update({ floor: value })}
+              options={[
+                { value: "", label: t.all, ariaLabel: t.allFloors },
+                ...floors.map((f) => ({ value: String(f.number), label: String(f.number), ariaLabel: tr(f.name, lang) })),
+              ]}
+            />
+          </div>
+          {buildings.length > 1 && (
+            <label className="filter-group">
+              <span>{t.building}</span>
+              <select value={building} onChange={(e) => update({ building: e.target.value })}>
+                <option value="">{t.all}</option>
+                {buildings.map((b) => (
+                  <option key={b.code} value={b.code}>
+                    {tr(b.name, lang)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
       </form>
 
-      {!showList ? (
-        <p className="notice">{t.pickBuilding}</p>
-      ) : (
-      <>
       <div className="results-bar">
         <p aria-live="polite">{fill(t.found, { count: results.length })}</p>
         {hasFilters && (
@@ -187,7 +169,10 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
               <Link href={`/${lang}/stores/${store.slug}`} className="store-card">
                 <StorePhoto name={store.name} url={store.photo_url} />
                 <div className="store-card-body">
-                  <h2>{store.name}</h2>
+                  <div className="store-card-top">
+                    <h2>{store.name}</h2>
+                    <OpenBadge t={t} hours={store.working_hours} now={now} />
+                  </div>
                   <p className="muted">{tr(store.product_types, lang)}</p>
                   <p className="meta">
                     {placeLabel(store, buildings, lang, t.floorN) || t.noFloor}
@@ -205,8 +190,12 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
           ))}
         </ul>
       )}
-      </>
-      )}
     </>
   );
+}
+
+function OpenBadge({ t, hours, now }: { t: Dictionary["stores"]; hours: Translated; now: Date | null }) {
+  const open = now && isOpenNow(hours, now);
+  if (open === null) return null;
+  return <span className={open ? "open-badge" : "open-badge open-badge-closed"}>{open ? t.open : t.closed}</span>;
 }

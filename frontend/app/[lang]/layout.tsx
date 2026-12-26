@@ -1,4 +1,3 @@
-import { Inter, Lora } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -10,11 +9,11 @@ import TelegramMiniApp from "../../components/TelegramMiniApp";
 import { getMallInfo } from "../../lib/api";
 import { getDictionary } from "../../lib/i18n";
 import { isLocale, LOCALES, tr, type Locale } from "../../lib/locale";
+import { siteMetadata } from "../../lib/openGraph";
+import { siteUrl } from "../../lib/sitemap";
 import "../globals.css";
 
-// Both fonts include Latin Extended (oʻ, gʻ) and Cyrillic.
-const serif = Lora({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["500", "600"], variable: "--font-serif" });
-const sans = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-sans" });
+// No web fonts: tokens.css gives system fonts (decision of 2026-12-16; Inter and Lora removed 2026-12-26).
 
 // Rebuild every page at most once a minute (ISR). Set on the layout, not only on fetch(), so a page that
 // was built while the backend was down (error notice) is also rebuilt instead of staying broken forever.
@@ -30,10 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
-  return {
-    title: { default: `${t.siteName} — ${t.tagline}`, template: `%s — ${t.siteName}` },
-    description: t.stores.intro,
-  };
+  return siteMetadata(lang, { siteName: t.siteName, tagline: t.tagline, description: t.stores.intro }, siteUrl(process.env.SITE_URL));
 }
 
 /** The footer links the privacy page only when the mall has given its text; a backend error only hides the link. */
@@ -58,7 +54,7 @@ export default async function LangLayout({
   const t = getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${serif.variable} ${sans.variable}`}>
+    <html lang={lang}>
       <body>
         <TelegramMiniApp />
         <ClickTracker lang={lang} />

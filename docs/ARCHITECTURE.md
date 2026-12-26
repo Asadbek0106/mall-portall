@@ -254,7 +254,7 @@ BOR 2026-12-18 dan (Stage 12, kod: `backend/adminapi/`, `backend/audit/`; hammas
 ## 4. Asosiy oqimlar
 **Xaridor do'kon qidiradi va xaritada ko'radi**
 1. Brauzer `/uz/stores` ni so'raydi. Next.js keshdagi tayyor sahifani beradi (kesh bo'lmasa API dan oladi).
-2. Do'konlar ro'yxati sahifa bilan birga yuboriladi (demo: ~24 do'kon). Qidiruv va filtr brauzerda, tarmoqsiz ishlaydi: matn kichik harfga o'tkaziladi, belgilar normallashtiriladi (o', g' variantlari).
+2. Do'konlar ro'yxati sahifa bilan birga yuboriladi (demo: ~24 do'kon). Qidiruv va filtr brauzerda, tarmoqsiz ishlaydi: matn kichik harfga o'tkaziladi, belgilar normallashtiriladi (o', g' variantlari). So'rov so'zi matndagi so'zning boshiga mos kelishi kerak, to'liq mos so'zlar oldin chiqadi (2026-12-26 qarori). Bot xuddi shu qoidalarni `backend/bot/search.py` da takrorlaydi.
 3. Do'kon bosilsa `/uz/stores/<slug>` ochiladi; "Xaritada ko'rish" `/uz/map?store=<slug>` ga olib boradi.
 4. Xarita sahifasi do'konning zonasini va qavatini topadi, shu qavat SVG sini ochadi, zonani ajratadi va qizil belgi qo'yadi.
 

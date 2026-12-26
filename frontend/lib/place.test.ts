@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { buildingsOf, mapHref, placeLabel } from "./place";
+import { buildingsOf, mallStats, mapHref, placeLabel } from "./place";
 
 const chinor = { code: "B", name: { uz: "Chinor", ru: "Чинор" } };
 const zarafshon = { code: "C", name: { uz: "Zarafshon", ru: "Зарафшан" } };
 
 describe("place", () => {
+  it("counts blocks, floors of the mall and stores for the About page", () => {
+    const floors = [1, 2, 3].flatMap((number) => [chinor, zarafshon].map((building) => ({ building, number })));
+    expect(mallStats(floors, 60)).toEqual({ blocks: 2, floors: 3, stores: 60 });
+  });
+
+  it("does not count blocks when there is only one, or none", () => {
+    expect(mallStats([1, 2].map((number) => ({ building: chinor, number })), 5)).toEqual({ blocks: null, floors: 2, stores: 5 });
+    expect(mallStats([{ building: null, number: 1 }], 3).blocks).toBeNull();
+  });
+
   it("lists each block once, in API order", () => {
     const floors = [{ building: chinor }, { building: chinor }, { building: zarafshon }, { building: null }];
     expect(buildingsOf(floors).map((b) => b.code)).toEqual(["B", "C"]);
