@@ -66,6 +66,7 @@ Belgi: deploydan keyin `/health` 200 emas, sayt yoki panel ochilmaydi, yoki asos
 | Bot | `railway ssh` → `python manage.py set_bot_webhook --delete`: bot to'xtaydi, sayt ishlayveradi |
 | Ma'lumot (Neon) | Backup & Restore → Restore from history. Free tarifda faqat oxirgi 6 soat. **Butun bazani** o'sha vaqtga qaytaradi: undan keyingi arizalar va tahrirlar joriy bazadan yo'qoladi, Neon eski holatni `..._old_...` branch'ida saqlaydi |
 | Rasmlar (Railway volume) | Servis → Backups → Restore. Zaxira oldindan yoqilgan bo'lishi kerak |
+| Do'konlar importi (panel → Do'konlar → Import) | Importdan **oldin** jonli API'dan (faqat GET) o'sha ustunlar bilan zaxira CSV oling va xatoda uni xuddi shu sahifada import qiling: faqat fayldagi ustunlar qaytadi, boshqa do'kon va maydonlarga tegilmaydi. 1.14.0 uchun: `mall-portal-import/jonli-zaxira-2026-12-26.csv` (repodan tashqarida; 60 do'konning jonli tovarlari va tavsiflari, 2026-12-26). Eski `tovar-turlari-import-oldin-2026-12-26.csv` qaytarish uchun yaramaydi: unda tavsif yo'q, tovarlari ham jonlidagidan farq qiladi |
 
 Bilish shart:
 - **Tartib.** Yangi versiya yangi API manzili qo'shgan bo'lsa, avval sayt/panelni, keyin backendni qaytaring.

@@ -6,7 +6,7 @@ Before a real client: daily backups, error monitoring and the privacy text are s
 ## Open
 - [ ] Later (developer, 2026-12-26): OPEN_QUESTIONS #59 rest (separate limit for the site server, keep the last good page on 429), #60 (log a missing X-Real-IP), #61 (two missing tests)
 - [ ] After the next deploy: the login limit checks in docs/DEPLOY.md step 8 (OPEN_QUESTIONS #62)
-- [ ] Live panel: import the new tovar-turlari-import.csv (goods + block descriptions). Compared with the live API on 2026-12-26: in all 60 descriptions only the block word differs
+- [ ] Live panel: import the new tovar-turlari-import.csv (goods + block descriptions). Compared with the live API on 2026-12-26: in all 60 descriptions only the block word differs; the goods differ in all 60 (live still has the category names). To undo, import jonli-zaxira-2026-12-26.csv (live goods and descriptions, 60 rows, checked against the live API); the old tovar-turlari-import-oldin-2026-12-26.csv has no descriptions and cannot undo it
 - [ ] /uz/stores: CLS 0.102 on mobile Lighthouse (the footer moves when the client list appears under Suspense fallback={null}; already so before this branch)
 - [ ] ai-log: the prompt hook did not save the prompts sent after 11:40 on 2026-12-26 to ai-log/raw; find out why
 - [ ] Developer: change something in the panel and see it on the site at once (proves REVALIDATE_SECRET is the same on both sides)
