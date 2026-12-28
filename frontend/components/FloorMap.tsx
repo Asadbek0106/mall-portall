@@ -18,6 +18,7 @@ import {
   zoomAt,
   type View,
 } from "../lib/mapView";
+import Icon from "./Icon";
 
 export type MapFloor = { building: BuildingRef; number: number; name: Translated; svg: string; zones: Zone[] };
 type MapStore = { slug: string; name: string; building: string | null; floor: number | null; zone: string | null };
@@ -352,13 +353,13 @@ export default function FloorMap({ lang, t, floors, stores }: Props) {
           </div>
           <div className="zoom-buttons">
             <button type="button" onClick={() => zoomButton(1.5)} aria-label={t.zoomIn} title={t.zoomIn}>
-              +
+              <Icon name="plus" size={20} />
             </button>
             <button type="button" onClick={() => zoomButton(1 / 1.5)} aria-label={t.zoomOut} title={t.zoomOut}>
-              −
+              <Icon name="minus" size={20} />
             </button>
             <button type="button" onClick={() => setView(baseRef.current)} aria-label={t.reset} title={t.reset}>
-              ⟲
+              <Icon name="reset" size={20} />
             </button>
             <button
               type="button"
@@ -367,7 +368,7 @@ export default function FloorMap({ lang, t, floors, stores }: Props) {
               aria-label={expanded ? t.exitFullscreen : t.fullscreen}
               title={expanded ? t.exitFullscreen : t.fullscreen}
             >
-              {expanded ? "✕" : "⤢"}
+              <Icon name={expanded ? "close" : "expand"} size={20} />
             </button>
           </div>
         </div>
@@ -375,7 +376,7 @@ export default function FloorMap({ lang, t, floors, stores }: Props) {
         {/* Which shop is marked, right above the plan: on a phone the side panel is far below. */}
         {selected && (
           <p className="map-current">
-            <span aria-hidden="true">📍</span> <strong>{selected.name}</strong>
+            <Icon name="pin" size={20} /> <strong>{selected.name}</strong>
             {selectedFloor ? ` · ${placeOf(selectedFloor)}` : ""}
             {!selectedIsHere && selectedFloor && (
               <>
@@ -416,7 +417,7 @@ export default function FloorMap({ lang, t, floors, stores }: Props) {
             )}
             {info.kind === "entrance" && <p>{t.entranceInfo}</p>}
             <button type="button" className="map-info-close" onClick={() => setInfo(null)} aria-label={t.close}>
-              ✕
+              <Icon name="close" size={20} />
             </button>
           </div>
         )}

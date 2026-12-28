@@ -1,4 +1,4 @@
-// Small line icons for the home page, drawn in the current text colour. Decorative: a text label always stands next to them.
+// Small line icons of the public site, drawn in the current text colour. Decorative: a text label always stands next to them.
 const PATHS = {
   kiyim: "M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z",
   poyabzal: "M3 7v10h18v-2c0-2-2-3-4-3-3-1-5-3-6-6l-2 2H6L3 7Zm0 7h18M12 9l2-1M14 11l2-1",
@@ -11,6 +11,12 @@ const PATHS = {
   cube: "m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12 3 7M12 12v10",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2",
   phone: "M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z",
+  play: "M7 4v16l13-8L7 4Z",
+  plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
+  reset: "M4 4v5h5M4.500 9A8 8 0 1 1 4 13",
+  expand: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
+  close: "M6 6l12 12M18 6 6 18",
   send: "M21 4 3 11l5 2 2 6 3-4 5 4 3-15ZM8 13l9-6-7 8",
 } as const;
 

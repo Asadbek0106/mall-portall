@@ -32,7 +32,7 @@ export default async function StoresPage({ params }: { params: Promise<{ lang: s
         <p className="lead">{t.stores.intro}</p>
       </div>
       {/* Filtering runs in the browser over all stores, so results update while typing. */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="screen-tall" />}>
         <StoreBrowser
           lang={lang}
           t={t.stores}

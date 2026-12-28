@@ -40,7 +40,7 @@
   --color-accent: var(--navy-700); /* primary: links, main button, focus; 11.3:1 on bg */
   --color-accent-hover: var(--navy-800);
   --color-on-accent: var(--white); /* 12.1:1 on accent */
-  --color-highlight: var(--yellow-400); /* brand yellow: decoration, and buttons on a dark background */
+  --color-highlight: var(--yellow-400); /* brand yellow: decoration, the main button (navy text on it) */
   --color-on-highlight: var(--navy-950); /* 11.6:1 on highlight */
   --color-secondary: var(--blue-600); /* secondary: tags, secondary button, event dates; 6.6:1 on bg */
   --color-on-secondary: var(--white);
@@ -142,7 +142,7 @@
   --map-zone: #eef2f9; /* a store's zone */
   --map-empty: #edf0f6; /* empty zone, legend swatch */
   --map-hover: #bccbe8;
-  --map-selected: #ffe7a3; /* selected zone (with the red pin) */
+  --map-selected: var(--color-highlight); /* selected zone (navy edge, red pin) */
   --map-pin-stroke: var(--white);
   /* Home hero: always dark (art), in both themes. */
   --hero-bg: var(--navy-950);

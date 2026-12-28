@@ -434,26 +434,10 @@ img {
   font-size: var(--text-lg);
   margin: 0 0 var(--space-2);
 }
-.promo-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Holds the place of a part drawn in the browser, so the footer does not jump down when it appears (CLS). */
+.screen-tall {
+  min-height: 100vh;
 }
-.promo {
-  padding: var(--space-3) var(--space-4);
-  background: var(--card);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-sm);
-}
-.promo p {
-  margin: var(--space-1) 0;
-}
-.promo small {
-  color: var(--text-2);
-}
-
 .notice {
   padding: var(--space-6);
   background: var(--card);
@@ -639,15 +623,15 @@ button.chip:focus-visible {
   padding: 0 var(--button-padding-x);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--color-on-accent);
+  background: var(--color-highlight); /* the main action is yellow on every page */
+  color: var(--color-on-highlight);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
 .button:hover {
-  background: var(--color-accent-hover);
+  background: var(--yellow-300);
 }
 
 .visually-hidden {
@@ -706,6 +690,7 @@ button.chip:focus-visible {
   }
 }
 .map-link {
+  gap: var(--space-1);
   align-self: flex-start;
   padding: var(--space-2) var(--space-1) 0;
   font-size: var(--text-sm);
@@ -753,9 +738,15 @@ button.chip:focus-visible {
   padding: 0 var(--space-4);
   font-weight: 600;
 }
+.zoom-buttons button,
+.map-info-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .zoom-buttons button {
   width: 44px;
-  font-size: var(--text-lg);
+  padding: 0;
 }
 .floor-tabs button[aria-pressed="true"],
 .building-tabs button[aria-pressed="true"],
@@ -803,8 +794,8 @@ button.chip:focus-visible {
 }
 .floor-plan .zone[data-state="selected"] {
   fill: var(--map-selected);
-  stroke: var(--marker);
-  stroke-width: 3;
+  stroke: var(--text);
+  stroke-width: 5;
 }
 .floor-plan .zone:focus {
   outline: none;
@@ -812,6 +803,9 @@ button.chip:focus-visible {
 .floor-plan .zone:focus-visible {
   stroke: var(--accent);
   stroke-width: 4;
+}
+.floor-plan .zone[data-state="selected"]:focus-visible {
+  stroke-width: 9; /* its edge is navy already: the focus is the thicker one */
 }
 .floor-plan .decor-icon rect {
   fill: var(--card);
@@ -885,7 +879,7 @@ button.chip:focus-visible {
   padding: var(--card-padding);
   background: var(--card);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--marker);
+  border-left: 5px solid var(--color-highlight);
   border-radius: var(--radius-lg);
 }
 .map-selected p {
@@ -1114,6 +1108,12 @@ button.chip:focus-visible {
   color: var(--text-2);
   font-size: var(--text-sm);
 }
+/* The same bar on a heading without a second line */
+.section h2.barred {
+  margin-bottom: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 5px solid var(--color-highlight);
+}
 /* White panel that overlaps the hero's lower edge */
 .category-bar {
   position: relative;
@@ -1196,31 +1196,8 @@ button.chip:focus-visible {
 .home-stores .photo {
   margin-bottom: var(--space-1);
 }
-/* Bright promotion cards, only on the home page. White on them: red 6.2:1, purple 9.8:1, navy 12.1:1. */
 .home-columns .promo-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-}
-.home-columns .promo-card {
-  --accent: var(--white);
-  border: 0;
-  background: #c1121f;
-  color: var(--white);
-}
-.home-columns .promo-card:nth-child(3n + 2) {
-  background: #4a22b0;
-}
-.home-columns .promo-card:nth-child(3n) {
-  background: var(--navy-700);
-}
-.home-columns .promo-card h3 {
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-}
-.home-columns .promo-meta {
-  color: inherit;
-}
-.home-columns .promo-card :focus-visible {
-  outline-color: var(--color-highlight);
 }
 .home-services {
   display: grid;
@@ -1276,25 +1253,39 @@ button.chip:focus-visible {
   gap: var(--space-1) var(--space-4);
 }
 
-/* Promotions */
+/* Promotions: the same bright cards on the home, promotions and store pages.
+   White on them: red 6.2:1, purple 9.8:1, navy 12.1:1. */
 .promo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: var(--card-gap);
+  margin: 0;
+  padding: 0; /* a list on the store page */
+  list-style: none;
 }
 .promo-card {
   display: flex;
   flex-direction: column;
+  --accent: var(--white); /* links on the card */
   padding: var(--space-4);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--color-highlight);
   border-radius: var(--radius-lg);
+  background: #c1121f;
+  color: var(--white);
 }
-.promo-card h3 {
+.promo-card:nth-child(3n + 2) {
+  background: #4a22b0;
+}
+.promo-card:nth-child(3n) {
+  background: var(--navy-700);
+}
+.promo-card :focus-visible {
+  outline-color: var(--color-highlight);
+}
+.promo-card :is(h2, h3) {
   margin: 0 0 6px;
   font-family: var(--font-heading);
-  font-size: var(--text-md);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
 }
 .promo-card p {
   margin: 0 0 var(--space-2);
@@ -1320,8 +1311,8 @@ button.chip:focus-visible {
   margin-bottom: var(--space-2);
 }
 .promo-days-today {
-  background: var(--color-warning);
-  color: var(--color-surface);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
 }
 .promo-meta {
   display: flex;
@@ -1329,7 +1320,6 @@ button.chip:focus-visible {
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
   margin-top: auto !important;
-  color: var(--text-2);
   font-size: var(--text-sm);
 }
 .about-stats {
@@ -1942,6 +1932,9 @@ button.chip:focus-visible {
 .map-current {
   margin: 0 0 var(--space-2);
   font-size: var(--text-base);
+}
+.map-current .icon {
+  vertical-align: -4px;
 }
 .map-current .link-button {
   min-height: var(--tap-target);

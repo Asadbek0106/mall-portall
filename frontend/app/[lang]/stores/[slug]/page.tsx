@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import ErrorNotice from "../../../../components/ErrorNotice";
+import Icon from "../../../../components/Icon";
 import JsonLd from "../../../../components/JsonLd";
 import SafeImage from "../../../../components/SafeImage";
 import StorePhoto from "../../../../components/StorePhoto";
@@ -96,7 +97,7 @@ export default async function StorePage({ params }: Props) {
       {store.zone && (
         <p>
           <Link href={mapHref(lang, store)} className="button">
-            {t.store.showOnMap}
+            <Icon name="pin" size={20} /> {t.store.showOnMap}
           </Link>
         </p>
       )}
@@ -139,7 +140,7 @@ export default async function StorePage({ params }: Props) {
 
       {store.photos.length > 1 && (
         <section className="section">
-          <h2>{t.store.photos}</h2>
+          <h2 className="barred">{t.store.photos}</h2>
           <ul className="gallery">
             {store.photos.slice(1).map((url) => (
               <li key={url}>
@@ -152,20 +153,20 @@ export default async function StorePage({ params }: Props) {
 
       {description && (
         <section className="section">
-          <h2>{t.store.about}</h2>
+          <h2 className="barred">{t.store.about}</h2>
           <p>{description}</p>
         </section>
       )}
 
       {store.promotions.length > 0 && (
         <section className="section">
-          <h2>{t.store.promotions}</h2>
-          <ul className="promo-list">
+          <h2 className="barred">{t.store.promotions}</h2>
+          <ul className="promo-grid">
             {store.promotions.map((p) => (
-              <li key={p.id} className="promo">
-                <strong>{tr(p.title, lang)}</strong>
+              <li key={p.id} className="promo-card">
+                <h3>{tr(p.title, lang)}</h3>
                 {tr(p.conditions, lang) && <p>{tr(p.conditions, lang)}</p>}
-                <small>{fill(t.store.until, { date: formatLastDay(p.ends_at, lang) })}</small>
+                <p className="promo-meta">{fill(t.store.until, { date: formatLastDay(p.ends_at, lang) })}</p>
               </li>
             ))}
           </ul>
