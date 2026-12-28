@@ -9,3 +9,6 @@ export function telHref(phone: string): string {
 export function telegramHref(username: string): string {
   return `https://t.me/${encodeURIComponent(username.replace(/^@/, ""))}`;
 }
+
+/** The mall's own Telegram bot (public name, not a secret), linked from the footer. */
+export const BOT_USERNAME = "mall_portal_bot";

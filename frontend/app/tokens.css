@@ -1,10 +1,10 @@
 /*
- * Asadbek Mall Portal — design tokens (direction A, "warm premium").
+ * Asadbek Mall Portal — design tokens ("navy and yellow", 2026-12-28; before: direction A, "warm premium").
  * Guide: docs/ARCHITECTURE.md section 8. Components use the SEMANTIC tokens (--color-*, --space-*, ...),
  * never raw hex values. Contrast is checked for every text pair (WCAG AA, see the guide).
  *
  * Layers:
- *   1. Primitives  (--sand-*, --bronze-*, ...): the palette. Only tokens below may use them.
+ *   1. Primitives  (--navy-*, --yellow-*, ...): the palette. Only tokens below may use them.
  *   2. Semantic    (--color-bg, --color-text, --color-accent, ...): what a colour is FOR. Light + dark.
  *   3. Component   (--button-*, --card-*, --header-*, ...): sizes of one component.
  *   4. Legacy      (--bg, --card, --accent, ...): old names still used in globals.css, mapped to layer 2.
@@ -12,38 +12,40 @@
 
 :root {
   /* ---------- 1. Primitives ---------- */
-  --sand-50: #faf5ec;
-  --sand-100: #f1e8da;
-  --sand-200: #e4d6be;
-  --sand-300: #d6c9b2;
-  --sand-500: #8f7d62;
-  --sand-700: #5a5042;
-  --ink-900: #1c1a17;
-  --bronze-600: #7e5f2f;
-  --bronze-700: #654b24;
-  --bronze-300: #d6ae6b;
-  --teal-700: #2f5d62;
-  --teal-300: #7fb5b0;
+  --grey-50: #f5f7fb;
+  --grey-100: #dbe3f1;
+  --grey-200: #d0d9e8;
+  --grey-500: #6f7d9b;
+  --grey-700: #46526e;
+  --navy-950: #081230;
+  --navy-800: #0b1f52;
+  --navy-700: #12307a;
+  --yellow-400: #ffc420; /* never text on a light background: 1.6:1 on white */
+  --yellow-300: #ffd35c;
+  --blue-600: #2c55a8;
+  --blue-300: #94b4f5;
   --red-pin: #c62b1e;
   --white: #ffffff;
 
   /* ---------- 2. Semantic: light (default) ---------- */
   color-scheme: light;
-  --color-bg: var(--sand-100); /* page */
-  --color-surface: var(--sand-50); /* cards, header, panels */
+  --color-bg: var(--grey-50); /* page */
+  --color-surface: var(--white); /* cards, header, panels */
   --color-surface-raised: var(--white); /* inputs, popovers */
-  --color-surface-sunken: var(--sand-200); /* map zones, placeholders */
-  --color-border: var(--sand-300); /* decorative lines (not for controls) */
-  --color-border-strong: var(--sand-500); /* input / control outlines, 3.98:1 on white */
-  --color-text: var(--ink-900); /* 14.3:1 on bg */
-  --color-text-muted: var(--sand-700); /* 6.5:1 on bg */
-  --color-accent: var(--bronze-600); /* primary: links, main button, focus; 4.85:1 on bg */
-  --color-accent-hover: var(--bronze-700);
-  --color-on-accent: var(--white); /* 5.89:1 on accent */
-  --color-secondary: var(--teal-700); /* secondary: tags, secondary button, event dates; 6.0:1 on bg */
+  --color-surface-sunken: var(--grey-100); /* map zones, placeholders */
+  --color-border: var(--grey-200); /* decorative lines (not for controls) */
+  --color-border-strong: var(--grey-500); /* input / control outlines, 4.1:1 on white */
+  --color-text: var(--navy-950); /* 17.2:1 on bg */
+  --color-text-muted: var(--grey-700); /* 7.3:1 on bg */
+  --color-accent: var(--navy-700); /* primary: links, main button, focus; 11.3:1 on bg */
+  --color-accent-hover: var(--navy-800);
+  --color-on-accent: var(--white); /* 12.1:1 on accent */
+  --color-highlight: var(--yellow-400); /* brand yellow: decoration, and buttons on a dark background */
+  --color-on-highlight: var(--navy-950); /* 11.6:1 on highlight */
+  --color-secondary: var(--blue-600); /* secondary: tags, secondary button, event dates; 6.6:1 on bg */
   --color-on-secondary: var(--white);
   --color-marker: var(--red-pin); /* map pin only (client: "qizil nuqta") */
-  --color-focus: var(--bronze-600);
+  --color-focus: var(--navy-700);
 
   /* Status: text colour + soft background (pairs >= 4.9:1). Always add text or an icon, never colour alone. */
   --color-success: #2e6b3f; /* "Ochiq", active promotion */
@@ -56,8 +58,10 @@
   --color-info-bg: #dfe8f2;
 
   /* ---------- Typography ---------- */
-  /* System fonts: no download (Lighthouse), and they have oʻ gʻ and Cyrillic on every platform. */
-  --font-serif: Georgia, "Times New Roman", serif; /* headings, brand */
+  /* Body text: system fonts, no download, and they have oʻ gʻ and Cyrillic on every platform.
+     --font-heading is for the public site (files and @font-face: globals.css); the panel keeps --font-serif. */
+  --font-heading: "Montserrat", "Montserrat Fallback", system-ui, sans-serif; /* site headings, brand */
+  --font-serif: Georgia, "Times New Roman", serif; /* panel headings */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* everything else */
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
@@ -73,6 +77,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
+  --weight-heading: 700; /* the only Montserrat weight we ship */
   --leading-tight: 1.2; /* headings */
   --leading-normal: 1.55; /* body */
 
@@ -99,10 +104,10 @@
   --radius-xl: 20px; /* hero, sheets */
   --radius-pill: 999px; /* status badges, filter chips */
 
-  /* ---------- Shadows (warm, low; cards are flat by default) ---------- */
-  --shadow-sm: 0 1px 2px rgb(60 40 10 / 0.08);
-  --shadow-md: 0 4px 12px rgb(60 40 10 / 0.1), 0 1px 3px rgb(60 40 10 / 0.08); /* hover, sticky header */
-  --shadow-lg: 0 12px 32px rgb(60 40 10 / 0.16); /* popovers, map card, sidebar on phone */
+  /* ---------- Shadows (navy, low; cards are flat by default) ---------- */
+  --shadow-sm: 0 1px 2px rgb(8 18 48 / 0.08);
+  --shadow-md: 0 4px 12px rgb(8 18 48 / 0.1), 0 1px 3px rgb(8 18 48 / 0.08); /* hover, sticky header */
+  --shadow-lg: 0 12px 32px rgb(8 18 48 / 0.16); /* popovers, map card, sidebar on phone */
   --ring: 0 0 0 3px var(--color-focus);
 
   /* ---------- Motion and layers ---------- */
@@ -115,7 +120,11 @@
 
   /* ---------- 3. Component tokens ---------- */
   --header-height: 64px;
-  --header-bg: var(--color-surface);
+  /* Header and footer of the public site: navy in both themes. White on it 18.4:1, muted 11.7:1, yellow 11.6:1. */
+  --header-bg: var(--navy-950);
+  --header-text: var(--white);
+  --header-muted: #c3cee6;
+  --header-line: #2c3d70;
   --sidebar-width: 280px;
   --button-height: var(--tap-target);
   --button-padding-x: var(--space-5);
@@ -130,20 +139,20 @@
   --promo-banner-ratio: 16 / 9;
   --event-date-width: 56px;
   /* Floor map */
-  --map-zone: #ece2d1; /* a store's zone */
-  --map-empty: #ede6da; /* empty zone, legend swatch */
-  --map-hover: #d9c7a8;
-  --map-selected: #f2d2c6; /* selected zone (with the red pin) */
+  --map-zone: #eef2f9; /* a store's zone */
+  --map-empty: #edf0f6; /* empty zone, legend swatch */
+  --map-hover: #bccbe8;
+  --map-selected: #ffe7a3; /* selected zone (with the red pin) */
   --map-pin-stroke: var(--white);
-  /* Home hero: always dark (art), in both themes. Pairs checked: text >= 5:1 at the glow, CTA 7.1:1, hover 9:1. */
-  --hero-bg: #2b241b;
+  /* Home hero: always dark (art), in both themes. */
+  --hero-bg: var(--navy-950);
   --hero-text: var(--white);
-  --hero-muted: #eadfcd;
-  --hero-link: #f1d9ad;
-  --hero-focus: #f1d9ad;
-  --hero-cta-bg: #c6a062;
-  --hero-cta-hover: #d9b67a;
-  --hero-on-cta: var(--ink-900);
+  --hero-muted: #d5def2;
+  --hero-link: var(--yellow-400);
+  --hero-focus: var(--yellow-400);
+  --hero-cta-bg: var(--color-highlight);
+  --hero-cta-hover: var(--yellow-300);
+  --hero-on-cta: var(--color-on-highlight);
 
   /* ---------- 4. Legacy names used by globals.css (same values as before) ---------- */
   --bg: var(--color-bg);
@@ -166,21 +175,21 @@
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #16130f;
-  --color-surface: #211c16;
-  --color-surface-raised: #2a241c;
-  --color-surface-sunken: #2f281f;
-  --color-border: #3a3228;
-  --color-border-strong: #86745c;
-  --color-text: #f3ece1;
-  --color-text-muted: #c9bba5;
-  --color-accent: var(--bronze-300);
-  --color-accent-hover: #e4c38a;
-  --color-on-accent: var(--ink-900);
-  --color-secondary: var(--teal-300);
-  --color-on-secondary: var(--ink-900);
+  --color-bg: #070d1f;
+  --color-surface: #0e1733;
+  --color-surface-raised: #152042;
+  --color-surface-sunken: #1a274d;
+  --color-border: #26345e;
+  --color-border-strong: #6d7fae;
+  --color-text: #eef2fb;
+  --color-text-muted: #b3c0de;
+  --color-accent: var(--yellow-400);
+  --color-accent-hover: var(--yellow-300);
+  --color-on-accent: var(--navy-950);
+  --color-secondary: var(--blue-300);
+  --color-on-secondary: var(--navy-950);
   --color-marker: #ff6a55;
-  --color-focus: var(--bronze-300);
+  --color-focus: var(--yellow-400);
   --color-success: #7cc491;
   --color-success-bg: #1d2b20;
   --color-warning: #e3b45c;
@@ -189,11 +198,11 @@
   --color-danger-bg: #33201b;
   --color-info: #8db6e6;
   --color-info-bg: #1a2433;
-  --map-zone: #3a3126;
-  --map-empty: #2a241c;
-  --map-hover: #4a3e2f;
-  --map-selected: #5a2f27;
-  --map-pin-stroke: var(--ink-900);
+  --map-zone: #223262;
+  --map-empty: #152042;
+  --map-hover: #30457f;
+  --map-selected: #5a4a12;
+  --map-pin-stroke: var(--navy-950);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);

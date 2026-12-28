@@ -4,10 +4,15 @@ import { preload } from "react-dom";
 import ErrorNotice from "../../components/ErrorNotice";
 import JsonLd from "../../components/JsonLd";
 import ActivePromotions from "../../components/ActivePromotions";
+import BrandName from "../../components/BrandName";
+import Icon, { categoryIcon } from "../../components/Icon";
 import SafeImage from "../../components/SafeImage";
+import StorePhoto from "../../components/StorePhoto";
 import { ApiError, getBanners, getCatalog, getMallInfo, getPromotions, telegramHref, telHref } from "../../lib/api";
+import { BOT_USERNAME } from "../../lib/contact";
 import { promoPeriods } from "../../lib/dates";
-import { CATEGORY_SIZES, categoryImage, HERO } from "../../lib/homeImages";
+import { HERO } from "../../lib/homeImages";
+import { homeStores } from "../../lib/homeStores";
 import { fill, getDictionary } from "../../lib/i18n";
 import { mallJsonLd } from "../../lib/jsonLd";
 import { isLocale, tr } from "../../lib/locale";
@@ -34,21 +39,26 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   // How many published stores each category has; empty categories are not offered.
   const counts = new Map(categories.map((c) => [c.slug, stores.filter((s) => s.categories.includes(c.slug)).length]));
   const usedCategories = categories.filter((c) => (counts.get(c.slug) ?? 0) > 0);
+  const categoryName = (slug: string) => tr(categories.find((c) => c.slug === slug)?.name ?? { uz: "", ru: "" }, lang);
 
   return (
     <>
       {mall && <JsonLd data={mallJsonLd(mall, lang, siteUrl(process.env.SITE_URL))} />}
       <section className="hero">
         {/* One photo per screen: <picture> lets the browser download only the file whose media matches.
-            Loaded first (fetchPriority): it is the largest thing on the first screen. Sources: docs/IMAGES.md. */}
+            Loaded first (fetchPriority): it is the largest thing on the first screen. Source: docs/IMAGES.md. */}
         <picture className="hero-art" aria-hidden="true">
           <source media={HERO.phoneMedia} srcSet={HERO.phone.src} width={HERO.phone.width} height={HERO.phone.height} />
           {/* eslint-disable-next-line @next/next/no-img-element -- files are pre-sized and compressed (docs/IMAGES.md) */}
           <img src={HERO.wide.src} width={HERO.wide.width} height={HERO.wide.height} alt="" fetchPriority="high" />
         </picture>
-        <div className="hero-content">
-          <h1>{t.home.heroTitle}</h1>
-          <p>{t.home.heroText}</p>
+        <div className="container hero-content">
+          <p className="hero-kicker">{t.home.heroKicker}</p>
+          <h1>
+            <BrandName name={t.siteName} />
+          </h1>
+          <p className="hero-slogan">{t.home.heroSlogan}</p>
+          <p className="hero-text">{t.home.heroText}</p>
           {/* A plain GET form: works even before JavaScript loads. */}
           <form action={`/${lang}/stores`} method="get" role="search" className="hero-search">
             <label className="visually-hidden" htmlFor="home-q">
@@ -67,35 +77,55 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               </Link>
             ))}
           </p>
-          <p>
-            <Link href={`/${lang}/map`} className="hero-map-link">
-              <span aria-hidden="true">📍</span> {t.home.openMap}
-            </Link>
-          </p>
+          {mall && (
+            // The three things visitors look for first (TZ: main info in 2–3 taps).
+            <ul className="hero-info">
+              <li>
+                <Icon name="clock" size={22} />
+                <span className="visually-hidden">{t.home.visitHours}: </span>
+                {tr(mall.working_hours, lang)}
+              </li>
+              {mall.phone && (
+                <li>
+                  <a href={telHref(mall.phone)}>
+                    <Icon name="phone" size={22} /> {t.home.visitCall}
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href="#visit">
+                  <Icon name="pin" size={22} /> {t.home.visitAddress}
+                </a>
+              </li>
+            </ul>
+          )}
         </div>
       </section>
 
-      {mall && (
-        // The three things visitors look for first, right under the hero (TZ: main info in 2–3 taps).
-        <ul className="visit-strip">
-          <li>
-            <span className="visit-strip-label">{t.home.visitHours}</span>
-            <span>{tr(mall.working_hours, lang)}</span>
-          </li>
-          {mall.phone && (
-            <li>
-              <a href={telHref(mall.phone)} className="visit-strip-call">
-                <span aria-hidden="true">📞</span> {t.home.visitCall}
-              </a>
+      <section className="category-bar" aria-labelledby="home-categories">
+        <div className="titled">
+          <h2 id="home-categories">{t.home.categories}</h2>
+          <p>{t.home.categoriesText}</p>
+        </div>
+        <ul>
+          {usedCategories.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/${lang}/stores?category=${c.slug}`}>
+                <Icon name={categoryIcon(c.slug)} />
+                <span>{tr(c.name, lang)}</span>
+                <span className="tile-count">{fill(t.home.storesCount, { count: counts.get(c.slug) ?? 0 })}</span>
+              </Link>
             </li>
-          )}
+          ))}
           <li>
-            <a href="#visit" className="visit-strip-link">
-              <span aria-hidden="true">📍</span> {t.home.visitAddress}
-            </a>
+            <Link href={`/${lang}/stores`} className="category-all">
+              <Icon name="grid" />
+              <span>{t.home.allStores}</span>
+              <span className="tile-count">{fill(t.home.storesCount, { count: stores.length })}</span>
+            </Link>
           </li>
         </ul>
-      )}
+      </section>
 
       {banners.length > 0 && (
         // Banners from the staff panel (Kontent → bannerlar); only the ones showing now come from the API.
@@ -123,86 +153,83 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </section>
       )}
 
-      <section className="section">
-        <h2>{t.home.categories}</h2>
-        <ul className="category-tiles">
-          {usedCategories.map((c) => {
-            const name = tr(c.name, lang);
-            const photo = categoryImage(c.slug);
-            return (
-              <li key={c.slug}>
-                <Link href={`/${lang}/stores?category=${c.slug}`} className="category-card">
-                  {/* Warm block with the first letter; the photo covers it. No photo (a new category) or a photo
-                      that fails to load: the letter stays, so the card is never empty. */}
-                  <span className="category-media" aria-hidden="true">
-                    <span className="category-letter">{name.charAt(0)}</span>
-                    {photo && <SafeImage src={photo.src} srcSet={photo.srcSet} sizes={CATEGORY_SIZES} alt="" />}
-                  </span>
-                  <span className="category-text">
-                    <span>{name}</span>
-                    <span className="tile-count">{fill(t.home.storesCount, { count: counts.get(c.slug) ?? 0 })}</span>
-                  </span>
+      {/* Side by side on computers. When every promotion has ended the right column goes away in the browser, heading
+          too, and the stores take the whole width. */}
+      <div className="home-columns">
+        <section className="section" aria-labelledby="home-stores">
+          <div className="section-head">
+            <div className="titled">
+              <h2 id="home-stores">{t.home.stores}</h2>
+              <p>{t.home.storesText}</p>
+            </div>
+            <Link href={`/${lang}/stores`}>{t.home.seeAll} →</Link>
+          </div>
+          <ul className="home-stores">
+            {homeStores(stores, usedCategories, 6).map((s) => (
+              <li key={s.slug}>
+                <Link href={`/${lang}/stores/${s.slug}`}>
+                  <StorePhoto name={s.name} url={s.photo_url} />
+                  <span className="home-store-name">{s.name}</span>
+                  <span className="tile-count">{categoryName(s.categories[0])}</span>
                 </Link>
               </li>
-            );
-          })}
+            ))}
+          </ul>
+        </section>
+        <ActivePromotions
+          promotions={promotions}
+          periods={promoPeriods(promotions, lang, t.promotions.period)}
+          lang={lang}
+          t={t.promotions}
+          limit={4}
+          head={
+            <div className="section-head">
+              <div className="titled">
+                <h2>{t.home.currentPromotions}</h2>
+                <p>{t.home.promotionsText}</p>
+              </div>
+              <Link href={`/${lang}/promotions`}>{t.home.allPromotions} →</Link>
+            </div>
+          }
+        />
+      </div>
+
+      <section className="section home-services" aria-labelledby="home-services">
+        <div className="titled">
+          <h2 id="home-services">{t.home.services}</h2>
+          <p>{t.home.servicesText}</p>
+        </div>
+        {/* Only what the portal really has: no delivery or parking claims (docs/decisions.md 2026-12-28). */}
+        <ul>
           <li>
-            <Link href={`/${lang}/stores`} className="tile-all">
-              <span>{t.home.allStores} →</span>
-              <span className="tile-count">{fill(t.home.storesCount, { count: stores.length })}</span>
+            <Link href={`/${lang}/map`}>
+              <Icon name="pin" size={32} />
+              <span>
+                <strong>{t.nav.map}</strong>
+                <span>{t.home.mapText}</span>
+              </span>
             </Link>
+          </li>
+          <li>
+            <Link href={`/${lang}/3d`}>
+              <Icon name="cube" size={32} />
+              <span>
+                <strong>{t.home.demo3d}</strong>
+                <span>{t.home.demo3dText}</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <a href={telegramHref(BOT_USERNAME)} target="_blank" rel="noopener noreferrer">
+              <Icon name="send" size={32} />
+              <span>
+                <strong>{t.home.bot}</strong>
+                <span>{t.home.botText}</span>
+              </span>
+            </a>
           </li>
         </ul>
       </section>
-
-      {/* Disappears in the browser, heading too, once every promotion has ended on a cached page. */}
-      <ActivePromotions
-        promotions={promotions}
-        periods={promoPeriods(promotions, lang, t.promotions.period)}
-        lang={lang}
-        t={t.promotions}
-        limit={3}
-        head={
-          <div className="section-head">
-            <h2>{t.home.currentPromotions}</h2>
-            <Link href={`/${lang}/promotions`}>{t.home.allPromotions} →</Link>
-          </div>
-        }
-      />
-
-      {mall && (
-        <section className="section visit" id="visit">
-          <h2>{t.home.visit}</h2>
-          <dl className="facts">
-            <div className="fact">
-              <dt>{t.about.address}</dt>
-              <dd>{tr(mall.address, lang)}</dd>
-            </div>
-            <div className="fact">
-              <dt>{t.about.hours}</dt>
-              <dd>{tr(mall.working_hours, lang)}</dd>
-            </div>
-            {mall.phone && (
-              <div className="fact">
-                <dt>{t.about.phone}</dt>
-                <dd>
-                  <a href={telHref(mall.phone)}>{mall.phone}</a>
-                </dd>
-              </div>
-            )}
-            {mall.telegram && (
-              <div className="fact">
-                <dt>{t.about.telegram}</dt>
-                <dd>
-                  <a href={telegramHref(mall.telegram)} target="_blank" rel="noopener noreferrer">
-                    @{mall.telegram}
-                  </a>
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
-      )}
     </>
   );
 }

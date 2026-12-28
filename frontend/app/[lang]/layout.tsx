@@ -2,13 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import BrandName from "../../components/BrandName";
 import LangSwitcher from "../../components/LangSwitcher";
+import Logo from "../../components/Logo";
 import NavLinks from "../../components/NavLinks";
+import SiteFooter from "../../components/SiteFooter";
 import { ClickTracker, PageViewTracker } from "../../components/Track";
 import TelegramMiniApp from "../../components/TelegramMiniApp";
-import { getMallInfo } from "../../lib/api";
 import { getDictionary } from "../../lib/i18n";
-import { isLocale, LOCALES, tr, type Locale } from "../../lib/locale";
+import { isLocale, LOCALES } from "../../lib/locale";
 import { siteMetadata } from "../../lib/openGraph";
 import { siteUrl } from "../../lib/sitemap";
 import "../globals.css";
@@ -30,16 +32,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) return {};
   const t = getDictionary(lang);
   return siteMetadata(lang, { siteName: t.siteName, tagline: t.tagline, description: t.stores.intro }, siteUrl(process.env.SITE_URL));
-}
-
-/** The footer links the privacy page only when the mall has given its text; a backend error only hides the link. */
-async function hasPrivacyText(lang: Locale): Promise<boolean> {
-  try {
-    const mall = await getMallInfo();
-    return !!(mall && tr(mall.privacy, lang));
-  } catch {
-    return false;
-  }
 }
 
 export default async function LangLayout({
@@ -66,17 +58,18 @@ export default async function LangLayout({
         <header className="site-header">
           <div className="container header-row">
             <Link href={`/${lang}`} className="brand">
-              <span className="brand-name">{t.siteName}</span>
-              <span className="brand-tag">{t.tagline}</span>
+              <Logo />
+              <span className="brand-text">
+                <BrandName name={t.siteName} />
+                <span className="brand-tag">{t.tagline}</span>
+              </span>
             </Link>
-            <Suspense fallback={null}>
-              <LangSwitcher current={lang} names={t.langName} />
-            </Suspense>
-          </div>
-          <div className="container">
             <NavLinks
-              label="Menu"
+              label={t.menu.label}
+              openLabel={t.menu.open}
+              closeLabel={t.menu.close}
               links={[
+                { href: `/${lang}`, text: t.nav.home },
                 { href: `/${lang}/stores`, text: t.nav.stores },
                 { href: `/${lang}/map`, text: t.nav.map },
                 { href: `/${lang}/3d`, text: t.nav.demo3d },
@@ -85,20 +78,13 @@ export default async function LangLayout({
               ]}
               tenantLink={{ href: `/${lang}/cabinet`, text: t.nav.cabinet }}
             />
+            <Suspense fallback={null}>
+              <LangSwitcher current={lang} names={t.langName} />
+            </Suspense>
           </div>
         </header>
         <main id="main" tabIndex={-1} className="container main">{children}</main>
-        <footer className="site-footer">
-          <div className="container">
-            {t.footer}
-            {(await hasPrivacyText(lang)) && (
-              <>
-                {" · "}
-                <Link href={`/${lang}/privacy`}>{t.privacy.link}</Link>
-              </>
-            )}
-          </div>
-        </footer>
+        <SiteFooter lang={lang} t={t} />
       </body>
     </html>
   );
