@@ -318,11 +318,11 @@ Avvalgi "premium issiq" yo'nalish almashtirildi (docs/decisions.md 2026-12-28). 
 | `--line` | #D0D9E8 | ingichka chiziqlar |
 | `--text` | #081230 | asosiy matn |
 | `--text-2` | #46526E | ikkinchi darajali matn |
-| `--accent` | #12307A | ko'k: havola, tugma, fokus |
-| `--color-highlight` | #FFC420 | sariq: bezak va to'q fondagi tugma. **Yorug' fonda matn uchun ishlatilmaydi** (oqda 1.6) |
+| `--accent` | #12307A | ko'k: havola, tanlangan filtr, fokus; admin panelda tugma ham |
+| `--color-highlight` | #FFC420 | sariq: bezak, saytdagi asosiy tugma (ustida to'q ko'k matn) va xaritada tanlangan do'kon. **Yorug' fonda matn uchun ishlatilmaydi** (oqda 1.6) |
 | `--marker` | #C62B1E | xaritadagi qizil **pin** |
 
-Kontrast (WCAG, hisoblangan 2026-12-28): asosiy matn/fon 17.2, ikkinchi matn/fon 7.3, ko'k/fon 11.3, oq matn ko'k tugmada 12.1, ko'k matn sariq tugmada 11.6, pin/do'kon 4.3 (matn emas, 3 dan yuqori).
+Kontrast (WCAG, hisoblangan 2026-12-28): asosiy matn/fon 17.2, ikkinchi matn/fon 7.3, ko'k/fon 11.3, oq matn ko'k tugmada 12.1, ko'k matn sariq tugmada 11.6, pin/tanlangan do'kon 3.5, pin/oddiy do'kon 4.3 (matn emas, 3 dan yuqori).
 
 ### 8.1 Dizayn tizimi (2026-12-16): tokenlar va qo'llanma
 Hamma qiymatlar `frontend/app/tokens.css` da, 4 qatlam: **primitiv** (palitra) → **semantik** (`--color-text`, `--color-accent`: rang nima UCHUN) → **komponent** (`--button-height`, `--card-padding`) → **eski nomlar** (`--bg`, `--card`, ...; `globals.css` hali shularni ishlatadi, qiymatlar o'zgarmagan). Qoida: komponent CSS ida hex yozilmaydi, faqat semantik yoki komponent token.
@@ -350,10 +350,10 @@ Do'kon holati: "Ochiq" = success, "Hozir yopiq" = warning, "Vaqtincha yopiq" = d
 ### 8.2 Komponentlar
 | Komponent | Tuzilishi | Holatlar va qoidalar | Hozirgi klass |
 |---|---|---|---|
-| **Tugma** | Asosiy: accent fon + `--color-on-accent`. Ikkilamchi: secondary fon. Chegarali (outline): surface + `--color-border-strong`. Matnli (link-button) | Balandlik 44, padding 0 20, radius 10, shrift 16/600. Hover: `--color-accent-hover`; fokus: `--ring`; disabled: 50% shaffof, `cursor: not-allowed`. Bir ekranda bitta asosiy tugma | `.button`, `.link-button` |
+| **Tugma** | Asosiy: saytda sariq fon + `--color-on-highlight` (`.button`), admin panelda accent fon + `--color-on-accent`. Ikkilamchi: secondary fon. Chegarali (outline): surface + `--color-border-strong`. Matnli (link-button) | Balandlik 44, padding 0 20, radius 10, shrift 16/600. Hover: `--color-accent-hover`; fokus: `--ring`; disabled: 50% shaffof, `cursor: not-allowed`. Bir ekranda bitta asosiy tugma | `.button`, `.link-button` |
 | **Input / select** | Yorliq tepada (14/600, muted), maydon, xato matni pastda (danger + belgi) | Balandlik 44, fon `--color-surface-raised`, chegara `--color-border-strong`, radius 10, matn 16. Fokus: chegara accent + `--ring`. Placeholder yorliq o'rnini bosmaydi | `.field` |
 | **Do'kon kartasi** | Chapda 64px rasm yoki bosh harf; nom (18, sarlavha shrifti), tovar turlari (muted), meta: qavat · kategoriya (accent 14); pastda "📍 Xaritada" | Karta butunligicha havola; hover: chegara accent. Bo'sh maydon ko'rsatilmaydi. Holat bo'lsa: badge (pill, `-bg` fon + matn + belgi) | `.store-card`, `.store-item` |
-| **Aksiya kartasi** | Banner 16:9 (lazy), sarlavha, shart (2 qator), muddat badge ("… gacha"), do'kon havolasi | Faqat faol aksiya; 3 kundan kam qolsa muddat badge warning. Bannersiz ham chiroyli (sunken fon + sarlavha) | `.promo-card` |
+| **Aksiya kartasi** (2026-12-29: rangli fon, oq matn, uch rang navbat bilan; bosh sahifa, aksiyalar va do'kon sahifasida bir xil) | Banner 16:9 (lazy), sarlavha, shart (2 qator), muddat badge ("… gacha"), do'kon havolasi | Faqat faol aksiya; 3 kundan kam qolsa muddat badge warning. Bannersiz ham chiroyli (sunken fon + sarlavha) | `.promo-card` |
 | **Tadbir kartasi** (keyingi bosqich, TZ: "tadbirlar taqvimi") | Chapda 56px sana bloki (kun katta, oy kichik; secondary), o'ngda nom, vaqt, joy (qavat), "Xaritada" | O'tgan tadbir ko'rinmaydi (aksiya qoidasi kabi). Sana `<time datetime>` bilan | — (hali yo'q) |
 | **Sidebar** | Kompyuterda 280px chap panel (xarita: qavatlar va do'konlar ro'yxati; katalog: filtrlar). Telefonda pastdan chiquvchi panel yoki filtr bloki | Surface fon, chegara o'ngda; telefonda `--shadow-lg`, `--z-overlay`, Esc va "Yopish" tugmasi, fokus ichida qoladi | `.map-layout` (qisman) |
 | **Header** | Chapda logotip (sumka + "A") va nom, o'rtada menyu, o'ngda UZ/RU | Balandlik 72, `--header-bg` (to'q ko'k) fon; joriy sahifa `aria-current` + sariq chiziq. 900 px dan kichik ekranda menyu tugma bilan ochiladi (Esc, tashqariga bosish va sahifaga o'tish yopadi) | `.site-header`, `.main-nav`, `.menu-button`, `.lang-switch` |

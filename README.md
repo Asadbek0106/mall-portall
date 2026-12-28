@@ -2,7 +2,7 @@
 
 <p align="center">
   An online directory for a shopping mall: visitors find any store, see it on an interactive floor map and check current promotions, in Uzbek and Russian.<br>
-  <sub>Version 1.13.3 · web, Telegram bot and Mini App · Next.js, Django REST Framework, PostgreSQL</sub>
+  <sub>Version 1.15.0 · web, Telegram bot and Mini App · Next.js, Django REST Framework, PostgreSQL</sub>
 </p>
 
 <p align="center"><b>Live demo:</b> <a href="https://www.mallportal.uz">www.mallportal.uz</a> · Telegram <a href="https://t.me/mall_portal_bot">@mall_portal_bot</a> (staff panel: admin.mallportal.uz; deploy notes: docs/DEPLOY.md) · <a href="#part-2-for-engineers">For engineers</a></p>
@@ -15,14 +15,14 @@
 
 A large mall has dozens or hundreds of stores on several floors. A visitor who wants shoes or cosmetics has no quick way to learn which stores sell them, which floor they are on, or which promotions are running today. The mall also has no digital showcase that matches its level.
 
-This project is a mobile-first website for a mall (the real client's name is removed; "Asadbek" is an invented demo name). A visitor searches by store name or category, opens the store card with phone and Telegram contacts, and sees the store marked on the floor map. An admin keeps stores and promotions up to date from one panel, with roles (Superadmin, content manager, analyst, tenant): a tenant manages only their own store and their changes go public after approval; an analyst sees reports of searches, store views and contact clicks.
+This project is a mobile-first website for a mall (the real client's name is removed; "Asadbek Mall" is an invented demo name). A visitor searches by store name or category, opens the store card with phone and Telegram contacts, and sees the store marked on the floor map. An admin keeps stores and promotions up to date from one panel, with roles (Superadmin, content manager, analyst, tenant): a tenant manages only their own store and their changes go public after approval; an analyst sees reports of searches, store views and contact clicks.
 
 ## What the visitor can do
 
-The live demo runs with demo data (version 1.13.3; this repository is at 1.14.0, not deployed yet). A short silent [demo video](docs/demo.mp4) (Uzbek captions) shows the site, the bot, the Mini App and the staff panel.
+The live demo runs with demo data (the site is at 1.14.0; this repository is at 1.15.0, not deployed yet). A short silent [demo video](docs/demo.mp4) (Uzbek captions) shows the site, the bot, the Mini App and the staff panel.
 
-<p align="center"><img src="docs/screenshots/site-home.jpg" alt="Home page on a phone: mall photo with the search box and example searches, opening hours, call and address buttons" width="30%"> <img src="docs/screenshots/site-stores.jpg" alt="Store list on a phone: search, category and floor buttons, block filter, stores with an open badge and a map link" width="30%"> <img src="docs/screenshots/site-map.jpg" alt="Floor map on a phone: the chosen store is highlighted with a red pin" width="30%"></p>
-<p align="center"><sub>The site at phone size, 26 December 2026 (map: 22 December). The mall and the stores are invented.</sub></p>
+<p align="center"><img src="docs/screenshots/site-home.jpg" alt="Home page on a phone: mall photo with the search box and example searches, opening hours, call and address buttons" width="30%"> <img src="docs/screenshots/site-stores.jpg" alt="Store list on a phone: search, category and floor buttons, block filter, stores with an open badge and a map link" width="30%"> <img src="docs/screenshots/site-map.jpg" alt="Floor map on a phone: the chosen store is yellow with a red pin" width="30%"></p>
+<p align="center"><sub>The site's new look at phone size, 29 December 2026, from a local build: the live demo shows the older look until the next deploy. The mall and the stores are invented.</sub></p>
 
 - **Find a store fast:** search by store name or by what you want to buy ("krossovka", "atir"), filter by category, floor and block, in Uzbek or Russian. Stores with simple daily hours show whether they are open now.
 - **See where it is:** pick a store and the map opens on the right floor with the store's zone highlighted and a red marker. The demo has three floors, so floor switching is shown.

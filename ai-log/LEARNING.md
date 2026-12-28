@@ -601,3 +601,19 @@
 - **Muqobil:** Matn ostiga tekis rangli quti qo'yish — kontrast kafolatlanadi, lekin rasm yopiladi.
 - **Tekshiruv savoli:** Nega ruscha sahifada kontrast o'zbekchadan boshqacha chiqdi, rasm bir xil-ku?
 - **Holat:** needs review
+
+## 2026-12-29 — Bitta komponent, bitta ma'no: sariq "bos", ko'k "tanlangan"
+- **Faza / stage:** 4 / yangi dizayn, 4-bosqich
+- **Qaror / vaziyat:** Asosiy tugma rangi bitta joyda, `.button` klassida o'zgartirildi. Tanlangan blok, qavat va filtrlar ko'k qoldi.
+- **Nega:** Rang ma'no beradi. Tugma ham, tanlov ham sariq bo'lsa, foydalanuvchi nimani bosishni va nima tanlanganini ajrata olmaydi.
+- **Muqobil:** Har sahifaga alohida tugma klassi — tez, lekin keyin har bir o'zgarishni besh joyda qilish kerak.
+- **Tekshiruv savoli:** `.button` ni o'zgartirishdan oldin nega u ishlatilgan hamma joyni qidirib chiqish kerak?
+- **Holat:** understood (2026-12-29: o'z so'zi bilan: bir marta yaratilib ko'p joyda ishlatiladi, qolgan joylar ham o'zgarganini tekshirish kerak)
+
+## 2026-12-29 — CLS: sahifa yuklanayotganda nega "sakraydi"
+- **Faza / stage:** 4 / yangi dizayn, 5-bosqich
+- **Qaror / vaziyat:** Do'konlar ro'yxati brauzerda chiziladi. U chiqquncha footer yuqorida turib, keyin pastga sakrardi. Kutish vaqtida bir ekran balandligida bo'sh joy band qilindi.
+- **Nega:** Google sakrashni CLS bilan o'lchaydi (0.1 gacha yaxshi); foydalanuvchi esa bosmoqchi bo'lgan joyidan adashadi.
+- **Muqobil:** Ro'yxatni serverda chizish — eng to'g'ri yechim, lekin qidiruv va URL bilan ishlaydigan qismni qayta yozish kerak.
+- **Tekshiruv savoli:** Footer rangi o'zgargani uchun emas, nima uchun sakrash yangi dizaynda kuchaydi?
+- **Holat:** needs review

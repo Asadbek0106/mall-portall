@@ -60,6 +60,20 @@ Katta savdo markazida xaridor kerakli do'kon, uning qavati va joriy aksiyalarni 
 
 - Natija: 6 asosiy sahifa ≥ 80, **3D sahifa yetmaydi**. Sababi aniqlanmagan: asosiy oqim 23.5 s band. TAXMIN: Google mashinasida videokarta yo'q va 3D protsessorda chizilgan; haqiqiy telefonda tekshirish kerak.
 - **3D: sabab topildi va tuzatildi (2026-12-23, 1.13.1; jonli saytda hali qayta o'lchanmagan).** Yuqoridagi taxmin lokal takrorlandi: videokartasiz sahifa 3 sifat bosqichini ~15 s sinab, keyin ro'yxatga o'tgan (CLS aynan 0.177). Bloklash vaqti (CPU 4x sekin, bittadan o'lchov, Lighthouse emas): videokartasiz 3832 → 311 ms, videokarta bilan 2232 va 2618 → 1267 ms. Diqqat: videokartasiz mashinada endi 3D emas, ro'yxat ko'rsatiladi, ya'ni yangi Lighthouse bali 3D chizish tezligini bildirmaydi; u haqiqiy telefonda tekshiriladi.
+
+**M4 — yangi dizayn (o'lchandi, 2026-12-29, lokal production build).** Lighthouse 12.8.2, mobil, demo ma'lumot, har sahifa 3 mart, jadvalda mediana. "Avval" — `main` (`dc094cb`), o'sha kuni, o'sha kompyuterda. Accessibility 100, SEO 100; Best practices 79: faqat lokal `http` sababli ikki audit.
+
+| Sahifa | Avval | Yangi | LCP (yangi) | CLS (yangi) |
+|---|---|---|---|---|
+| `/uz` | 96 | **98** | 2.4 s | 0.001 |
+| `/ru` | 96 | **96** | 2.7 s | 0.001 |
+| `/uz/stores` | 98 | **99** | 1.7 s | 0 |
+| `/uz/map` | 99 | **98** | 2.2 s | 0 |
+| `/uz/stores/bahor-beauty` | o'lchanmadi | **100** | 1.7 s | 0 |
+| `/uz/promotions` | o'lchanmadi | **99** | 2.2 s | 0.011 |
+| `/uz/about` | o'lchanmadi | **99** | 1.7 s | 0 |
+
+`/uz/3d` bu safar o'lchanmadi. Jonli sayt deploydan keyin o'lchanadi.
 - Chiqarib tashlangan o'lchov: 5 sahifa bir vaqtda o'lchanganda `/uz/stores` CSS'siz, yarim yuklangan holda baholandi (90; `robots.txt` "Timed out"). `/uz/promotions` va `/uz/about` ham shu to'plamdan edi. Uchalasi bittalab qayta o'lchandi, jadvalda o'shalar.
 - **`/uz/3d` qayta o'lchandi (2026-12-23 11:48, 1.13.1):** Performance **100**, qolganlari 100, LCP 0.9 s, TBT 30 ms, CLS 0 (bitta o'lchov). Bu o'lchovda 3D emas, ro'yxat ko'rsatiladi (yuqoridagi diqqatga qarang).
 

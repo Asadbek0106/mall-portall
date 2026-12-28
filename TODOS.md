@@ -1,18 +1,17 @@
 ## Now
-Live backend is 1.13.3; 1.14.0 is merged to main (PR #1), its deploy is not confirmed. Now the new look from the developer's mockup, in 5 steps (branch feature/navy-redesign).
-Steps 1 to 3 of 5 (colours and font; header, logo, phone menu, footer, name; home page) are done and tested locally, not committed. Next: step 4, the other pages, after the developer's OK.
+The live site runs 1.14.0. Release 1.15.0 (the new look) is prepared on feature/navy-redesign: VERSION and CHANGELOG are written, not merged, not tagged, not deployed.
+Next: the developer opens the pull request and merges it, then tag v1.15.0 on main and the checks in docs/DEPLOY.md step 8.
 Before a real client: daily backups, error monitoring and the privacy text are still missing (docs/PRD.md section 17).
 
 ## Open
+- [ ] An unknown address (/uz/anything) shows Next.js's own English 404 page without the header; ours is shown only for unknown stores (already so before the redesign)
+- [ ] 3D page: text signs instead of SVG icons on 4 buttons (day, night, call, Telegram); it was outside redesign step 4
 - [ ] Developer: OK to delete the 12 photos the home page no longer uses (hero.webp, hero-800.webp, 5 categories x 2; docs/IMAGES.md)?
-- [ ] Redesign step 4: stores, store, map, promotions, about pages
-- [ ] Redesign step 5: full check in uz/ru, phone and computer, mobile Lighthouse against 96; new og.jpg and README screenshots
 - [ ] Developer, after the deploy: change the mall's name to "Asadbek Mall" in the live panel (page titles and the bot take it from the database)
-- [ ] Developer: check why the live backend still answers 1.13.3 after PR #1 was merged (Railway deploy)
+- [ ] Developer: set APP_VERSION on Railway at every release. /health shows this variable, not the code's version, so 1.13.3 there does not prove that the code is old; check the commit in Railway → Deployments
 - [ ] Later (developer, 2026-12-26): OPEN_QUESTIONS #59 rest (separate limit for the site server, keep the last good page on 429), #60 (log a missing X-Real-IP), #61 (two missing tests)
 - [ ] After the next deploy: the login limit checks in docs/DEPLOY.md step 8 (OPEN_QUESTIONS #62)
 - [ ] Live panel: import the new tovar-turlari-import.csv (goods + block descriptions). Compared with the live API on 2026-12-26: in all 60 descriptions only the block word differs; the goods differ in all 60 (live still has the category names). To undo, import jonli-zaxira-2026-12-26.csv (live goods and descriptions, 60 rows, checked against the live API); the old tovar-turlari-import-oldin-2026-12-26.csv has no descriptions and cannot undo it
-- [ ] /uz/stores: CLS 0.102 on mobile Lighthouse (the footer moves when the client list appears under Suspense fallback={null}; already so before this branch)
 - [ ] ai-log: the prompt hook did not save the prompts sent after 11:40 on 2026-12-26 to ai-log/raw; find out why
 - [ ] Developer: change something in the panel and see it on the site at once (proves REVALIDATE_SECRET is the same on both sides)
 - [ ] Developer: decide on daily backups (OPEN_QUESTIONS #56) and error/uptime monitoring (#57)
@@ -43,6 +42,7 @@ Before a real client: daily backups, error monitoring and the privacy text are s
 None left.
 
 ## Done
+- [x] New navy and yellow look in 5 steps: colours, header and footer, home page, other pages, full check (1.15.0)
 - [x] Search by goods, simpler store list, home page with photos, one mall with blocks (1.14.0)
 - [x] Phase 6. Reflect: PORTFOLIO.md, demo video, public repo, PROGRESS.md (1.13.3)
 - [x] Phase 5. Ship: live on mallportal.uz, DEPLOY.md with rollback, /health, CI gate, full audit (1.13.3)

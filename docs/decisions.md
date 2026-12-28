@@ -11,6 +11,13 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-29 — Other pages take the home page's look; layout and behaviour stay
+Source: developer, 2026-12-29 ("faqat koʻrinishni bir xil qil. Sahifalarni qayta qurma").
+Why: one visitor sees one site. Changed: the main button is yellow everywhere (`.button`), promotion cards have one style on three pages, emoji are SVG icons, the chosen store on the map is brand yellow with a navy edge (14.3:1 against the other stores; it was pale yellow with a thin red line). The pin stays red: the client asked for it and the page's text says so. Blocks, floors and filters that are chosen stay navy, so yellow means "do this" and navy means "chosen".
+`.button` is also used in the tenants' cabinet (/cabinet), so its buttons turned yellow too.
+Rejected: a yellow button only on the five pages (two kinds of main button on one site); a new colour for the chosen store.
+Revisit when: a page needs two main actions side by side.
+
 ## 2026-12-28 — Home page after the mockup: building hero, category bar, stores beside promotions, services that exist
 Source: developer, 2026-12-28 (mockup, own hero picture, "3- bosqichni boshla").
 Supersedes on the home page: the escalator hero and the category cards with photos (both 2026-12-26).
