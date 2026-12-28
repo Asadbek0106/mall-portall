@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import ErrorNotice from "../../../components/ErrorNotice";
+import Icon from "../../../components/Icon";
 import { ApiError, getCatalog, getMallInfo, telegramHref, telHref } from "../../../lib/api";
 import { fill, getDictionary } from "../../../lib/i18n";
 import { isLocale, tr } from "../../../lib/locale";
@@ -43,7 +44,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       {mall?.video_url && (
         <p>
           <a href={mall.video_url} target="_blank" rel="noopener noreferrer" className="button">
-            ▶ {t.about.video}
+            <Icon name="play" size={20} /> {t.about.video}
           </a>
         </p>
       )}
@@ -86,7 +87,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       )}
       <p className="section">
         <Link href={`/${lang}/map`} className="button">
-          📍 {t.home.openMap}
+          <Icon name="pin" size={20} /> {t.home.openMap}
         </Link>
       </p>
     </>

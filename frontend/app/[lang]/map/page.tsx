@@ -36,7 +36,13 @@ export default async function MapPage({ params }: { params: Promise<{ lang: stri
     <>
       <h1 className="page-title">{t.map.title}</h1>
       <p className="lead">{t.map.intro}</p>
-      <Suspense fallback={<p className="notice">{t.map.loading}</p>}>
+      <Suspense
+        fallback={
+          <div className="screen-tall">
+            <p className="notice">{t.map.loading}</p>
+          </div>
+        }
+      >
         <FloorMap
           lang={lang}
           t={t.map}

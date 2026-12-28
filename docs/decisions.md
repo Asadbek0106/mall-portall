@@ -11,6 +11,45 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-29 — Other pages take the home page's look; layout and behaviour stay
+Source: developer, 2026-12-29 ("faqat koʻrinishni bir xil qil. Sahifalarni qayta qurma").
+Why: one visitor sees one site. Changed: the main button is yellow everywhere (`.button`), promotion cards have one style on three pages, emoji are SVG icons, the chosen store on the map is brand yellow with a navy edge (14.3:1 against the other stores; it was pale yellow with a thin red line). The pin stays red: the client asked for it and the page's text says so. Blocks, floors and filters that are chosen stay navy, so yellow means "do this" and navy means "chosen".
+`.button` is also used in the tenants' cabinet (/cabinet), so its buttons turned yellow too.
+Rejected: a yellow button only on the five pages (two kinds of main button on one site); a new colour for the chosen store.
+Revisit when: a page needs two main actions side by side.
+
+## 2026-12-28 — Home page after the mockup: building hero, category bar, stores beside promotions, services that exist
+Source: developer, 2026-12-28 (mockup, own hero picture, "3- bosqichni boshla").
+Supersedes on the home page: the escalator hero and the category cards with photos (both 2026-12-26).
+Why: this is the mockup's order. The search stays large in the hero, because finding a store is the site's main task. Text on the picture: the shade was set by measuring the real pixels under each text line at 11 widths in uz and ru; the lowest contrast is 5.4:1 (the first version had 2.7:1 at 1024 px). On phones the text stands on plain navy and the building below it, uncovered.
+The page does not call the six stores "popular" (the mockup says "Eng mashhur brendlar"): the site has no public popularity data, so lib/homeStores.ts takes them in turn from every category. Services are only what the portal has: map, 3D, Telegram bot.
+"Bizga keling" is gone: hours, call and address are in the hero, and the footer right below has the full contacts.
+Rejected: a slider and a video button (no video; a slider slows the first screen); 100vw for the full-width hero (counts the scrollbar, the text stood 8px off the logo); hiding that overflow on body.
+Revisit when: stores have logos or photos, or the analytics can give a public "popular" list.
+
+## 2026-12-28 — Navy header and footer, light page between them; the phone menu opens from a button
+Source: developer, 2026-12-28 (chose "B: rasmdagidek" from two rendered previews; the other was a dark navy page everywhere).
+Why: this is how the mockup looks, and stores, prices and the map stay easy to read on light. The header is one 72px row at 320–1280 px (before: two rows). Below 900px the menu is a button with a named state, closed by Esc, a tap outside or moving to a page; the old sideways-scrolling row hid "About us" on phones. Contacts, address and hours in the footer come from the staff panel; an empty field has no line.
+Brand: an own SVG mark (bag with an "A", components/Logo.tsx and app/icon.svg) and the name "Asadbek Mall" in the site texts and page titles. The bot and the structured data (JSON-LD) take the name from the database: the developer changes it in the live panel. The panel's own name and icon shape did not change ("faqat ranglar").
+Not added (not in the site's data or functions): sign-in, registration, newsletter, e-mail, social networks, "Services" and "Contacts" pages.
+Rejected: <details> for the menu (cannot stay open on computers without a second copy of the list); a sticky header (nobody asked, and it takes 72px of a phone screen).
+Revisit when: the menu gets more than 7 items, or tenants in the Mini App complain that "Kabinet" is now one tap deeper.
+
+## 2026-12-28 — Montserrat Bold for the site's headings and brand; body text and the panel keep system fonts
+Source: developer, 2026-12-28 ("rasmdagi shrift yaxshi", then "1-bosqichni boshla" on the Montserrat proposal).
+Partly supersedes "No web fonts" of 2026-12-26: the site loads one weight again, for headings only.
+Why: the exact font of the mockup is unknown; Montserrat looks close, is free (SIL OFL) and has Cyrillic. Two self-hosted files: latin 18.8 KB (oʻ/gʻ included), cyrillic 11.2 KB, which the browser loads only on pages with Cyrillic. The fallback is Arial Bold with size-adjust 110% (measured on our own headings: uz 1.09, ru 1.11), so the text hardly moves when the font arrives.
+Rejected: Montserrat for all text (more weights, more KB, no gain for reading); next/font/google (the build would depend on Google's server); Montserrat in the panel (developer: only the colours change there).
+Revisit when: mobile Lighthouse on /uz falls below 91 (96 before) in the final check, or the client gives a brand font.
+
+## 2026-12-28 — Navy and yellow palette replaces "warm premium", in the site and the panel
+Source: developer, 2026-12-28 (mockup picture; "2. ha roziman", panel "faqat ranglar o'zgaradi").
+Supersedes "Design direction A (warm premium)" of 2026-12-15.
+Why: the developer wants the look of the mockup. Navy (#12307A) is the working colour on light pages: links, buttons, focus, 11.3:1 on the page. Yellow (#FFC420) is 1.6:1 on white, so it is never text on a light background: only decoration, and buttons with navy text (11.6:1) on dark areas. 44 colour pairs (light and dark) were calculated: every text pair >= 4.5:1, borders and the map pin >= 3:1. Only tokens.css and a few hard-coded colours changed; the 3D model keeps its own colours, its controls follow the new palette.
+Rejected: yellow links or yellow buttons on white pages (unreadable or weak edges); a separate palette for the panel (two brands to keep in step).
+Not copied from the mockup, agreed with the developer: real brand names, sign-in and registration, newsletter, delivery and parking claims, slider and video (no such data or function).
+Revisit when: the client gives a brand book.
+
 ## 2026-12-26 — Store page checks the slug against the cached store list before asking the backend
 Source: developer, 2026-12-26 (OPEN_QUESTIONS #59, independent review 2026-12-23 A2).
 Why: every made-up /stores/<slug> cost one uncached backend call from the site server's single address, so a few hundred a minute could use up the 600/min limit for all page rebuilds. The page and generateMetadata now look the slug up in /api/stores, the same cached request as the stores page. Production build, 50 made-up slugs: backend calls for them 50 → 0 (all 404), a real store still 200. If the list cannot be read, the page shows the error notice as before, never a 404. A newly published store: 404 until the save triggers /api/revalidate, then 200 at once (checked with a temporary store in the local database, removed afterwards); without REVALIDATE_SECRET it appears within 60 s, like on the stores page.

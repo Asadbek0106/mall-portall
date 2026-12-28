@@ -26,7 +26,7 @@
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-raised));
   --color-neutral: var(--color-text-muted);
   --color-neutral-bg: var(--color-surface-sunken);
-  --color-overlay: rgb(20 15 8 / 0.5);
+  --color-overlay: rgb(8 18 48 / 0.5);
   --color-skeleton: var(--color-surface-sunken);
   --color-skeleton-shine: color-mix(in srgb, var(--color-surface-sunken) 60%, var(--color-surface-raised));
 }

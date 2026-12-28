@@ -1,22 +1,16 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { CATEGORY_SIZES, categoryImage } from "./homeImages";
+import { HERO } from "./homeImages";
 
-describe("categoryImage", () => {
-  it("gives each of the five categories a phone (480w) and a computer (800w) file", () => {
-    for (const slug of ["kiyim", "poyabzal", "kosmetika", "elektronika", "kafe"]) {
-      expect(categoryImage(slug)).toEqual({
-        src: `/home/${slug}.webp`,
-        srcSet: `/home/${slug}-480.webp 480w, /home/${slug}.webp 800w`,
-      });
-    }
+describe("hero photo", () => {
+  it("has both files in public/", () => {
+    for (const { src } of [HERO.phone, HERO.wide]) expect(existsSync(join(__dirname, "..", "public", src)), src).toBe(true);
   });
-  it("asks for the small file only on phones", () => {
-    expect(CATEGORY_SIZES).toBe("(max-width: 599px) 160px, 800px");
-  });
-  it("gives nothing for a category the admin adds later, so its card uses the plain look", () => {
-    expect(categoryImage("sport")).toBeNull();
-    expect(categoryImage("")).toBeNull();
-    expect(categoryImage("../hero")).toBeNull();
+  it("gives every screen exactly one file: the two media queries meet without a gap or an overlap", () => {
+    const max = Number(HERO.phoneMedia.match(/max-width: (\d+)px/)![1]);
+    const min = Number(HERO.wideMedia.match(/min-width: (\d+)px/)![1]);
+    expect(min).toBe(max + 1);
   });
 });

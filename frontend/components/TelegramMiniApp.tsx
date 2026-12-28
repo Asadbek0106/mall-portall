@@ -44,7 +44,7 @@ export default function TelegramMiniApp() {
       wa.expand();
       // Telegram's own header and background in the site's colours (any colour needs Bot API 6.9+).
       if (wa.isVersionAtLeast("6.9")) {
-        const header = tokenHex("--color-surface");
+        const header = tokenHex("--header-bg");
         const bg = tokenHex("--color-bg");
         if (header) wa.setHeaderColor(header);
         if (bg) wa.setBackgroundColor(bg);

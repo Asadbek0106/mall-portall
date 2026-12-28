@@ -14,6 +14,7 @@ import { mapHref, placeLabel, type BuildingRef } from "../lib/place";
 import { searchStores } from "../lib/search";
 import { useNow } from "../lib/useNow";
 import FilterChips from "./FilterChips";
+import Icon from "./Icon";
 import StorePhoto from "./StorePhoto";
 
 type Props = {
@@ -183,7 +184,7 @@ export default function StoreBrowser({ lang, t, stores, categories, floors, buil
               </Link>
               {store.zone && (
                 <Link href={mapHref(lang, store)} className="map-link">
-                  📍 {t.showOnMap}
+                  <Icon name="pin" size={18} /> {t.showOnMap}
                 </Link>
               )}
             </li>

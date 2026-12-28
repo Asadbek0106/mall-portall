@@ -1,5 +1,5 @@
 {
-  "siteName": "Asadbek",
+  "siteName": "Asadbek Mall",
   "tagline": "Savdo markazi",
   "nav": {
     "stores": "Doʻkonlar",
@@ -54,6 +54,12 @@
     "title": "Maʼlumot yuklanmadi",
     "text": "Server hozir javob bermayapti. Bir ozdan keyin sahifani yangilab koʻring."
   },
+  "footerBot": "Telegram botimiz",
+  "menu": {
+    "label": "Menyu",
+    "open": "Menyuni ochish",
+    "close": "Menyuni yopish"
+  },
   "footer": "Demo loyiha. Doʻkonlar va maʼlumotlar oʻylab topilgan.",
   "map": {
     "title": "Qavatlar xaritasi",
@@ -87,14 +93,25 @@
     "where": "{building} bloki, {floor}"
   },
   "home": {
-    "heroTitle": "Asadbek savdo markazi",
+    "heroKicker": "Zamonaviy savdo markazi",
+    "heroSlogan": "Barchasi bir joyda!",
+    "categoriesText": "Oʻzingizga kerakli boʻlimni tanlang",
+    "stores": "Doʻkonlar",
+    "storesText": "Har kategoriyadan bir nechtasi",
+    "seeAll": "Barchasini koʻrish",
+    "promotionsText": "Hozir amal qilayotgan takliflar",
+    "services": "Xizmatlar",
+    "servicesText": "Siz uchun qulay imkoniyatlar",
+    "mapText": "Doʻkon qaysi qavatda ekanini koʻring",
+    "demo3d": "3D koʻrinish",
+    "demo3dText": "3D modelni aylantirib koʻring",
+    "bot": "Telegram bot",
+    "botText": "Doʻkonlarni chatda qidiring",
     "heroText": "Kiyim, poyabzal, kosmetika, elektronika va kafelar bitta savdo markazida. Doʻkonni toping va xaritada joyini koʻring.",
     "searchButton": "Qidirish",
     "categories": "Kategoriyalar",
     "currentPromotions": "Joriy aksiyalar",
     "allPromotions": "Barcha aksiyalar",
-    "visit": "Bizga keling",
-    "openMap": "Xaritani ochish",
     "searchPlaceholder": "Doʻkon yoki tovar nomi",
     "examples": [
       "Telefon",
@@ -107,7 +124,8 @@
     "visitHours": "Ish vaqti",
     "visitCall": "Qoʻngʻiroq",
     "visitAddress": "Manzil",
-    "banners": "Bannerlar"
+    "banners": "Bannerlar",
+    "openMap": "Xaritani ochish"
   },
   "promotions": {
     "title": "Aksiyalar va chegirmalar",
@@ -126,7 +144,7 @@
   },
   "about": {
     "title": "Biz haqimizda",
-    "intro": "Asadbek — bitta savdo markazi, ichida bloklar bor: Navroʻz, Chinor, Zarafshon va Gulshan. Kiyim, poyabzal, kosmetika, elektronika doʻkonlari va kafelar shu yerda. Har blokda uch qavat, qulay navigatsiya va doimiy aksiyalar.",
+    "intro": "Asadbek Mall — bitta savdo markazi, ichida bloklar bor: Navroʻz, Chinor, Zarafshon va Gulshan. Kiyim, poyabzal, kosmetika, elektronika doʻkonlari va kafelar shu yerda. Har blokda uch qavat, qulay navigatsiya va doimiy aksiyalar.",
     "address": "Manzil",
     "hours": "Ish vaqti",
     "phone": "Telefon",

@@ -17,6 +17,30 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-29 — New navy and yellow look, "Asadbek Mall" (1.15.0)
+
+Source: developer, 2026-12-28 and 2026-12-29 (own mockup; five steps on branch feature/navy-redesign)
+
+### Added
+- Home page: category bar with icons and store counts, six stores taken in turn from every category, and a services row (map, 3D view, Telegram bot).
+- The footer shows the logo, phone, address, working hours and a link to the Telegram bot; it was one line of text.
+- Phones and tablets: the menu opens from a button in the header; Esc, a tap outside or opening a page closes it.
+- A logo (a shopping bag with an "A") in the header, the footer and the browser tab.
+
+### Changed
+- The site's colours are navy and yellow instead of beige and bronze; the staff panel takes the new colours only, its layout is the same.
+- The site is called "Asadbek Mall". The bot takes the mall's name from the database, so it changes only in the staff panel.
+- Headings use Montserrat Bold (self-hosted, 30 KB); body text and the staff panel keep system fonts.
+- Home page: a picture of the mall building behind the search box, with opening hours, call and address under it; the category photo cards and the "Bizga keling" section are gone.
+- The main button is yellow on every page, the tenants' cabinet included.
+- Promotion cards are red, purple and navy, the same on the home, promotions and store pages.
+- Map: the chosen store is bright yellow with a thick navy edge; the pin stays red.
+- SVG icons replace emoji and text signs on the store list, store, map and "Biz haqimizda" pages.
+- Link previews show the new building picture with the logo and the new name.
+
+### Fixed
+- Store list and map: the footer no longer jumps down while the page loads (mobile layout shift 0.077 and 0.047, now 0).
+
 ## 2026-12-26 — Search by goods, a simpler store list and a home page with photos (1.14.0)
 
 Source: developer, 2026-12-26 (4-step frontend task on branch feature/search-home)

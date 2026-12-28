@@ -16,13 +16,13 @@ import type { Floor, PlanCheck, Store, Zone } from "../../../../../lib/types";
 
 type Move = { zone: Zone; store: Store; old: string };
 
-// Plans carry no colours: the site paints them with its CSS (frontend/app/globals.css); the preview uses the light sand tokens from tokens.css.
+// Plans carry no colours: the site paints them with its CSS (frontend/app/globals.css); the preview uses the light tokens from tokens.css.
 // The preview adds the same rules inside the file, then still shows it as an <img>, where scripts never run.
 const PLAN_STYLE =
-  "<style>.outline{fill:#fff;stroke:#d6c9b2;stroke-width:2}.corridor{fill:#ece2d1}" +
-  ".zone{fill:#e4d6be;stroke:#d6c9b2;stroke-width:2}.decor-icon rect{fill:#fff;stroke:#5a5042;stroke-width:2}" +
-  ".decor-icon path{fill:none;stroke:#5a5042;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}" +
-  ".lift path{fill:#5a5042;stroke:none}.hit{fill:transparent;stroke:none}</style>";
+  "<style>.outline{fill:#fff;stroke:#d0d9e8;stroke-width:2}.corridor{fill:#eef2f9}" +
+  ".zone{fill:#dbe3f1;stroke:#d0d9e8;stroke-width:2}.decor-icon rect{fill:#fff;stroke:#46526e;stroke-width:2}" +
+  ".decor-icon path{fill:none;stroke:#46526e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}" +
+  ".lift path{fill:#46526e;stroke:none}.hit{fill:transparent;stroke:none}</style>";
 
 /** A same-origin object URL of the uploaded plan with the site's colours added. */
 function usePlanPreview(url: string | null): string | null {

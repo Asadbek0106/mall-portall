@@ -135,8 +135,8 @@ export function ShopPlan({ shop, label }: { shop: Shop; label: string }) {
   const oz = (BUILDING_D * k) / 2;
   return (
     <svg className="d3-art" viewBox={`-6 -6 ${BUILDING_W * k + 12} ${BUILDING_D * k + 12}`} role="img" aria-label={label}>
-      <rect x="-6" y="-6" width={BUILDING_W * k + 12} height={BUILDING_D * k + 12} fill="#242D3F" />
-      <rect x="0" y="0" width={BUILDING_W * k} height={BUILDING_D * k} fill="none" stroke="#F7F2F0" strokeOpacity="0.5" />
+      <rect x="-6" y="-6" width={BUILDING_W * k + 12} height={BUILDING_D * k + 12} fill="#0E1A42" />
+      <rect x="0" y="0" width={BUILDING_W * k} height={BUILDING_D * k} fill="none" stroke="#FFFFFF" strokeOpacity="0.5" />
       {shopsOn(shop.building, shop.floor).map((s) => {
         const mine = s.id === shop.id;
         return (
@@ -148,8 +148,8 @@ export function ShopPlan({ shop, label }: { shop: Shop; label: string }) {
             y={oz + (s.rect.z - s.rect.d / 2) * k + 2}
             width={s.rect.w * k - 4}
             height={s.rect.d * k - 4}
-            fill={mine ? "#BC7D6B" : "#36425A"}
-            stroke={mine ? "#F7F2F0" : "none"}
+            fill={mine ? "#FFC420" : "#2C3D70"}
+            stroke={mine ? "#FFFFFF" : "none"}
             strokeWidth="2"
           />
         );
@@ -159,7 +159,7 @@ export function ShopPlan({ shop, label }: { shop: Shop; label: string }) {
         y={oz + shop.rect.z * k + 4}
         textAnchor="middle"
         fontSize="12"
-        fill="#1A212F"
+        fill="#081230"
         fontFamily="sans-serif"
         fontWeight="700"
       >

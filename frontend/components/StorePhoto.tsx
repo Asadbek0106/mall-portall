@@ -1,6 +1,6 @@
 import SafeImage from "./SafeImage";
 
-// Without a photo (or when its file cannot be loaded): the first letter on a bronze block instead.
+// Without a photo (or when its file cannot be loaded): the first letter on a navy block instead.
 export default function StorePhoto({ name, url, large = false }: { name: string; url: string; large?: boolean }) {
   const className = large ? "photo photo-large" : "photo";
   const placeholder = (
