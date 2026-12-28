@@ -569,3 +569,35 @@
 - **Muqobil:** `next/image` — o'zi o'lchaydi, lekin Vercel'ning rasm limitini sarflaydi; biz rasmlarni oldindan siqib qo'ydik.
 - **Tekshiruv savoli:** Preload'larning `media` qiymatlari bir-biriga aniq qarama-qarshi bo'lmasa (masalan, ikkalasi ham 600 px da mos kelsa), nima bo'ladi?
 - **Holat:** needs review
+
+## 2026-12-28 — Rang tokenlari qatlami: butun saytni bitta faylda qayta bo'yash
+- **Faza / stage:** 4 / yangi dizayn, 1-bosqich
+- **Qaror / vaziyat:** Ranglar `tokens.css` da almashtirildi. Komponentlar `--color-accent` kabi vazifa nomini ishlatadi, shuning uchun sahifalar kodi o'zgarmadi. Sariq rang oq fonda matn sifatida ishlatilmaydi.
+- **Nega:** Sariqning oq fondagi kontrasti 1.6:1, kerakli chegara 4.5:1 (WCAG AA). Ko'k matnli sariq tugmada esa 11.6:1.
+- **Muqobil:** Har komponentda rangni qo'lda almashtirish — ko'p ish, biror joy albatta unutiladi.
+- **Tekshiruv savoli:** Nega tokenni `--yellow` emas, `--color-accent` deb vazifasi bilan nomlaymiz?
+- **Holat:** understood (2026-12-28: "rang o'zgarishi mumkin, lekin vazifa o'zgarmaydi")
+
+## 2026-12-28 — `unicode-range` va zaxira shriftning `size-adjust` i
+- **Faza / stage:** 4 / yangi dizayn, 1-bosqich
+- **Qaror / vaziyat:** Montserrat ikki faylga bo'lindi: lotin va kirill. Zaxira Arial 110% ga kengaytirildi.
+- **Nega:** Brauzer `unicode-range` ga qarab faqat sahifada bor harflar faylini yuklaydi. Kengaytirilgan zaxira tufayli asl shrift kelganda matn deyarli siljimaydi (CLS).
+- **Muqobil:** Bitta katta fayl — oddiyroq, lekin o'zbekcha sahifa ham kirill harflarini yuklardi.
+- **Tekshiruv savoli:** `/uz` sahifasi kirill faylini nega yuklamaydi?
+- **Holat:** needs review
+
+## 2026-12-28 — Telefon menyusi: `aria-expanded` va holatni yo'l (pathname) bilan bog'lash
+- **Faza / stage:** 4 / yangi dizayn, 2-bosqich
+- **Qaror / vaziyat:** Menyu "ochiq/yopiq" emas, "qaysi sahifada ochilgan" deb saqlanadi (`openOn === pathname`). Tugmada `aria-expanded` va aniq nom bor, Esc bosilganda fokus tugmaga qaytadi.
+- **Nega:** Header sahifalar almashganda qayta yaratilmaydi, shuning uchun oddiy `open = true` yangi sahifada ham ochiq qolardi. Ekran o'quvchi foydalanuvchi esa menyu holatini faqat `aria-expanded` dan biladi.
+- **Muqobil:** `useEffect` ichida sahifa o'zgarganda yopish — ishlaydi, lekin sahifa bir lahza ochiq menyu bilan chiziladi.
+- **Tekshiruv savoli:** Nega "Bosh sahifa" uchun `pathname.startsWith("/uz")` yetarli emas?
+- **Holat:** needs review (2026-12-28: "rus tilida xatolik berishi mumkin" — qisman; asosiysi: `/uz/stores` ham `/uz` bilan boshlanadi)
+
+## 2026-12-28 — Rasm ustidagi matn kontrastini ko'z bilan emas, piksel bilan o'lchash
+- **Faza / stage:** 4 / yangi dizayn, 3-bosqich
+- **Qaror / vaziyat:** Hero matni ostidagi haqiqiy piksellar 11 kenglikda, uz va ru'da o'lchandi. Birinchi variantda 1024 px da 2.7:1 chiqdi, soya kuchaytirilib, eng pasti 5.4:1 bo'ldi.
+- **Nega:** Rasm ekran bilan birga siljiydi: 1280 px da matn qorong'i osmonda, 1024 px da yorug' deraza ustida qoladi. Bitta ekranda "yaxshi ko'rinadi" degani yetarli emas.
+- **Muqobil:** Matn ostiga tekis rangli quti qo'yish — kontrast kafolatlanadi, lekin rasm yopiladi.
+- **Tekshiruv savoli:** Nega ruscha sahifada kontrast o'zbekchadan boshqacha chiqdi, rasm bir xil-ku?
+- **Holat:** needs review

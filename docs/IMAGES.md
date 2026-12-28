@@ -1,5 +1,23 @@
 # Home page images
 
+## In use since 2026-12-28
+
+| File | Size (px) | Bytes | Limit | Where |
+|---|---|---|---|---|
+| `hero-mall.webp` | 1672×941 | 183 748 | 200 KB | hero, screens ≥ 600 px |
+| `hero-mall-800.webp` | 800×700 (crop 780,90–1672,870) | 89 854 | 90 KB | hero, phones |
+| `og.jpg` | 1200×630 | 103 818 | — | link previews; still the old picture and name, to be redone in redesign step 5 |
+
+Source: a picture the developer gave on 2026-12-28 for this page. Its texts and logo on the left were removed (the site
+writes them itself, in uz and ru); the building, its sign and the people were not changed. The developer made
+it with ChatGPT (developer, 2026-12-29). OpenAI's terms on using such pictures were not read for this project:
+check them before a real client's launch (OPEN_QUESTIONS #64).
+
+The photos below are no longer shown on the site (only `og.jpg` is). The files are still in `public/home/`; delete
+them after the developer's OK.
+
+## Before 2026-12-28
+
 Photos chosen by the developer (2026-12-26), all from Unsplash under the
 [Unsplash License](https://unsplash.com/license): free to use, no permission or credit required (credit given
 here anyway). Downloaded once, then cropped and compressed with Pillow (already a backend dependency); the site
